@@ -1,36 +1,41 @@
 // ============================================
-// GANTI 2 BARIS INI DENGAN MILIK ANDA!
+// KONFIGURASI SUPABASE
 // ============================================
-const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB";
+const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co"; // Sesuaikan
+const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB"; // Sesuaikan
+const NIP_DOMAIN = "agungtex.com";
 
-// ============================================
-// INIT SUPABASE (DIPERBAIKI)
-// ============================================
 const { createClient } = supabase;
 const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true
-  }
+  auth: { persistSession: true, autoRefreshToken: true }
 });
-
-const NIP_DOMAIN = "agungtex.com";
 
 let currentUser = null;
 let currentPos = null;
-let kantor = { lat: -7.544913, lng: 110.891746, radius: 20, nama: "Kantor" };
+let kantor = { lat: -6.2, lng: 106.816, radius: 100, nama: "Kantor" };
 
 // ============================================
 // JAM REALTIME
 // ============================================
 setInterval(() => {
-  document.getElementById("clock").textContent = new Date().toLocaleTimeString("id-ID");
+  const clock = document.getElementById("clock");
+  if (clock) clock.textContent = new Date().toLocaleTimeString("id-ID");
 }, 1000);
 
 // ============================================
-// LOGIN (DIPERBAIKI)
+// FUNGSI KEAMANAN: DEVICE ID (Anti Titip Absen)
+// ============================================
+function getDeviceId() {
+  let id = localStorage.getItem("device_id");
+  if (!id) {
+    id = "dev-" + Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+    localStorage.setItem("device_id", id);
+  }
+  return id;
+}
+
+// ============================================
+// LOGIN & KEAMANAN DEVICE
 // ============================================
 async function login() {
   const nip = document.getElementById("nipInput").value.trim();
@@ -42,10 +47,6 @@ async function login() {
     err.textContent = "NIP dan password wajib diisi";
     return;
   }
-  if (!/^[a-zA-Z0-9._-]+$/.test(nip)) {
-    err.textContent = "NIP hanya boleh huruf, angka, titik, strip, underscore";
-    return;
-  }
 
   const email = `${nip}@${NIP_DOMAIN}`;
   btn.disabled = true;
@@ -55,43 +56,35 @@ async function login() {
   const { data, error } = await db.auth.signInWithPassword({ email, password });
 
   if (error) {
-    err.textContent = error.message.includes("Invalid")
-      ? "NIP atau password salah"
-      : error.message;
+    err.textContent = error.message.includes("Invalid") ? "NIP atau password salah" : error.message;
     btn.disabled = false;
     btn.textContent = "Masuk";
     return;
   }
 
-  // Jeda 1 detik agar Supabase selesai menyimpan token sesi di browser
-  await new Promise(resolve => setTimeout(resolve, 1000));
+  // Ambil profil & cek Device Lock
+  const { data: profile, error: profError } = await db.from("users").select("*").eq("id", data.user.id).single();
 
-  await loadProfile(data.user);
-  btn.disabled = false;
-  btn.textContent = "Masuk";
-}
-
-// ============================================
-// PROFIL & STATE (DIPERBAIKI)
-// ============================================
-async function loadProfile(authUser) {
-  // Menggunakan maybeSingle() agar tidak error jika data kosong
-  const { data: profile, error } = await db
-    .from("users")
-    .select("*")
-    .eq("id", authUser.id)
-    .maybeSingle();
-
-  if (error) {
-    alert("Error sistem: " + error.message);
+  if (profError || !profile) {
+    alert("Profil belum terdaftar. Hubungi admin.");
     await db.auth.signOut();
     return;
   }
 
-  if (!profile) {
-    alert("Profil belum terdaftar di tabel users. Hubungi admin.");
+  const deviceId = getDeviceId();
+
+  // Cek apakah akun sudah terikat di HP lain
+  if (profile.device_id && profile.device_id !== deviceId) {
+    alert("🚫 AKSES DITOLAK!\n\nAkun Anda terdeteksi digunakan di perangkat lain. Sistem kami melarang keras praktik titip absen.\n\nJika ini adalah HP baru Anda, silakan hubungi Admin untuk mereset perangkat.");
     await db.auth.signOut();
+    btn.disabled = false;
+    btn.textContent = "Masuk";
     return;
+  }
+
+  // Jika belum terikat, ikat HP ini ke akun tersebut
+  if (!profile.device_id) {
+    await db.from("users").update({ device_id: deviceId }).eq("id", data.user.id);
   }
 
   currentUser = profile;
@@ -99,11 +92,17 @@ async function loadProfile(authUser) {
   await loadKantor();
   getLocation();
   loadHistory();
+  
+  btn.disabled = false;
+  btn.textContent = "Masuk";
 }
 
+// ============================================
+// FUNGSI PROFIL & UI
+// ============================================
 function showApp() {
   document.getElementById("userName").textContent = currentUser.nama;
-  document.getElementById("userNip").textContent = `NIP: ${currentUser.nip}`;
+  document.getElementById("userNip").textContent = `NIP: ${currentUser.nip} | ${currentUser.role.toUpperCase()}`;
   document.getElementById("loginSection").classList.add("hidden");
   document.getElementById("mainSection").classList.remove("hidden");
 }
@@ -121,24 +120,28 @@ async function logout() {
   hideApp();
 }
 
-// Cek sesi saat halaman dibuka (auto-login)
+// Cek sesi auto-login
 db.auth.getSession().then(async ({ data: { session } }) => {
   if (session?.user) {
-    await loadProfile(session.user);
+    const { data: profile } = await db.from("users").select("*").eq("id", session.user.id).single();
+    if (profile) {
+      currentUser = profile;
+      showApp();
+      await loadKantor();
+      getLocation();
+      loadHistory();
+    }
   }
 });
 
 // ============================================
-// KANTOR
+// KANTOR & GPS (Fake GPS Detector)
 // ============================================
 async function loadKantor() {
   const { data, error } = await db.from("kantor").select("*").eq("id", 1).maybeSingle();
   if (!error && data) kantor = data;
 }
 
-// ============================================
-// GPS
-// ============================================
 function getLocation() {
   const status = document.getElementById("locationStatus");
   status.textContent = "Mengambil lokasi...";
@@ -171,9 +174,21 @@ function haversine(lat1, lon1, lat2, lon2) {
 
 function renderLocation() {
   if (!currentPos) return;
+  
+  // Deteksi Fake GPS / Akurasi Rendah
+  if (currentPos.acc > 50 || currentPos.acc === 0) {
+    document.getElementById("locationStatus").innerHTML = "❌ <b>Sinyal GPS Lemah / Terdeteksi Fake GPS.</b><br>Matikan aplikasi Fake GPS dan cari tempat terbuka.";
+    document.getElementById("locationStatus").style.color = "red";
+    document.getElementById("coords").textContent = "-";
+    document.getElementById("distance").textContent = "-";
+    currentPos = null;
+    return;
+  }
+
   const jarak = haversine(kantor.lat, kantor.lng, currentPos.lat, currentPos.lng);
   const dalam = jarak <= kantor.radius;
 
+  document.getElementById("locationStatus").style.color = "inherit";
   document.getElementById("coords").textContent =
     `Lat: ${currentPos.lat.toFixed(6)}, Lng: ${currentPos.lng.toFixed(6)} (±${Math.round(currentPos.acc)}m)`;
   document.getElementById("distance").textContent =
@@ -183,21 +198,20 @@ function renderLocation() {
 }
 
 // ============================================
-// ABSEN
+// ABSEN (Tanpa Foto)
 // ============================================
 async function absen(type) {
   if (!currentUser) return alert("Silakan login dulu!");
-  if (!currentPos) return alert("Lokasi belum terdeteksi. Refresh dulu.");
+  if (!currentPos) return alert("Lokasi belum terdeteksi / GPS tidak valid. Refresh dulu.");
 
   const jarak = haversine(kantor.lat, kantor.lng, currentPos.lat, currentPos.lng);
   if (jarak > kantor.radius) {
-    return alert(`❌ Di luar radius kantor (${jarak.toFixed(0)}m)`);
+    return alert(`📍 DI LUAR AREA KANTOR\n\nAnda berada sekitar ${jarak.toFixed(0)} meter dari titik kantor. Mendekatlah ke area kantor (maksimal ${kantor.radius} meter) untuk dapat melakukan absensi.`);
   }
 
-  // Cek sudah absen hari ini?
+  // Cek double absen
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-
   const { data: existing } = await db
     .from("absensi")
     .select("id")
@@ -228,7 +242,7 @@ async function absen(type) {
 }
 
 // ============================================
-// RIWAYAT
+// RIWAYAT ABSEN
 // ============================================
 async function loadHistory() {
   if (!currentUser) return;
