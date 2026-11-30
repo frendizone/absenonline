@@ -208,18 +208,29 @@ async function absen(type) {
   let statusMasuk = "Tepat Waktu";
   let shiftId = null;
 
-  // 1. Cari Jadwal Shift
+  // 1. Cari Jadwal Shift (Menggunakan Query Terpisah agar Bebas Error RLS Relasi)
   if (type === "in") {
-    const { data } = await db.from("jadwal_shift").select("shift_id, shift(jam_masuk, jam_pulang)").eq("uid", currentUser.id).eq("tanggal", todayStr).maybeSingle();
-    jadwalHariIni = data;
+    const { data } = await db.from("jadwal_shift").select("shift_id").eq("uid", currentUser.id).eq("tanggal", todayStr).maybeSingle();
+    if (data) {
+      const { data: detailShift } = await db.from("shift").select("jam_masuk, jam_pulang").eq("id", data.shift_id).single();
+      if (detailShift) jadwalHariIni = { shift_id: data.shift_id, shift: detailShift };
+    }
   } else {
-    const { data: outToday } = await db.from("jadwal_shift").select("shift_id, shift(jam_masuk, jam_pulang, lintas_hari)").eq("uid", currentUser.id).eq("tanggal", todayStr).maybeSingle();
+    const { data: outToday } = await db.from("jadwal_shift").select("shift_id").eq("uid", currentUser.id).eq("tanggal", todayStr).maybeSingle();
     if (outToday) {
-      jadwalHariIni = outToday;
+       const { data: detailShift } = await db.from("shift").select("jam_masuk, jam_pulang, lintas_hari").eq("id", outToday.shift_id).single();
+       if (detailShift) jadwalHariIni = { shift_id: outToday.shift_id, shift: detailShift };
     } else {
       const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
-      const { data: outYesterday } = await db.from("jadwal_shift").select("shift_id, shift(jam_masuk, jam_pulang, lintas_hari)").eq("uid", currentUser.id).eq("tanggal", yesterday.toISOString().split("T")[0]).maybeSingle();
-      if (outYesterday && outYesterday.shift.lintas_hari) jadwalHariIni = outYesterday;
+      const tglKemarin = yesterday.toISOString().split("T")[0];
+      const { data: outYesterday } = await db.from("jadwal_shift").select("shift_id").eq("uid", currentUser.id).eq("tanggal", tglKemarin).maybeSingle();
+      
+      if (outYesterday) {
+         const { data: detailShift } = await db.from("shift").select("jam_masuk, jam_pulang, lintas_hari").eq("id", outYesterday.shift_id).single();
+         if (detailShift && detailShift.lintas_hari) {
+           jadwalHariIni = { shift_id: outYesterday.shift_id, shift: detailShift };
+         }
+      }
     }
   }
 
