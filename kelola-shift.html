@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Kelola Shift</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .table-responsive { overflow-x: auto; margin-top: 15px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f1f5f9; color: #475569; }
+    select { padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1; width: 100%; margin-bottom: 0; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app" style="max-width: 900px;">
+    <header class="header">
+      <h1>📅 Penjadwalan Shift</h1>
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
+        <a href="admin.html" class="logout" style="text-decoration:none; background:#3b82f6; width:auto; padding:8px 14px; border-radius:8px;">⬅️ Dashboard</a>
+      </div>
+    </header>
+
+    <div class="card">
+      <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 20px;">
+        <label>Pilih Tanggal:</label>
+        <input type="date" id="filterTanggal" onchange="loadRoster()" style="margin-bottom: 0; width: auto;" />
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama Karyawan</th>
+              <th>Jabatan</th>
+              <th>Shift Hari Ini</th>
+            </tr>
+          </thead>
+          <tbody id="listRoster">
+            <tr><td colspan="3" style="text-align:center;">Pilih tanggal...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co"; // Sesuaikan
+    const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB"; // Sesuaikan
+    const { createClient } = supabase;
+    const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true } });
+
+    let masterShifts = [];
+
+    // Set tanggal hari ini sebagai default
+    document.getElementById("filterTanggal").value = new Date().toISOString().split("T")[0];
+
+    db.auth.getSession().then(async ({ data: { session } }) => {
+      if (!session) return (location.href = "index.html");
+      
+      // Ambil master shift
+      const { data: shifts } = await db.from("shift").select("*").order("jam_masuk");
+      masterShifts = shifts || [];
+      
+      loadRoster();
+    });
+
+    async function loadRoster() {
+      const tanggal = document.getElementById("filterTanggal").value;
+      const tbody = document.getElementById("listRoster");
+      tbody.innerHTML = "<tr><td colspan='3' style='text-align:center;'>Memuat...</td></tr>";
+
+      // Ambil semua karyawan
+      const { data: users } = await db.from("users").select("id, nama, role").neq("role", "admin");
+
+      // Ambil jadwal shift di tanggal tersebut
+      const { data: jadwal } = await db.from("jadwal_shift").select("uid, shift_id").eq("tanggal", tanggal);
+
+      const jadwalMap = {};
+      jadwal?.forEach(j => jadwalMap[j.uid] = j.shift_id);
+
+      tbody.innerHTML = users.map(u => {
+        const currentShiftId = jadwalMap[u.id] || "";
+        
+        // Buat dropdown pilihan shift
+        const options = masterShifts.map(s => 
+          `<option value="${s.id}" ${currentShiftId === s.id ? 'selected' : ''}>${s.nama_shift} (${s.jam_masuk.slice(0,5)} - ${s.jam_pulang.slice(0,5)})</option>`
+        ).join("");
+
+        return `
+          <tr>
+            <td><strong>${u.nama}</strong></td>
+            <td style="text-transform: capitalize;">${u.role}</td>
+            <td>
+              <select onchange="simpanJadwal('${u.id}', '${tanggal}', this.value)">
+                <option value="">-- Libur / Belum Diatur --</option>
+                ${options}
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function simpanJadwal(uid, tanggal, shiftId) {
+      if (!shiftId) {
+        // Jika memilih "Libur", hapus jadwal
+        await db.from("jadwal_shift").delete().eq("uid", uid).eq("tanggal", tanggal);
+        return;
+      }
+
+      // Simpan atau Update (Upsert)
+      const { error } = await db.from("jadwal_shift").upsert({
+        uid: uid,
+        tanggal: tanggal,
+        shift_id: parseInt(shiftId)
+      }, { onConflict: 'tanggal,uid' });
+
+      if (error) alert("Gagal simpan jadwal: " + error.message);
+    }
+  </script>
+</body>
+</html>
