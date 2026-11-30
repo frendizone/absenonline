@@ -15,17 +15,14 @@
       <p id="clock">--:--:--</p>
     </header>
 
-    <!-- ========================================== -->
-    <!-- HALAMAN LOGIN                              -->
-    <!-- ========================================== -->
+    <!-- HALAMAN LOGIN -->
     <section id="loginSection" class="card">
       <h2>Login Karyawan</h2>
       
-      <!-- Panduan Singkat -->
       <div style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 12px; margin-bottom: 20px; border-radius: 4px;">
         <h4 style="margin-bottom: 8px; color: #1e3a8a; font-size: 14px;">📢 Panduan Singkat</h4>
         <ul style="font-size: 12px; color: #334155; margin-left: 16px; line-height: 1.5;">
-          <li><b>Login:</b> Masukkan NIP dan password yang diberikan Admin.</li>
+          <li><b>Login:</b> Masukkan NIP dan password Anda.</li>
           <li><b>Lokasi:</b> Nyalakan GPS dan pastikan Anda di area kantor.</li>
           <li><b>Kunci HP:</b> 1 Akun hanya untuk 1 HP. Jangan pinjamkan HP Anda!</li>
         </ul>
@@ -37,17 +34,13 @@
       <p id="loginError" class="error"></p>
     </section>
 
-    <!-- ========================================== -->
-    <!-- HALAMAN UTAMA (SETELAH LOGIN)              -->
-    <!-- ========================================== -->
+    <!-- HALAMAN UTAMA -->
     <section id="mainSection" class="hidden">
       
-      <!-- Banner Keamanan -->
       <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px; border-radius: 8px; margin-bottom: 16px; font-size: 12px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;">
         🛡️ <b>Mode Keamanan Ketat Aktif:</b> Lokasi diverifikasi oleh sistem.
       </div>
 
-      <!-- Kartu Profil -->
       <div class="card user-info">
         <div>
           <strong id="userName">-</strong>
@@ -56,7 +49,6 @@
         <button class="logout" onclick="logout()">Keluar</button>
       </div>
 
-      <!-- Kartu Lokasi -->
       <div class="card">
         <h2>Lokasi Anda</h2>
         <p id="locationStatus">Mengambil lokasi...</p>
@@ -65,13 +57,11 @@
         <button onclick="getLocation()">🔄 Refresh Lokasi</button>
       </div>
 
-      <!-- Tombol Aksi Absen -->
       <div class="card actions">
         <button class="btn-in" onclick="absen('in')">✅ Check-In</button>
         <button class="btn-out" onclick="absen('out')">🚪 Check-Out</button>
       </div>
 
-      <!-- Riwayat Absensi -->
       <div class="card">
         <h2>Riwayat Absensi</h2>
         <div id="history">
@@ -81,7 +71,6 @@
     </section>
   </div>
 
-  <!-- Supabase SDK & Logika Aplikasi -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>
