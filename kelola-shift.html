@@ -63,15 +63,21 @@
     db.auth.getSession().then(async ({ data: { session } }) => {
       if (!session) return (location.href = "index.html");
 
-      // Cek role
-      const { data: profile } = await db.from("users").select("role").eq("id", session.user.id).single();
-      if (profile?.role !== "admin" && profile?.role !== "manager") {
+      // Cek role admin / manager
+      const { data: profile, error: profErr } = await db.from("users").select("role").eq("id", session.user.id).single();
+      if (profErr || (profile?.role !== "admin" && profile?.role !== "manager")) {
         alert("Akses Ditolak!"); return (location.href = "index.html");
       }
 
-      // Ambil master shift
-      const { data: shifts } = await db.from("shift").select("*").order("jam_masuk");
-      masterShifts = shifts || [];
+      // Ambil master shift dari database
+      const { data: shifts, error: errShift } = await db.from("shift").select("*").order("jam_masuk");
+      
+      if (errShift) {
+        console.error("Gagal load master shift:", errShift);
+        alert("Gagal mengambil data Master Shift: " + errShift.message + "\n\nPastikan tabel 'shift' ada dan RLS (Row Level Security) sudah diatur.");
+      } else {
+        masterShifts = shifts || [];
+      }
 
       loadRoster();
     });
@@ -82,22 +88,35 @@
       if (!tanggal) return;
       tbody.innerHTML = "<tr><td colspan='3' style='text-align:center;'>Memuat...</td></tr>";
 
-      // Ambil semua karyawan (kecuali admin)
-      const { data: users } = await db.from("users").select("id, nama, role").neq("role", "admin");
+      // 1. Ambil semua karyawan (kecuali admin)
+      const { data: users, error: errUsers } = await db.from("users").select("id, nama, role").neq("role", "admin");
+      if (errUsers) {
+        tbody.innerHTML = `<tr><td colspan='3' style='color:red; text-align:center;'>Gagal load karyawan: ${errUsers.message}</td></tr>`;
+        return;
+      }
 
-      // Ambil jadwal shift di tanggal tersebut
-      const { data: jadwal } = await db.from("jadwal_shift").select("uid, shift_id").eq("tanggal", tanggal);
+      // 2. Ambil jadwal shift di tanggal tersebut
+      const { data: jadwal, error: errJadwal } = await db.from("jadwal_shift").select("uid, shift_id").eq("tanggal", tanggal);
+      if (errJadwal) {
+        tbody.innerHTML = `<tr><td colspan='3' style='color:red; text-align:center;'>Gagal load jadwal: ${errJadwal.message}</td></tr>`;
+        return;
+      }
 
       const jadwalMap = {};
       jadwal?.forEach(j => jadwalMap[j.uid] = j.shift_id);
 
       if (!users || users.length === 0) {
-        tbody.innerHTML = "<tr><td colspan='3' style='text-align:center;'>Belum ada karyawan.</td></tr>";
+        tbody.innerHTML = "<tr><td colspan='3' style='text-align:center;'>Belum ada data karyawan.</td></tr>";
+        return;
+      }
+
+      if (masterShifts.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='3' style='color:red; text-align:center;'>Master Shift kosong. Tambahkan data ke tabel 'shift' di Supabase.</td></tr>";
         return;
       }
 
       tbody.innerHTML = users.map(u => {
-        // PERBAIKAN: konversi ke string agar perbandingan tipe konsisten
+        // Konversi ke string agar perbandingan tipe konsisten
         const currentShiftId = jadwalMap[u.id] ? String(jadwalMap[u.id]) : "";
 
         // Buat dropdown pilihan shift
