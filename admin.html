@@ -6,9 +6,8 @@
   <title>Admin - Sistem Absensi</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-    /* CSS Khusus Admin */
     .tabs { display: flex; gap: 10px; margin-bottom: 15px; }
-    .tab-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; background: #e2e8f0; color: #475569; font-weight: bold; cursor: pointer; transition: 0.2s; }
+    .tab-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; background: #e2e8f0; color: #475569; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 13px;}
     .tab-btn.active { background: #2563eb; color: #fff; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
@@ -43,20 +42,17 @@
       </div>
     </header>
 
-    <!-- NAVIGASI TAB -->
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('tabRekap', this)">📋 Rekap Absensi</button>
-      <button class="tab-btn" onclick="switchTab('tabKaryawan', this)">👥 Kelola Karyawan</button>
+      <button class="tab-btn active" onclick="switchTab('tabRekap', this)">📋 Rekap</button>
+      <button class="tab-btn" onclick="switchTab('tabKaryawan', this)">👥 Karyawan</button>
+      <button class="tab-btn" onclick="switchTab('tabManual', this)">✍️ Koreksi</button>
+      <button class="tab-btn" onclick="switchTab('tabLembur', this)">⏱️ Lembur</button>
     </div>
 
-    <!-- ========================================== -->
-    <!-- TAB 1: REKAP ABSENSI                       -->
-    <!-- ========================================== -->
+    <!-- TAB 1: REKAP -->
     <div id="tabRekap" class="tab-content active">
       <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <h2>50 Absensi Terakhir</h2>
-        </div>
+        <h2>50 Absensi Terakhir</h2>
         <button class="btn-export" onclick="exportCSV()">📥 Download Rekap (CSV)</button>
         <div class="table-responsive">
           <table>
@@ -78,11 +74,8 @@
       </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- TAB 2: KELOLA KARYAWAN                     -->
-    <!-- ========================================== -->
+    <!-- TAB 2: KARYAWAN -->
     <div id="tabKaryawan" class="tab-content">
-      <!-- FORM TAMBAH -->
       <div class="card">
         <h2>Tambah Karyawan Baru</h2>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
@@ -92,7 +85,7 @@
           </div>
           <div class="form-group">
             <label>Nama Lengkap</label>
-            <input type="text" id="newNama" placeholder="Contoh: Budi Santoso" />
+            <input type="text" id="newNama" placeholder="Contoh: Budi" />
           </div>
         </div>
         <div class="form-group">
@@ -109,7 +102,6 @@
         <p id="statusMsg" style="margin-top:10px; font-size:13px; font-weight:bold;"></p>
       </div>
 
-      <!-- DAFTAR KARYAWAN -->
       <div class="card">
         <h2>Daftar Karyawan & Status Perangkat</h2>
         <div class="table-responsive">
@@ -130,6 +122,61 @@
         </div>
       </div>
     </div>
+
+    <!-- TAB 3: KOREKSI MANUAL -->
+    <div id="tabManual" class="tab-content">
+      <div class="card">
+        <h2>Input Absen Manual</h2>
+        <p style="font-size: 12px; color: #64748b; margin-bottom: 15px;">Gunakan ini jika karyawan lupa Check-In/Out.</p>
+        
+        <div class="form-group">
+          <label>Pilih Karyawan</label>
+          <select id="manualUserId">
+            <option value="">-- Pilih Karyawan --</option>
+          </select>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group">
+            <label>Tipe Absen</label>
+            <select id="manualType">
+              <option value="in">Check-In (Masuk)</option>
+              <option value="out">Check-Out (Pulang)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Waktu Absen</label>
+            <input type="datetime-local" id="manualTime" />
+          </div>
+        </div>
+        <button onclick="simpanAbsenManual()" id="btnManual" style="background: #8b5cf6;">Simpan Data Manual</button>
+        <p id="msgManual" style="margin-top:10px; font-size:13px; font-weight:bold;"></p>
+      </div>
+    </div>
+
+    <!-- TAB 4: LEMBUR (Sederhana) -->
+    <div id="tabLembur" class="tab-content">
+      <div class="card">
+        <h2>Form Pengajuan Lembur</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+          <div class="form-group">
+            <label>Tanggal Lembur</label>
+            <input type="date" id="lemburTanggal" onchange="loadKaryawanLembur()" />
+          </div>
+          <div class="form-group">
+            <label>Durasi (Jam)</label>
+            <input type="number" id="lemburDurasi" placeholder="Contoh: 2" min="1" max="12" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Pilih Karyawan</label>
+          <div id="listKaryawanLembur" style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; max-height: 200px; overflow-y: auto; background: #f8fafc;">
+            <p style="font-size: 13px; color: #94a3b8;">Pilih tanggal terlebih dahulu...</p>
+          </div>
+        </div>
+        <button onclick="ajukanLembur()" id="btnLembur" style="background: #2563eb;">Ajukan Lembur</button>
+        <p id="msgLembur" style="margin-top:10px; font-size:13px; font-weight:bold;"></p>
+      </div>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -142,17 +189,15 @@
     const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true } });
     let dataAbsensi = [];
 
-    // Cek Admin & Load Data
     db.auth.getSession().then(async ({ data: { session } }) => {
       if (!session) return (location.href = "index.html");
       const { data: profile } = await db.from("users").select("role").eq("id", session.user.id).single();
-      
       if (profile?.role !== "admin" && profile?.role !== "manager") {
-        alert("Akses Ditolak! Anda bukan Admin.");
-        return (location.href = "index.html");
+        alert("Akses Ditolak!"); return (location.href = "index.html");
       }
       loadRekapAbsensi();
       loadDaftarKaryawan();
+      loadDropdownKaryawan();
     });
 
     function switchTab(tabId, btnElement) {
@@ -162,34 +207,16 @@
       btnElement.classList.add('active');
     }
 
-    async function logout() {
-      if (!confirm("Yakin ingin keluar?")) return;
-      await db.auth.signOut();
-      location.href = "index.html";
-    }
+    async function logout() { await db.auth.signOut(); location.href = "index.html"; }
 
-    // ==========================================
-    // TAB 1: REKAP ABSENSI
-    // ==========================================
+    // --- TAB 1: REKAP ---
     async function loadRekapAbsensi() {
-      const { data, error } = await db
-        .from("absensi")
-        .select("*, users(nama, nip, role)")
-        .order("waktu", { ascending: false })
-        .limit(50);
-
-      if (error) {
-        document.getElementById("listAbsensi").innerHTML = `<tr><td colspan="6" style="color:red">Error: ${error.message}</td></tr>`;
-        return;
-      }
-
+      const { data, error } = await db.from("absensi").select("*, users(nama, nip, role)").order("waktu", { ascending: false }).limit(50);
+      if (error) { document.getElementById("listAbsensi").innerHTML = `<tr><td colspan="6" style="color:red">Error: ${error.message}</td></tr>`; return; }
+      
       dataAbsensi = data;
       const tbody = document.getElementById("listAbsensi");
-      
-      if (data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Belum ada data absensi</td></tr>`;
-        return;
-      }
+      if (data.length === 0) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Belum ada data absensi</td></tr>`; return; }
 
       tbody.innerHTML = data.map(h => `
         <tr>
@@ -197,51 +224,42 @@
           <td><strong>${h.users?.nama || '-'}</strong></td>
           <td>${h.users?.nip || '-'}</td>
           <td style="text-transform: capitalize;">${h.users?.role || '-'}</td>
-          <td><span class="${h.type === 'in' ? 'badge-in' : 'badge-out'}">${h.type === 'in' ? 'MASUK' : 'KELUAR'}</span></td>
+          <td>
+            <span class="${h.type === 'in' ? 'badge-in' : 'badge-out'}">${h.type === 'in' ? 'MASUK' : 'KELUAR'}</span>
+            ${h.status_masuk === 'Terlambat' ? '<br><span style="font-size:10px; background:#ef4444; color:white; padding:2px 6px; border-radius:4px; margin-top:4px; display:inline-block;">⚠️ Terlambat</span>' : ''}
+            ${h.input_by === 'Admin' ? '<br><span style="font-size:10px; background:#8b5cf6; color:white; padding:2px 6px; border-radius:4px; margin-top:4px; display:inline-block;">Manual</span>' : ''}
+          </td>
           <td>${h.jarak} m</td>
         </tr>
       `).join("");
     }
 
     function exportCSV() {
-      if (dataAbsensi.length === 0) return alert("Tidak ada data untuk didownload");
+      if (dataAbsensi.length === 0) return alert("Tidak ada data");
       let csv = "Waktu,Nama,NIP,Jabatan,Tipe,Jarak (m),Kantor\n";
       dataAbsensi.forEach(h => {
         const waktu = new Date(h.waktu).toLocaleString("id-ID").replace(/,/g, "");
         csv += `"${waktu}","${h.users?.nama || ''}","${h.users?.nip || ''}","${h.users?.role || ''}","${h.type}","${h.jarak}","${h.kantor}"\n`;
       });
-
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement("a");
       link.setAttribute("href", URL.createObjectURL(blob));
       link.setAttribute("download", `rekap_absensi_${new Date().toISOString().split('T')[0]}.csv`);
-      document.body.appendChild(link);
       link.click();
-      document.body.removeChild(link);
     }
 
-    // ==========================================
-    // TAB 2: KELOLA KARYAWAN
-    // ==========================================
+    // --- TAB 2: KARYAWAN ---
     async function loadDaftarKaryawan() {
       const { data } = await db.from("users").select("*").order("nama");
       const tbody = document.getElementById("listKaryawan");
-      
-      if (!data || data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Belum ada karyawan.</td></tr>`;
-        return;
-      }
+      if (!data || data.length === 0) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Belum ada karyawan.</td></tr>`; return; }
 
       tbody.innerHTML = data.map(u => `
         <tr>
           <td><strong>${u.nip}</strong></td>
           <td>${u.nama}</td>
           <td style="text-transform: capitalize;">${u.role}</td>
-          <td>
-            ${u.device_id 
-              ? `<span class="badge-active">🔒 Terkunci</span>` 
-              : `<span class="badge-reset">🔓 Belum Login</span>`}
-          </td>
+          <td>${u.device_id ? `<span class="badge-active">🔒 Terkunci</span>` : `<span class="badge-reset">🔓 Belum Login</span>`}</td>
           <td>
             <button class="btn-sm btn-reset" onclick="resetDevice('${u.id}', '${u.nama}')">Reset HP</button>
             <button class="btn-sm btn-delete" onclick="hapusKaryawan('${u.id}', '${u.nama}')">Hapus</button>
@@ -254,69 +272,105 @@
       const nip = document.getElementById("newNip").value.trim();
       const nama = document.getElementById("newNama").value.trim();
       const role = document.getElementById("newRole").value;
-      const btn = document.getElementById("btnSimpan");
-      const msg = document.getElementById("statusMsg");
-
+      const btn = document.getElementById("btnSimpan"); const msg = document.getElementById("statusMsg");
       if (!nip || !nama) return alert("NIP dan Nama wajib diisi!");
       btn.disabled = true; btn.textContent = "Memproses..."; msg.textContent = "";
 
-      const email = `${nip}@${NIP_DOMAIN}`;
-      const defaultPassword = "123456";
-
       try {
         const { data: adminSession } = await db.auth.getSession();
+        const { data: authData, error: authError } = await db.auth.signUp({ email: `${nip}@${NIP_DOMAIN}`, password: "123456" });
+        if (authError) throw new Error(authError.message);
+        await db.auth.setSession({ access_token: adminSession.session.access_token, refresh_token: adminSession.session.refresh_token });
         
-        const { data: authData, error: authError } = await db.auth.signUp({
-          email: email,
-          password: defaultPassword,
-        });
-        if (authError) throw new Error("Gagal buat akun: " + authError.message);
+        const { error: dbError } = await db.from("users").insert({ id: authData.user.id, nip, nama, role, email: `${nip}@${NIP_DOMAIN}` });
+        if (dbError) throw new Error(dbError.message);
 
-        // Kembalikan sesi admin
-        await db.auth.setSession({
-          access_token: adminSession.session.access_token,
-          refresh_token: adminSession.session.refresh_token
-        });
-
-        const { error: dbError } = await db.from("users").insert({
-          id: authData.user.id, nip, nama, role, email
-        });
-        if (dbError) throw new Error("Gagal simpan profil: " + dbError.message);
-
-        msg.style.color = "green";
-        msg.innerHTML = `✅ Berhasil! Karyawan <b>${nama}</b> ditambahkan.<br>Password default: <b>${defaultPassword}</b>`;
-        
-        document.getElementById("newNip").value = "";
-        document.getElementById("newNama").value = "";
-        loadDaftarKaryawan();
+        msg.style.color = "green"; msg.innerHTML = `✅ Berhasil! Password: <b>123456</b>`;
+        document.getElementById("newNip").value = ""; document.getElementById("newNama").value = "";
+        loadDaftarKaryawan(); loadDropdownKaryawan();
       } catch (error) {
-        msg.style.color = "red";
-        msg.textContent = "❌ " + error.message;
-      } finally {
-        btn.disabled = false; btn.textContent = "Simpan Karyawan";
+        msg.style.color = "red"; msg.textContent = "❌ " + error.message;
+      } finally { btn.disabled = false; btn.textContent = "Simpan Karyawan"; }
+    }
+
+    async function resetDevice(userId, nama) {
+      if (!confirm(`Reset kuncian HP untuk ${nama}?`)) return;
+      const { error } = await db.from("users").update({ device_id: null }).eq("id", userId);
+      if (error) return alert("Gagal: " + error.message);
+      alert("✅ Berhasil di-reset!"); loadDaftarKaryawan();
+    }
+
+    async function hapusKaryawan(userId, nama) {
+      if (!confirm(`⚠️ Hapus permanen karyawan ${nama}?`)) return;
+      const { error } = await db.from("users").delete().eq("id", userId);
+      if (error) return alert("Gagal: " + error.message);
+      alert("🗑️ Berhasil dihapus."); loadDaftarKaryawan(); loadDropdownKaryawan();
+    }
+
+    // --- TAB 3: KOREKSI MANUAL ---
+    async function loadDropdownKaryawan() {
+      const { data } = await db.from("users").select("id, nama, nip").order("nama");
+      const select = document.getElementById("manualUserId");
+      if (data) {
+        select.innerHTML = `<option value="">-- Pilih Karyawan --</option>` + data.map(u => `<option value="${u.id}">${u.nama} (${u.nip})</option>`).join("");
       }
     }
 
-    // FITUR RESET DEVICE ID
-    async function resetDevice(userId, nama) {
-      if (!confirm(`Reset kuncian HP untuk ${nama}?\n\nKaryawan akan bisa login di HP baru setelah ini.`)) return;
-      
-      const { error } = await db.from("users").update({ device_id: null }).eq("id", userId);
-      if (error) return alert("Gagal reset: " + error.message);
-      
-      alert(`✅ Kuncian HP ${nama} berhasil di-reset!`);
-      loadDaftarKaryawan();
+    async function simpanAbsenManual() {
+      const uid = document.getElementById("manualUserId").value;
+      const type = document.getElementById("manualType").value;
+      const waktu = document.getElementById("manualTime").value;
+      const btn = document.getElementById("btnManual"); const msg = document.getElementById("msgManual");
+      if (!uid || !waktu) return alert("Pilih karyawan dan waktu!");
+      btn.disabled = true; btn.textContent = "Menyimpan...";
+
+      const { data: kantor } = await db.from("kantor").select("nama").eq("id", 1).single();
+      const { error } = await db.from("absensi").insert({
+        uid, type, waktu: new Date(waktu).toISOString(), lat: 0, lng: 0, jarak: 0,
+        kantor: kantor?.nama || "Kantor", input_by: "Admin"
+      });
+
+      btn.disabled = false; btn.textContent = "Simpan Data Manual";
+      if (error) { msg.style.color = "red"; msg.textContent = "❌ " + error.message; }
+      else { msg.style.color = "green"; msg.textContent = "✅ Tersimpan!"; document.getElementById("manualTime").value = ""; loadRekapAbsensi(); }
     }
 
-    // FITUR HAPUS KARYAWAN
-    async function hapusKaryawan(userId, nama) {
-      if (!confirm(`⚠️ PERINGATAN KERAS!\n\nHapus karyawan ${nama} secara permanen dari daftar?\nData absensi miliknya mungkin akan ikut terhapus.`)) return;
-      
-      const { error } = await db.from("users").delete().eq("id", userId);
-      if (error) return alert("Gagal menghapus: " + error.message);
-      
-      alert(`🗑️ Karyawan ${nama} berhasil dihapus.`);
-      loadDaftarKaryawan();
+    // --- TAB 4: LEMBUR ---
+    async function loadKaryawanLembur() {
+      const tgl = document.getElementById("lemburTanggal").value;
+      const container = document.getElementById("listKaryawanLembur");
+      if (!tgl) return;
+      container.innerHTML = "<p style='font-size:13px;'>Mencari...</p>";
+
+      const { data: users } = await db.from("users").select("id, nama, nip").in("role", ["staff", "karyawan produksi"]);
+      const start = new Date(tgl); start.setHours(0,0,0,0);
+      const end = new Date(tgl); end.setHours(23,59,59,999);
+      const { data: absensi } = await db.from("absensi").select("uid, waktu").eq("type", "out").gte("waktu", start.toISOString()).lte("waktu", end.toISOString());
+
+      const map = {};
+      absensi?.forEach(a => { map[a.uid] = new Date(a.waktu).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit' }); });
+
+      container.innerHTML = users.map(u => `
+        <label style="display: flex; align-items: center; gap: 10px; padding: 8px; border-bottom: 1px solid #e2e8f0; cursor: pointer;">
+          <input type="checkbox" value="${u.id}" class="cb-lembur" style="width: auto; margin:0;">
+          <div style="flex: 1;"><strong>${u.nama}</strong> (${u.nip})<br><small style="color: ${map[u.id] ? '#059669' : '#ef4444'};">${map[u.id] ? `✅ Out: ${map[u.id]}` : '❌ Belum Check-Out'}</small></div>
+        </label>
+      `).join("");
+    }
+
+    async function ajukanLembur() {
+      const tgl = document.getElementById("lemburTanggal").value;
+      const durasi = document.getElementById("lemburDurasi").value;
+      const checkboxes = document.querySelectorAll(".cb-lembur:checked");
+      if (!tgl || !durasi || checkboxes.length === 0) return alert("Lengkapi data!");
+
+      const dataLembur = Array.from(checkboxes).map(cb => ({
+        tanggal: tgl, uid: cb.value, durasi_jam: parseFloat(durasi), status: "pending"
+      }));
+
+      const { error } = await db.from("lembur").insert(dataLembur);
+      if (error) alert("Gagal: " + error.message);
+      else { alert("✅ Pengajuan terkirim!"); document.querySelectorAll(".cb-lembur:checked").forEach(cb => cb.checked = false); }
     }
   </script>
 </body>
