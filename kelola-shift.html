@@ -13,6 +13,7 @@
     select { padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1; width: 100%; margin-bottom: 0; font-size: 12px; }
     .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
     .btn-copy { background: #8b5cf6; width: auto; padding: 8px 14px; font-size: 12px; }
+    .badge-libur { background: #fee2e2; color: #991b1b; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; }
   </style>
 </head>
 <body>
@@ -30,6 +31,11 @@
         <input type="date" id="filterTanggal" onchange="loadRoster()" style="margin-bottom: 0; width: auto;" />
         <button class="btn-copy" onclick="salinShiftKemarin()">📋 Salin dari Hari Kemarin</button>
       </div>
+
+      <p style="font-size:12px; color:#64748b; margin-bottom:10px;">
+        ℹ️ <b>Normal</b> = tidak dijadwalkan, otomatis jam kerja <b>08:00–16:00</b>.
+        Pilih <b>Libur</b> jika karyawan tidak masuk.
+      </p>
 
       <div class="table-responsive">
         <table>
@@ -50,35 +56,29 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co"; // Sesuaikan
-    const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB"; // Sesuaikan
+    const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB";
     const { createClient } = supabase;
-    const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true } });
+    const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
     let masterShifts = [];
 
-    // Set tanggal hari ini sebagai default
     document.getElementById("filterTanggal").value = new Date().toISOString().split("T")[0];
 
     db.auth.getSession().then(async ({ data: { session } }) => {
       if (!session) return (location.href = "index.html");
-
-      // Cek role admin / manager
       const { data: profile, error: profErr } = await db.from("users").select("role").eq("id", session.user.id).single();
       if (profErr || (profile?.role !== "admin" && profile?.role !== "manager")) {
         alert("Akses Ditolak!"); return (location.href = "index.html");
       }
 
-      // Ambil master shift dari database
       const { data: shifts, error: errShift } = await db.from("shift").select("*").order("jam_masuk");
-      
       if (errShift) {
         console.error("Gagal load master shift:", errShift);
-        alert("Gagal mengambil data Master Shift: " + errShift.message + "\n\nPastikan tabel 'shift' ada dan RLS (Row Level Security) sudah diatur.");
+        alert("Gagal mengambil data Master Shift: " + errShift.message);
       } else {
         masterShifts = shifts || [];
       }
-
       loadRoster();
     });
 
@@ -88,22 +88,20 @@
       if (!tanggal) return;
       tbody.innerHTML = "<tr><td colspan='3' style='text-align:center;'>Memuat...</td></tr>";
 
-      // 1. Ambil semua karyawan (kecuali admin)
-      const { data: users, error: errUsers } = await db.from("users").select("id, nama, role").neq("role", "admin");
+      const { data: users, error: errUsers } = await db.from("users").select("id, nama, role").neq("role", "admin").order("nama");
       if (errUsers) {
         tbody.innerHTML = `<tr><td colspan='3' style='color:red; text-align:center;'>Gagal load karyawan: ${errUsers.message}</td></tr>`;
         return;
       }
 
-      // 2. Ambil jadwal shift di tanggal tersebut
-      const { data: jadwal, error: errJadwal } = await db.from("jadwal_shift").select("uid, shift_id").eq("tanggal", tanggal);
+      const { data: jadwal, error: errJadwal } = await db.from("jadwal_shift").select("uid, shift_id, is_libur").eq("tanggal", tanggal);
       if (errJadwal) {
         tbody.innerHTML = `<tr><td colspan='3' style='color:red; text-align:center;'>Gagal load jadwal: ${errJadwal.message}</td></tr>`;
         return;
       }
 
       const jadwalMap = {};
-      jadwal?.forEach(j => jadwalMap[j.uid] = j.shift_id);
+      jadwal?.forEach(j => jadwalMap[j.uid] = j);
 
       if (!users || users.length === 0) {
         tbody.innerHTML = "<tr><td colspan='3' style='text-align:center;'>Belum ada data karyawan.</td></tr>";
@@ -111,15 +109,15 @@
       }
 
       if (masterShifts.length === 0) {
-        tbody.innerHTML = "<tr><td colspan='3' style='color:red; text-align:center;'>Master Shift kosong. Tambahkan data ke tabel 'shift' di Supabase.</td></tr>";
+        tbody.innerHTML = "<tr><td colspan='3' style='color:red; text-align:center;'>Master Shift kosong. Tambahkan data ke tabel 'shift'.</td></tr>";
         return;
       }
 
       tbody.innerHTML = users.map(u => {
-        // Konversi ke string agar perbandingan tipe konsisten
-        const currentShiftId = jadwalMap[u.id] ? String(jadwalMap[u.id]) : "";
+        const row = jadwalMap[u.id];
+        const currentShiftId = row?.shift_id ? String(row.shift_id) : "";
+        const isLibur = row?.is_libur === true;
 
-        // Buat dropdown pilihan shift
         const options = masterShifts.map(s =>
           `<option value="${s.id}" ${currentShiftId === String(s.id) ? 'selected' : ''}>${s.nama_shift} (${s.jam_masuk.slice(0,5)} - ${s.jam_pulang.slice(0,5)})</option>`
         ).join("");
@@ -130,7 +128,8 @@
             <td style="text-transform: capitalize;">${u.role}</td>
             <td>
               <select onchange="simpanJadwal('${u.id}', '${tanggal}', this.value)">
-                <option value="">-- Libur / Belum Diatur --</option>
+                <option value="" ${!currentShiftId && !isLibur ? 'selected' : ''}>-- Normal (08:00–16:00) --</option>
+                <option value="LIBUR" ${isLibur ? 'selected' : ''}>-- Libur --</option>
                 ${options}
               </select>
             </td>
@@ -140,34 +139,39 @@
     }
 
     async function simpanJadwal(uid, tanggal, shiftId) {
-      if (!shiftId) {
-        // Jika memilih "Libur", hapus jadwal
+      // Normal → hapus row (sistem fallback ke 08:00-16:00)
+      if (shiftId === "") {
         const { error } = await db.from("jadwal_shift").delete().eq("uid", uid).eq("tanggal", tanggal);
         if (error) alert("Gagal hapus jadwal: " + error.message);
         return;
       }
 
-      // Simpan atau Update (Upsert)
-      const { error } = await db.from("jadwal_shift").upsert({
-        uid: uid,
-        tanggal: tanggal,
-        shift_id: parseInt(shiftId)
-      }, { onConflict: 'tanggal,uid' });
+      // Libur → set is_libur = true, shift_id = null
+      if (shiftId === "LIBUR") {
+        const { error } = await db.from("jadwal_shift").upsert({
+          uid, tanggal, shift_id: null, is_libur: true
+        }, { onConflict: 'tanggal,uid' });
+        if (error) alert("Gagal simpan libur: " + error.message + "\n\nPastikan kolom 'is_libur' ada di tabel jadwal_shift.");
+        return;
+      }
 
+      // Shift normal
+      const { error } = await db.from("jadwal_shift").upsert({
+        uid, tanggal, shift_id: parseInt(shiftId), is_libur: false
+      }, { onConflict: 'tanggal,uid' });
       if (error) alert("Gagal simpan jadwal: " + error.message);
     }
 
-    // Fitur tambahan: salin jadwal dari hari sebelumnya
     async function salinShiftKemarin() {
       const tgl = document.getElementById("filterTanggal").value;
       if (!tgl) return alert("Pilih tanggal dulu");
 
-      const kemarin = new Date(tgl + "T00:00:00");
+      const kemarin = new Date(tgl + "T00:00:00+07:00");
       kemarin.setDate(kemarin.getDate() - 1);
-      const tglKemarin = kemarin.toISOString().split("T")[0];
+      const tglKemarin = kemarin.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 
       const { data: jadwalKemarin, error: errFetch } = await db.from("jadwal_shift")
-        .select("uid, shift_id").eq("tanggal", tglKemarin);
+        .select("uid, shift_id, is_libur").eq("tanggal", tglKemarin);
 
       if (errFetch) return alert("Gagal ambil data: " + errFetch.message);
       if (!jadwalKemarin || jadwalKemarin.length === 0) {
@@ -177,7 +181,7 @@
       if (!confirm(`Salin ${jadwalKemarin.length} jadwal dari ${tglKemarin} ke ${tgl}?\nData yang sudah ada akan ditimpa.`)) return;
 
       const payload = jadwalKemarin.map(j => ({
-        uid: j.uid, tanggal: tgl, shift_id: j.shift_id
+        uid: j.uid, tanggal: tgl, shift_id: j.shift_id, is_libur: j.is_libur || false
       }));
 
       const { error } = await db.from("jadwal_shift").upsert(payload, { onConflict: 'tanggal,uid' });
