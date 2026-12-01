@@ -11,21 +11,21 @@
     .tab-btn.active { background: #2563eb; color: #fff; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
-    
+
     .form-group { margin-bottom: 15px; }
     .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #334155; }
     select { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-bottom: 12px; background: #fff; }
-    
+
     .table-responsive { overflow-x: auto; margin-top: 15px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
     th { background: #f1f5f9; color: #475569; }
-    
+
     .badge-in { background: #d1fae5; color: #065f46; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
     .badge-out { background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
     .badge-active { background: #dbeafe; color: #1e40af; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
     .badge-reset { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
-    
+
     .btn-export { background: #059669; margin-bottom: 15px; }
     .btn-sm { width: auto; padding: 6px 10px; font-size: 11px; margin: 0; }
     .btn-reset { background: #f59e0b; }
@@ -53,8 +53,13 @@
     <!-- TAB 1: REKAP -->
     <div id="tabRekap" class="tab-content active">
       <div class="card">
-        <h2>50 Absensi Terakhir</h2>
-        <button class="btn-export" onclick="exportCSV()">📥 Download Rekap (CSV)</button>
+        <h2>Rekap Absensi</h2>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+          <input type="date" id="rekapDari" style="width:auto; margin:0;" />
+          <input type="date" id="rekapSampai" style="width:auto; margin:0;" />
+          <button class="btn-export" style="margin:0;" onclick="loadRekapAbsensi()">🔍 Filter</button>
+          <button class="btn-export" style="margin:0;" onclick="exportCSV()">📥 Download (CSV)</button>
+        </div>
         <div class="table-responsive">
           <table>
             <thead>
@@ -129,7 +134,7 @@
       <div class="card">
         <h2>Input Absen Manual</h2>
         <p style="font-size: 12px; color: #64748b; margin-bottom: 15px;">Gunakan ini jika karyawan lupa Check-In/Out.</p>
-        
+
         <div class="form-group">
           <label>Pilih Karyawan</label>
           <select id="manualUserId">
@@ -154,7 +159,7 @@
       </div>
     </div>
 
-    <!-- TAB 4: LEMBUR (Sederhana) -->
+    <!-- TAB 4: LEMBUR -->
     <div id="tabLembur" class="tab-content">
       <div class="card">
         <h2>Form Pengajuan Lembur</h2>
@@ -182,13 +187,21 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co"; // Sesuaikan
-    const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB"; // Sesuaikan
+    const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB";
     const NIP_DOMAIN = "agungtex.com";
 
     const { createClient } = supabase;
-    const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true } });
+    const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
     let dataAbsensi = [];
+
+    // Default filter: 7 hari terakhir
+    (function initFilter() {
+      const today = new Date();
+      const weekAgo = new Date(); weekAgo.setDate(today.getDate() - 7);
+      document.getElementById("rekapDari").value = weekAgo.toISOString().split("T")[0];
+      document.getElementById("rekapSampai").value = today.toISOString().split("T")[0];
+    })();
 
     db.auth.getSession().then(async ({ data: { session } }) => {
       if (!session) return (location.href = "index.html");
@@ -212,16 +225,24 @@
 
     // --- TAB 1: REKAP ---
     async function loadRekapAbsensi() {
-      const { data, error } = await db.from("absensi").select("*, users(nama, nip, role)").order("waktu", { ascending: false }).limit(50);
-      if (error) { document.getElementById("listAbsensi").innerHTML = `<tr><td colspan="6" style="color:red">Error: ${error.message}</td></tr>`; return; }
-      
-      dataAbsensi = data;
-      const tbody = document.getElementById("listAbsensi");
-      if (data.length === 0) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Belum ada data absensi</td></tr>`; return; }
+      const dari = document.getElementById("rekapDari").value;
+      const sampai = document.getElementById("rekapSampai").value;
 
-      tbody.innerHTML = data.map(h => `
+      let query = db.from("absensi").select("*, users(nama, nip, role)").order("waktu", { ascending: false }).limit(500);
+
+      if (dari) query = query.gte("waktu", new Date(`${dari}T00:00:00+07:00`).toISOString());
+      if (sampai) query = query.lte("waktu", new Date(`${sampai}T23:59:59.999+07:00`).toISOString());
+
+      const { data, error } = await query;
+      if (error) { document.getElementById("listAbsensi").innerHTML = `<tr><td colspan="6" style="color:red">Error: ${error.message}</td></tr>`; return; }
+
+      dataAbsensi = data || [];
+      const tbody = document.getElementById("listAbsensi");
+      if (dataAbsensi.length === 0) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Tidak ada data pada rentang tanggal ini</td></tr>`; return; }
+
+      tbody.innerHTML = dataAbsensi.map(h => `
         <tr>
-          <td>${new Date(h.waktu).toLocaleString("id-ID")}</td>
+          <td>${new Date(h.waktu).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}</td>
           <td><strong>${h.users?.nama || '-'}</strong></td>
           <td>${h.users?.nip || '-'}</td>
           <td style="text-transform: capitalize;">${h.users?.role || '-'}</td>
@@ -235,14 +256,27 @@
       `).join("");
     }
 
+    function escapeCSV(val) {
+      return '"' + String(val ?? '').replace(/"/g, '""') + '"';
+    }
+
     function exportCSV() {
       if (dataAbsensi.length === 0) return alert("Tidak ada data");
-      let csv = "Waktu,Nama,NIP,Jabatan,Tipe,Jarak (m),Kantor\n";
+      let csv = "Waktu,Nama,NIP,Jabatan,Tipe,Status,Jarak (m),Kantor\n";
       dataAbsensi.forEach(h => {
-        const waktu = new Date(h.waktu).toLocaleString("id-ID").replace(/,/g, "");
-        csv += `"${waktu}","${h.users?.nama || ''}","${h.users?.nip || ''}","${h.users?.role || ''}","${h.type}","${h.jarak}","${h.kantor}"\n`;
+        const waktu = new Date(h.waktu).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }).replace(/,/g, "");
+        csv += [
+          escapeCSV(waktu),
+          escapeCSV(h.users?.nama),
+          escapeCSV(h.users?.nip),
+          escapeCSV(h.users?.role),
+          escapeCSV(h.type),
+          escapeCSV(h.status_masuk || "-"),
+          escapeCSV(h.jarak),
+          escapeCSV(h.kantor)
+        ].join(",") + "\n";
       });
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement("a");
       link.setAttribute("href", URL.createObjectURL(blob));
       link.setAttribute("download", `rekap_absensi_${new Date().toISOString().split('T')[0]}.csv`);
@@ -282,7 +316,7 @@
         const { data: authData, error: authError } = await db.auth.signUp({ email: `${nip}@${NIP_DOMAIN}`, password: "123456" });
         if (authError) throw new Error(authError.message);
         await db.auth.setSession({ access_token: adminSession.session.access_token, refresh_token: adminSession.session.refresh_token });
-        
+
         const { error: dbError } = await db.from("users").insert({ id: authData.user.id, nip, nama, role, email: `${nip}@${NIP_DOMAIN}` });
         if (dbError) throw new Error(dbError.message);
 
@@ -302,7 +336,7 @@
     }
 
     async function hapusKaryawan(userId, nama) {
-      if (!confirm(`⚠️ Hapus permanen karyawan ${nama}?`)) return;
+      if (!confirm(`⚠️ Hapus permanen karyawan ${nama}?\n\nCatatan: akun login (auth) tidak otomatis terhapus. Hubungi developer jika ingin menghapus auth.`)) return;
       const { error } = await db.from("users").delete().eq("id", userId);
       if (error) return alert("Gagal: " + error.message);
       alert("🗑️ Berhasil dihapus."); loadDaftarKaryawan(); loadDropdownKaryawan();
@@ -343,15 +377,15 @@
       if (!tgl) return;
       container.innerHTML = "<p style='font-size:13px;'>Mencari...</p>";
 
-      const { data: users } = await db.from("users").select("id, nama, nip").in("role", ["staff", "karyawan produksi"]);
-      const start = new Date(tgl); start.setHours(0,0,0,0);
-      const end = new Date(tgl); end.setHours(23,59,59,999);
-      const { data: absensi } = await db.from("absensi").select("uid, waktu").eq("type", "out").gte("waktu", start.toISOString()).lte("waktu", end.toISOString());
+      const { data: users } = await db.from("users").select("id, nama, nip").in("role", ["staff", "karyawan produksi", "kepala produksi"]);
+      const start = new Date(`${tgl}T00:00:00+07:00`).toISOString();
+      const end   = new Date(`${tgl}T23:59:59.999+07:00`).toISOString();
+      const { data: absensi } = await db.from("absensi").select("uid, waktu").eq("type", "out").gte("waktu", start).lte("waktu", end);
 
       const map = {};
-      absensi?.forEach(a => { map[a.uid] = new Date(a.waktu).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit' }); });
+      absensi?.forEach(a => { map[a.uid] = new Date(a.waktu).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit', timeZone: "Asia/Jakarta" }); });
 
-      container.innerHTML = users.map(u => `
+      container.innerHTML = (users || []).map(u => `
         <label style="display: flex; align-items: center; gap: 10px; padding: 8px; border-bottom: 1px solid #e2e8f0; cursor: pointer;">
           <input type="checkbox" value="${u.id}" class="cb-lembur" style="width: auto; margin:0;">
           <div style="flex: 1;"><strong>${u.nama}</strong> (${u.nip})<br><small style="color: ${map[u.id] ? '#059669' : '#ef4444'};">${map[u.id] ? `✅ Out: ${map[u.id]}` : '❌ Belum Check-Out'}</small></div>
