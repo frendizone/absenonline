@@ -386,7 +386,9 @@ async function absen(type) {
     lat: currentPos.lat, lng: currentPos.lng,
     jarak: Math.round(jarak), kantor: kantor.nama,
     shift_id: shiftId, status_masuk: statusMasuk,
-    menit_terlambat: menitTerlambat // Menyimpan durasi
+    menit_terlambat: menitTerlambat, // Menyimpan durasi
+    status_pulang: statusPulang,           // <-- TAMBAHKAN INI
+    menit_pulang_cepat: menitPulangCepat
   });
 
   if (error) return alert("Gagal menyimpan: " + error.message);
