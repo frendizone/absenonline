@@ -1,8 +1,8 @@
 // ============================================
 // KONFIGURASI SUPABASE
 // ============================================
-const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co"; // Sesuaikan
-const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB"; // Sesuaikan
+const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB";
 const NIP_DOMAIN = "agungtex.com";
 
 const { createClient } = supabase;
@@ -15,11 +15,22 @@ let currentPos = null;
 let kantor = { lat: -6.2, lng: 106.816, radius: 100, nama: "Kantor" };
 
 // ============================================
+// SHIFT NORMAL (FALLBACK JIKA TIDAK DIJADWALKAN)
+// ============================================
+const SHIFT_NORMAL = {
+  id: null,
+  nama_shift: "Normal",
+  jam_masuk: "08:00:00",
+  jam_pulang: "16:00:00",
+  lintas_hari: false
+};
+
+// ============================================
 // JAM REALTIME
 // ============================================
 setInterval(() => {
   const clock = document.getElementById("clock");
-  if (clock) clock.textContent = new Date().toLocaleTimeString("id-ID");
+  if (clock) clock.textContent = new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta" });
 }, 1000);
 
 // ============================================
@@ -32,6 +43,24 @@ function getDeviceId() {
     localStorage.setItem("device_id", id);
   }
   return id;
+}
+
+// ============================================
+// HELPER: TANGGAL & WAKTU WIB
+// ============================================
+function getTodayWIB() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }); // YYYY-MM-DD
+}
+function getCurrentTimeWIB() {
+  return new Date().toLocaleTimeString("en-GB", {
+    hour12: false, timeZone: "Asia/Jakarta"
+  }); // HH:MM:SS
+}
+function getStartOfDayWIB(tgl) {
+  return new Date(`${tgl}T00:00:00+07:00`).toISOString();
+}
+function getEndOfDayWIB(tgl) {
+  return new Date(`${tgl}T23:59:59.999+07:00`).toISOString();
 }
 
 // ============================================
@@ -85,9 +114,10 @@ async function login() {
   currentUser = profile;
   showApp();
   await loadKantor();
+  await loadShiftHariIni();
   getLocation();
   loadHistory();
-  
+
   btn.disabled = false;
   btn.textContent = "Masuk";
 }
@@ -122,6 +152,7 @@ db.auth.getSession().then(async ({ data: { session } }) => {
       currentUser = profile;
       showApp();
       await loadKantor();
+      await loadShiftHariIni();
       getLocation();
       loadHistory();
     }
@@ -129,7 +160,7 @@ db.auth.getSession().then(async ({ data: { session } }) => {
 });
 
 // ============================================
-// KANTOR & GPS (Fake GPS Detector)
+// KANTOR & GPS
 // ============================================
 async function loadKantor() {
   const { data, error } = await db.from("kantor").select("*").eq("id", 1).maybeSingle();
@@ -139,6 +170,7 @@ async function loadKantor() {
 function getLocation() {
   const status = document.getElementById("locationStatus");
   status.textContent = "Mengambil lokasi...";
+  status.style.color = "inherit";
 
   if (!navigator.geolocation) {
     status.textContent = "❌ Browser tidak mendukung GPS";
@@ -154,8 +186,8 @@ function getLocation() {
       };
       renderLocation();
     },
-    (err) => { status.textContent = `❌ Gagal: ${err.message}`; },
-    { enableHighAccuracy: true, timeout: 10000 }
+    (err) => { status.textContent = `❌ Gagal: ${err.message}`; status.style.color = "red"; },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
   );
 }
 
@@ -168,7 +200,7 @@ function haversine(lat1, lon1, lat2, lon2) {
 
 function renderLocation() {
   if (!currentPos) return;
-  
+
   if (currentPos.acc > 50 || currentPos.acc === 0) {
     document.getElementById("locationStatus").innerHTML = "❌ <b>Sinyal GPS Lemah / Terdeteksi Fake GPS.</b><br>Matikan aplikasi Fake GPS dan cari tempat terbuka.";
     document.getElementById("locationStatus").style.color = "red";
@@ -191,7 +223,39 @@ function renderLocation() {
 }
 
 // ============================================
-// ABSEN (Dengan Logika Shift & Terlambat)
+// SHIFT HARI INI (untuk ditampilkan)
+// ============================================
+async function loadShiftHariIni() {
+  if (!currentUser) return;
+  const todayStr = getTodayWIB();
+
+  const { data: row } = await db.from("jadwal_shift")
+    .select("shift_id").eq("uid", currentUser.id).eq("tanggal", todayStr).maybeSingle();
+
+  let info = `${SHIFT_NORMAL.nama_shift} (${SHIFT_NORMAL.jam_masuk.slice(0,5)}–${SHIFT_NORMAL.jam_pulang.slice(0,5)})`;
+  let isLibur = false;
+
+  if (row?.shift_id) {
+    const { data: s } = await db.from("shift")
+      .select("nama_shift, jam_masuk, jam_pulang").eq("id", row.shift_id).single();
+    if (s) info = `${s.nama_shift} (${s.jam_masuk.slice(0,5)}–${s.jam_pulang.slice(0,5)})`;
+  }
+
+  // Cek flag is_libur jika kolom ada
+  if (row && row.is_libur === true) {
+    info = "Libur";
+    isLibur = true;
+  }
+
+  const el = document.getElementById("shiftInfo");
+  if (el) {
+    el.textContent = `Shift hari ini: ${info}`;
+    el.style.color = isLibur ? "#ef4444" : "#475569";
+  }
+}
+
+// ============================================
+// ABSEN (LOGIKA SHIFT & TERLAMBAT)
 // ============================================
 async function absen(type) {
   if (!currentUser) return alert("Silakan login dulu!");
@@ -202,62 +266,83 @@ async function absen(type) {
     return alert(`📍 DI LUAR AREA KANTOR\n\nAnda berada sekitar ${jarak.toFixed(0)} meter dari titik kantor.`);
   }
 
-  const now = new Date();
-  const todayStr = now.toISOString().split("T")[0];
-  let jadwalHariIni = null;
-  let statusMasuk = "Tepat Waktu";
+  const todayStr = getTodayWIB();
+
+  // ====== 1. TENTUKAN SHIFT (fallback: Normal 08:00-16:00) ======
   let shiftId = null;
+  let jadwalShift = null;
+  let isLibur = false;
 
-  // 1. Cari Jadwal Shift (Menggunakan Query Terpisah agar Bebas Error RLS Relasi)
+  const { data: rowJadwal } = await db.from("jadwal_shift")
+    .select("shift_id, is_libur").eq("uid", currentUser.id).eq("tanggal", todayStr).maybeSingle();
+
+  if (rowJadwal) {
+    isLibur = rowJadwal.is_libur === true;
+    if (rowJadwal.shift_id) {
+      const { data: detail } = await db.from("shift")
+        .select("id, nama_shift, jam_masuk, jam_pulang, lintas_hari")
+        .eq("id", rowJadwal.shift_id).single();
+      if (detail) { shiftId = detail.id; jadwalShift = detail; }
+    }
+  }
+
+  // Jika check-out dan tidak ada jadwal hari ini, cek shift lintas hari kemarin
+  if (!jadwalShift && type === "out") {
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+    const tglKemarin = yesterday.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+    const { data: rowKemarin } = await db.from("jadwal_shift")
+      .select("shift_id").eq("uid", currentUser.id).eq("tanggal", tglKemarin).maybeSingle();
+    if (rowKemarin?.shift_id) {
+      const { data: detail } = await db.from("shift")
+        .select("id, nama_shift, jam_masuk, jam_pulang, lintas_hari")
+        .eq("id", rowKemarin.shift_id).single();
+      if (detail && detail.lintas_hari) { shiftId = detail.id; jadwalShift = detail; }
+    }
+  }
+
+  // Fallback: jika tetap tidak ada, pakai SHIFT NORMAL 08:00-16:00
+  if (!jadwalShift && !isLibur) {
+    jadwalShift = SHIFT_NORMAL;
+    shiftId = null;
+  }
+
+  // Jika hari ini libur, tolak absen
+  if (isLibur) {
+    return alert("📅 Hari ini Anda Libur. Tidak perlu absen.");
+  }
+
+  // ====== 2. DETEKSI TERLAMBAT (pakai WIB!) ======
+  let statusMasuk = "Tepat Waktu";
   if (type === "in") {
-    const { data } = await db.from("jadwal_shift").select("shift_id").eq("uid", currentUser.id).eq("tanggal", todayStr).maybeSingle();
-    if (data) {
-      const { data: detailShift } = await db.from("shift").select("jam_masuk, jam_pulang").eq("id", data.shift_id).single();
-      if (detailShift) jadwalHariIni = { shift_id: data.shift_id, shift: detailShift };
-    }
-  } else {
-    const { data: outToday } = await db.from("jadwal_shift").select("shift_id").eq("uid", currentUser.id).eq("tanggal", todayStr).maybeSingle();
-    if (outToday) {
-       const { data: detailShift } = await db.from("shift").select("jam_masuk, jam_pulang, lintas_hari").eq("id", outToday.shift_id).single();
-       if (detailShift) jadwalHariIni = { shift_id: outToday.shift_id, shift: detailShift };
-    } else {
-      const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
-      const tglKemarin = yesterday.toISOString().split("T")[0];
-      const { data: outYesterday } = await db.from("jadwal_shift").select("shift_id").eq("uid", currentUser.id).eq("tanggal", tglKemarin).maybeSingle();
-      
-      if (outYesterday) {
-         const { data: detailShift } = await db.from("shift").select("jam_masuk, jam_pulang, lintas_hari").eq("id", outYesterday.shift_id).single();
-         if (detailShift && detailShift.lintas_hari) {
-           jadwalHariIni = { shift_id: outYesterday.shift_id, shift: detailShift };
-         }
-      }
-    }
+    const currentTimeWIB = getCurrentTimeWIB(); // HH:MM:SS
+    const jamMasuk = jadwalShift.jam_masuk;      // HH:MM:SS
+    if (currentTimeWIB > jamMasuk) statusMasuk = "Terlambat";
   }
 
-  // 2. Deteksi Terlambat
-  if (jadwalHariIni) {
-    shiftId = jadwalHariIni.shift_id;
-    if (type === "in") {
-      const jamMasukShift = jadwalHariIni.shift.jam_masuk;
-      const currentTime = now.toTimeString().split(" ")[0];
-      if (currentTime > jamMasukShift) statusMasuk = "Terlambat";
-    }
+  // ====== 3. CEGAH DOUBLE ABSEN PER TANGGAL (bukan rolling 24 jam) ======
+  const startOfDay = getStartOfDayWIB(todayStr);
+  const endOfDay   = getEndOfDayWIB(todayStr);
+
+  const { data: existing } = await db.from("absensi")
+    .select("id").eq("uid", currentUser.id).eq("type", type)
+    .gte("waktu", startOfDay).lte("waktu", endOfDay);
+
+  if (existing && existing.length > 0) {
+    return alert(`Anda sudah ${type === "in" ? "Check-In" : "Check-Out"} hari ini.`);
   }
 
-  // 3. Cegah Double Absen (24 Jam)
-  const startSearch = new Date(); startSearch.setHours(startSearch.getHours() - 24);
-  const { data: existing } = await db.from("absensi").select("id").eq("uid", currentUser.id).eq("type", type).gte("waktu", startSearch.toISOString());
-  if (existing && existing.length > 0) return alert(`Anda sudah ${type === "in" ? "Check-In" : "Check-Out"} dalam 24 jam terakhir.`);
-
-  // 4. Simpan
+  // ====== 4. SIMPAN ======
   const { error } = await db.from("absensi").insert({
-    uid: currentUser.id, type, lat: currentPos.lat, lng: currentPos.lng,
-    jarak: Math.round(jarak), kantor: kantor.nama, shift_id: shiftId, status_masuk: statusMasuk
+    uid: currentUser.id, type,
+    lat: currentPos.lat, lng: currentPos.lng,
+    jarak: Math.round(jarak), kantor: kantor.nama,
+    shift_id: shiftId, status_masuk: statusMasuk
   });
 
   if (error) return alert("Gagal menyimpan: " + error.message);
-  
+
   let pesan = `✅ ${type === "in" ? "Check-In" : "Check-Out"} berhasil!`;
+  pesan += `\n🕐 Shift: ${jadwalShift.nama_shift || "Normal"} (${jadwalShift.jam_masuk.slice(0,5)}–${jadwalShift.jam_pulang.slice(0,5)})`;
   if (statusMasuk === "Terlambat") pesan += "\n⚠️ Status: TERLAMBAT";
   alert(pesan);
   loadHistory();
@@ -280,7 +365,7 @@ async function loadHistory() {
     <div class="history-item ${h.type}">
       <strong>${h.type === "in" ? "✅ Check-In" : "🚪 Check-Out"}</strong>
       ${h.status_masuk === 'Terlambat' ? '<span style="color:#ef4444; font-size:11px; font-weight:bold;">(Terlambat)</span>' : ''}<br>
-      ${new Date(h.waktu).toLocaleString("id-ID")}<br>
+      ${new Date(h.waktu).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}<br>
       <small>📍 ${h.lat.toFixed(5)}, ${h.lng.toFixed(5)} (${h.jarak}m)</small>
     </div>
   `).join("");
