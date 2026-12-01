@@ -34,6 +34,7 @@
     .badge-pending { background: #fef08a; color: #854d0e; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
     .badge-approved { background: #bbf7d0; color: #166534; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
     .badge-rejected { background: #fecaca; color: #991b1b; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
+    .badge-bagian { background: #e0e7ff; color: #3730a3; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
 
     .btn-export { background: #059669; margin-bottom: 15px; }
     .btn-sm { width: auto; padding: 6px 10px; font-size: 11px; margin: 0; }
@@ -74,7 +75,7 @@
           <input type="date" id="rekapDari" style="width:auto; margin:0;" />
           <input type="date" id="rekapSampai" style="width:auto; margin:0;" />
           <select id="filterStatusAbsen" style="width:auto; margin:0;">
-            <option value="all">Semua Data</option>
+            <option value="all">Semua Status</option>
             <option value="terlambat">Hanya Terlambat</option>
             <option value="cepat">Hanya Pulang Cepat</option>
           </select>
@@ -87,8 +88,8 @@
               <tr>
                 <th>Waktu</th>
                 <th>Nama</th>
+                <th>Bagian</th>
                 <th>NIP</th>
-                <th>Jabatan</th>
                 <th>Tipe & Status</th>
                 <th>Jarak</th>
               </tr>
@@ -115,15 +116,21 @@
             <input type="text" id="newNama" placeholder="Contoh: Budi" />
           </div>
         </div>
-        <div class="form-group">
-          <label>Level / Jabatan</label>
-          <select id="newRole">
-            <option value="staff">Staff</option>
-            <option value="karyawan produksi">Karyawan Produksi</option>
-            <option value="kepala produksi">Kepala Produksi</option>
-            <option value="manager">Manager</option>
-            <option value="admin">Admin / HR</option>
-          </select>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group">
+            <label>Bagian / Departemen</label>
+            <input type="text" id="newBagian" placeholder="Contoh: Produksi A / HRD" />
+          </div>
+          <div class="form-group">
+            <label>Level / Jabatan</label>
+            <select id="newRole">
+              <option value="staff">Staff</option>
+              <option value="karyawan produksi">Karyawan Produksi</option>
+              <option value="kepala produksi">Kepala Produksi</option>
+              <option value="manager">Manager</option>
+              <option value="admin">Admin / HR</option>
+            </select>
+          </div>
         </div>
         <button onclick="tambahKaryawan()" id="btnSimpan">Simpan Karyawan</button>
         <p id="statusMsg" style="margin-top:10px; font-size:13px; font-weight:bold;"></p>
@@ -131,19 +138,29 @@
 
       <div class="card">
         <h2>Daftar Karyawan & Status Perangkat</h2>
+        
+        <!-- FILTER BAGIAN -->
+        <div style="display:flex; gap:10px; margin-bottom:10px; align-items:center;">
+          <label style="font-size:13px; font-weight:bold;">Filter Bagian:</label>
+          <select id="filterBagian" onchange="loadDaftarKaryawan()" style="width:auto; margin:0; padding:8px;">
+            <option value="all">-- Semua Bagian --</option>
+          </select>
+        </div>
+
         <div class="table-responsive">
           <table>
             <thead>
               <tr>
                 <th>NIP</th>
                 <th>Nama</th>
+                <th>Bagian</th>
                 <th>Jabatan</th>
                 <th>Status HP</th>
                 <th>Aksi</th>
               </tr>
             </thead>
             <tbody id="listKaryawan">
-              <tr><td colspan="5" style="text-align:center;">Memuat...</td></tr>
+              <tr><td colspan="6" style="text-align:center;">Memuat...</td></tr>
             </tbody>
           </table>
         </div>
@@ -232,6 +249,7 @@
                 <tr>
                   <th>Tanggal</th>
                   <th>Nama</th>
+                  <th>Bagian</th>
                   <th>Durasi</th>
                   <th>Keterangan</th>
                   <th>Status</th>
@@ -239,7 +257,7 @@
                 </tr>
               </thead>
               <tbody id="listApprovalLembur">
-                <tr><td colspan="6" style="text-align:center;">Memuat data...</td></tr>
+                <tr><td colspan="7" style="text-align:center;">Memuat data...</td></tr>
               </tbody>
             </table>
           </div>
@@ -260,6 +278,10 @@
       <div class="form-group">
         <label>Nama Lengkap</label>
         <input type="text" id="editNama" />
+      </div>
+      <div class="form-group">
+        <label>Bagian / Departemen</label>
+        <input type="text" id="editBagian" />
       </div>
       <div class="form-group">
         <label>Level / Jabatan</label>
@@ -289,8 +311,8 @@
     
     let dataAbsensi = [];
     let dataLembur = [];
+    let allKaryawan = []; // Menyimpan semua data untuk filter
     let currentAdminRole = "";
-    let currentAdminName = "";
 
     // Default filter: 7 hari terakhir
     (function initFilter() {
@@ -311,21 +333,19 @@
       }
       
       currentAdminRole = profile.role;
-      currentAdminName = profile.nama;
 
       // --- LOGIKA PEMBATASAN AKSES (RBAC) ---
       document.getElementById("infoRole").textContent = `Login sebagai: ${profile.nama} (${profile.role.toUpperCase()})`;
 
       if (currentAdminRole === 'kepala produksi') {
-        // Kepala Produksi tidak boleh akses menu Karyawan
         document.getElementById("tabMenuKaryawan").style.display = "none";
       }
       
       loadRekapAbsensi();
       if (currentAdminRole === 'admin') {
-        loadDaftarKaryawan(); // Hanya admin/HR yg load form tambah/edit
+        loadDaftarKaryawan(false); 
       } else {
-        loadDaftarKaryawan(true); // true = mode read-only
+        loadDaftarKaryawan(true); 
       }
       loadDropdownKaryawan();
     });
@@ -352,7 +372,7 @@
       const sampai = document.getElementById("rekapSampai").value;
       const filterStatus = document.getElementById("filterStatusAbsen").value;
 
-      let query = db.from("absensi").select("*, users(nama, nip, role)").order("waktu", { ascending: false }).limit(1000);
+      let query = db.from("absensi").select("*, users(nama, nip, role, bagian)").order("waktu", { ascending: false }).limit(1000);
 
       if (dari) query = query.gte("waktu", new Date(`${dari}T00:00:00+07:00`).toISOString());
       if (sampai) query = query.lte("waktu", new Date(`${sampai}T23:59:59.999+07:00`).toISOString());
@@ -376,8 +396,8 @@
         <tr>
           <td>${new Date(h.waktu).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}</td>
           <td><strong>${h.users?.nama || '-'}</strong></td>
+          <td><span class="badge-bagian">${h.users?.bagian || 'Umum'}</span></td>
           <td>${h.users?.nip || '-'}</td>
-          <td style="text-transform: capitalize;">${h.users?.role || '-'}</td>
           <td>
             <span class="${h.type === 'in' ? 'badge-in' : 'badge-out'}">${h.type === 'in' ? 'MASUK' : 'KELUAR'}</span>
             ${h.status_masuk === 'Terlambat' ? `<br><span style="font-size:10px; background:#ef4444; color:white; padding:2px 6px; border-radius:4px; margin-top:4px; display:inline-block;">⚠️ Telat (${h.menit_terlambat || 0} mnt)</span>` : ''}
@@ -393,10 +413,10 @@
 
     function exportCSV() {
       if (dataAbsensi.length === 0) return alert("Tidak ada data");
-      let csv = "Waktu,Nama,NIP,Jabatan,Tipe,Status Masuk,Menit Terlambat,Status Pulang,Menit Cepat,Jarak (m),Kantor\n";
+      let csv = "Waktu,Nama,Bagian,NIP,Jabatan,Tipe,Status Masuk,Menit Terlambat,Status Pulang,Menit Cepat,Jarak (m),Kantor\n";
       dataAbsensi.forEach(h => {
         const waktu = new Date(h.waktu).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }).replace(/,/g, "");
-        csv += [escapeCSV(waktu), escapeCSV(h.users?.nama), escapeCSV(h.users?.nip), escapeCSV(h.users?.role), escapeCSV(h.type), escapeCSV(h.status_masuk || "-"), escapeCSV(h.menit_terlambat || 0), escapeCSV(h.status_pulang || "-"), escapeCSV(h.menit_pulang_cepat || 0), escapeCSV(h.jarak), escapeCSV(h.kantor)].join(",") + "\n";
+        csv += [escapeCSV(waktu), escapeCSV(h.users?.nama), escapeCSV(h.users?.bagian || 'Umum'), escapeCSV(h.users?.nip), escapeCSV(h.users?.role), escapeCSV(h.type), escapeCSV(h.status_masuk || "-"), escapeCSV(h.menit_terlambat || 0), escapeCSV(h.status_pulang || "-"), escapeCSV(h.menit_pulang_cepat || 0), escapeCSV(h.jarak), escapeCSV(h.kantor)].join(",") + "\n";
       });
       const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement("a"); link.setAttribute("href", URL.createObjectURL(blob));
@@ -405,22 +425,55 @@
 
     // --- TAB 2: KARYAWAN ---
     async function loadDaftarKaryawan(isReadOnly = false) {
-      const { data } = await db.from("users").select("*").order("nama");
+      const { data } = await db.from("users").select("*").order("bagian").order("nama");
       const tbody = document.getElementById("listKaryawan");
       
-      // Sembunyikan form tambah jika bukan admin/HR
       if (isReadOnly || currentAdminRole !== 'admin') {
         document.getElementById("formTambahKaryawan").style.display = "none";
       }
 
-      if (!data || data.length === 0) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Belum ada karyawan.</td></tr>`; return; }
+      if (!data || data.length === 0) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Belum ada karyawan.</td></tr>`; return; }
 
-      tbody.innerHTML = data.map(u => {
-        // Sembunyikan tombol Edit/Hapus untuk non-admin
+      allKaryawan = data; // Simpan ke variabel global
+
+      // Isi dropdown filter bagian
+      const selectBagian = document.getElementById("filterBagian");
+      const currentVal = selectBagian.value;
+      const uniqueBagian = [...new Set(data.map(u => u.bagian || 'Umum'))];
+      
+      selectBagian.innerHTML = `<option value="all">-- Semua Bagian --</option>` + 
+        uniqueBagian.map(b => `<option value="${b}">${b}</option>`).join("");
+      
+      // Kembalikan pilihan filter jika sebelumnya sudah dipilih
+      if (currentVal !== "all" && uniqueBagian.includes(currentVal)) {
+        selectBagian.value = currentVal;
+      } else {
+        selectBagian.value = "all";
+      }
+
+      renderTabelKaryawan(allKaryawan);
+    }
+
+    function renderTabelKaryawan(data) {
+      const filterBagian = document.getElementById("filterBagian").value;
+      let filtered = data;
+
+      if (filterBagian !== "all") {
+        filtered = data.filter(u => (u.bagian || 'Umum') === filterBagian);
+      }
+
+      const tbody = document.getElementById("listKaryawan");
+      
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Tidak ada karyawan di bagian ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(u => {
         let aksi = "-";
         if (currentAdminRole === 'admin') {
           aksi = `
-            <button class="btn-sm btn-edit" onclick="bukaModalEdit('${u.id}', '${u.nip}', '${u.nama}', '${u.role}')">Edit</button>
+            <button class="btn-sm btn-edit" onclick="bukaModalEdit('${u.id}', '${u.nip}', '${u.nama}', '${u.role}', '${u.bagian || ''}')">Edit</button>
             <button class="btn-sm btn-reset" onclick="resetDevice('${u.id}', '${u.nama}')">Reset HP</button>
             <button class="btn-sm btn-delete" onclick="hapusKaryawan('${u.id}', '${u.nama}')">Hapus</button>
           `;
@@ -430,6 +483,7 @@
           <tr>
             <td><strong>${u.nip}</strong></td>
             <td>${u.nama}</td>
+            <td><span class="badge-bagian">${u.bagian || 'Umum'}</span></td>
             <td style="text-transform: capitalize;">${u.role}</td>
             <td>${u.device_id ? `<span class="badge-active">🔒 Terkunci</span>` : `<span class="badge-reset">🔓 Belum Login</span>`}</td>
             <td>${aksi}</td>
@@ -438,13 +492,20 @@
       }).join("");
     }
 
+    // Panggil render ulang saat dropdown filter diubah
+    document.getElementById("filterBagian").addEventListener("change", () => {
+      renderTabelKaryawan(allKaryawan);
+    });
+
     async function tambahKaryawan() {
       if (currentAdminRole !== 'admin') return alert("Hanya Admin/HR yang bisa menambah karyawan.");
       
       const nip = document.getElementById("newNip").value.trim();
       const nama = document.getElementById("newNama").value.trim();
+      const bagian = document.getElementById("newBagian").value.trim() || "Umum";
       const role = document.getElementById("newRole").value;
       const btn = document.getElementById("btnSimpan"); const msg = document.getElementById("statusMsg");
+      
       if (!nip || !nama) return alert("NIP dan Nama wajib diisi!");
       btn.disabled = true; btn.textContent = "Memproses..."; msg.textContent = "";
 
@@ -454,23 +515,29 @@
         if (authError) throw new Error(authError.message);
         await db.auth.setSession({ access_token: adminSession.session.access_token, refresh_token: adminSession.session.refresh_token });
 
-        const { error: dbError } = await db.from("users").insert({ id: authData.user.id, nip, nama, role, email: `${nip}@${NIP_DOMAIN}` });
+        const { error: dbError } = await db.from("users").insert({ 
+          id: authData.user.id, nip, nama, bagian, role, email: `${nip}@${NIP_DOMAIN}` 
+        });
+        
         if (dbError) throw new Error(dbError.message);
 
         msg.style.color = "green"; msg.innerHTML = `✅ Berhasil! Password: <b>123456</b>`;
-        document.getElementById("newNip").value = ""; document.getElementById("newNama").value = "";
+        document.getElementById("newNip").value = ""; 
+        document.getElementById("newNama").value = "";
+        document.getElementById("newBagian").value = "";
         loadDaftarKaryawan(); loadDropdownKaryawan();
       } catch (error) {
         msg.style.color = "red"; msg.textContent = "❌ " + error.message;
       } finally { btn.disabled = false; btn.textContent = "Simpan Karyawan"; }
     }
 
-    function bukaModalEdit(id, nip, nama, role) {
+    function bukaModalEdit(id, nip, nama, role, bagian) {
       if (currentAdminRole !== 'admin') return;
       document.getElementById("editUserId").value = id;
       document.getElementById("editNip").value = nip;
       document.getElementById("editNama").value = nama;
       document.getElementById("editRole").value = role;
+      document.getElementById("editBagian").value = bagian;
       document.getElementById("modalEditKaryawan").style.display = "flex";
     }
 
@@ -482,11 +549,13 @@
       const nip = document.getElementById("editNip").value.trim();
       const nama = document.getElementById("editNama").value.trim();
       const role = document.getElementById("editRole").value;
+      const bagian = document.getElementById("editBagian").value.trim() || "Umum";
       const btn = document.getElementById("btnSimpanEdit");
+      
       if (!nip || !nama) return alert("NIP dan Nama tidak boleh kosong!");
       btn.disabled = true; btn.textContent = "Menyimpan...";
       
-      const { error } = await db.from("users").update({ nip, nama, role }).eq("id", id);
+      const { error } = await db.from("users").update({ nip, nama, role, bagian }).eq("id", id);
       btn.disabled = false; btn.textContent = "Simpan Perubahan";
       
       if (error) alert("Gagal menyimpan: " + error.message);
@@ -514,10 +583,10 @@
 
     // --- TAB 3: KOREKSI MANUAL ---
     async function loadDropdownKaryawan() {
-      const { data } = await db.from("users").select("id, nama, nip").order("nama");
+      const { data } = await db.from("users").select("id, nama, nip, bagian").order("nama");
       const select = document.getElementById("manualUserId");
       if (data) {
-        select.innerHTML = `<option value="">-- Pilih Karyawan --</option>` + data.map(u => `<option value="${u.id}">${u.nama} (${u.nip})</option>`).join("");
+        select.innerHTML = `<option value="">-- Pilih Karyawan --</option>` + data.map(u => `<option value="${u.id}">${u.nama} - ${u.bagian || 'Umum'} (${u.nip})</option>`).join("");
       }
     }
 
@@ -550,7 +619,7 @@
       if (!tgl) return;
       container.innerHTML = "<p style='font-size:13px;'>Mencari...</p>";
 
-      const { data: users } = await db.from("users").select("id, nama, nip").in("role", ["staff", "karyawan produksi", "kepala produksi"]);
+      const { data: users } = await db.from("users").select("id, nama, nip, bagian").in("role", ["staff", "karyawan produksi", "kepala produksi"]);
       const start = new Date(`${tgl}T00:00:00+07:00`).toISOString();
       const end   = new Date(`${tgl}T23:59:59.999+07:00`).toISOString();
       const { data: absensi } = await db.from("absensi").select("uid, waktu").eq("type", "out").gte("waktu", start).lte("waktu", end);
@@ -558,10 +627,16 @@
       const map = {};
       absensi?.forEach(a => { map[a.uid] = new Date(a.waktu).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit', timeZone: "Asia/Jakarta" }); });
 
+      // Urutkan berdasarkan bagian
+      users.sort((a, b) => (a.bagian || 'Umum').localeCompare(b.bagian || 'Umum'));
+
       container.innerHTML = (users || []).map(u => `
         <label style="display: flex; align-items: center; gap: 10px; padding: 8px; border-bottom: 1px solid #e2e8f0; cursor: pointer;">
           <input type="checkbox" value="${u.id}" class="cb-lembur" style="width: auto; margin:0;">
-          <div style="flex: 1;"><strong>${u.nama}</strong> (${u.nip})<br><small style="color: ${map[u.id] ? '#059669' : '#ef4444'};">${map[u.id] ? `✅ Out: ${map[u.id]}` : '❌ Belum Check-Out'}</small></div>
+          <div style="flex: 1;">
+            <strong>${u.nama}</strong> <span class="badge-bagian" style="font-size:10px;">${u.bagian || 'Umum'}</span><br>
+            <small style="color: ${map[u.id] ? '#059669' : '#ef4444'};">${map[u.id] ? `✅ Out: ${map[u.id]}` : '❌ Belum Check-Out'}</small>
+          </div>
         </label>
       `).join("");
     }
@@ -597,16 +672,16 @@
     async function loadApprovalLembur() {
       const filter = document.getElementById("filterStatusLembur").value;
       const tbody = document.getElementById("listApprovalLembur");
-      tbody.innerHTML = "<tr><td colspan='6' style='text-align:center;'>Memuat...</td></tr>";
+      tbody.innerHTML = "<tr><td colspan='7' style='text-align:center;'>Memuat...</td></tr>";
 
-      let query = db.from("lembur").select("*, users!uid(nama, nip)").order("tanggal", { ascending: false });
+      let query = db.from("lembur").select("*, users!uid(nama, nip, bagian)").order("tanggal", { ascending: false });
       if (filter !== "all") query = query.eq("status", filter);
 
       const { data, error } = await query;
-      if (error) { tbody.innerHTML = `<tr><td colspan='6' style='color:red; text-align:center;'>Error: ${error.message}</td></tr>`; return; }
+      if (error) { tbody.innerHTML = `<tr><td colspan='7' style='color:red; text-align:center;'>Error: ${error.message}</td></tr>`; return; }
       
       dataLembur = data || [];
-      if (dataLembur.length === 0) { tbody.innerHTML = "<tr><td colspan='6' style='text-align:center;'>Tidak ada data lembur.</td></tr>"; return; }
+      if (dataLembur.length === 0) { tbody.innerHTML = "<tr><td colspan='7' style='text-align:center;'>Tidak ada data lembur.</td></tr>"; return; }
 
       tbody.innerHTML = dataLembur.map(l => {
         let badge = "";
@@ -626,6 +701,7 @@
           <tr>
             <td>${new Date(l.tanggal).toLocaleDateString("id-ID")}</td>
             <td><strong>${l.users?.nama}</strong><br><small>${l.users?.nip}</small></td>
+            <td><span class="badge-bagian">${l.users?.bagian || 'Umum'}</span></td>
             <td>${l.durasi_jam} Jam</td>
             <td>${l.keterangan || '-'}</td>
             <td>${badge}</td>
@@ -651,11 +727,12 @@
 
     function exportCSVLembur() {
       if (dataLembur.length === 0) return alert("Tidak ada data untuk didownload");
-      let csv = "Tanggal,Nama,NIP,Durasi (Jam),Keterangan,Status\n";
+      let csv = "Tanggal,Nama,Bagian,NIP,Durasi (Jam),Keterangan,Status\n";
       dataLembur.forEach(l => {
         csv += [
           escapeCSV(new Date(l.tanggal).toLocaleDateString("id-ID")),
           escapeCSV(l.users?.nama),
+          escapeCSV(l.users?.bagian || 'Umum'),
           escapeCSV(l.users?.nip),
           escapeCSV(l.durasi_jam),
           escapeCSV(l.keterangan || "-"),
