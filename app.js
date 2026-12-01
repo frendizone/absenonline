@@ -254,7 +254,7 @@ async function loadShiftHariIni() {
 }
 
 // ============================================
-// ABSEN (LOGIKA SHIFT, TERLAMBAT & DURASI)
+// ABSEN (LOGIKA SHIFT, TERLAMBAT & PULANG CEPAT)
 // ============================================
 async function absen(type) {
   if (!currentUser) return alert("Silakan login dulu!");
@@ -309,7 +309,7 @@ async function absen(type) {
     return alert("📅 Hari ini Anda Libur. Tidak perlu absen.");
   }
 
-    // ====== 2. DETEKSI TERLAMBAT & PULANG CEPAT (pakai WIB!) ======
+  // ====== 2. DETEKSI TERLAMBAT & PULANG CEPAT (pakai WIB!) ======
   let statusMasuk = "Tepat Waktu";
   let menitTerlambat = 0;
   let statusPulang = null;
@@ -333,20 +333,12 @@ async function absen(type) {
   if (type === "out") {
     const jamPulang = jadwalShift.jam_pulang;
     
-    // Hati-hati untuk shift lintas hari (misal masuk 20:00, pulang 04:00)
-    // Jika shift lintas hari dan sekarang masih sore/malam sebelum jam 12, berarti belum waktunya pulang
-    // Asumsi di sini jadwalShift.jam_pulang formatnya HH:MM:SS
-    
     if (currentTimeWIB < jamPulang) {
-      // Cek apakah ini shift lintas hari yang checkout-nya sudah masuk hari berikutnya
-      // Jika jamPulang < jamMasuk (misal 04:00 < 20:00), dan sekarang jam 05:00, maka currentTimeWIB (05:00) > jamPulang (04:00) -> Normal
-      // Jika sekarang jam 23:00 (sebelum pulang), currentTimeWIB (23:00) < jamPulang (04:00) -> Error logika string
-      
       let isPulangCepat = true;
       if (jadwalShift.lintas_hari) {
-         // Untuk shift lintas hari, jika jam sekarang lebih dari jam masuk (misal sekarang 23:00, masuk 20:00), maka belum waktunya pulang
+         // Untuk shift lintas hari, jika sekarang jam 23:00 dan masuk 20:00, maka belum waktunya pulang
          if (currentTimeWIB > jadwalShift.jam_masuk) {
-             isPulangCepat = false; // Belum waktunya pulang
+             isPulangCepat = false; 
          }
       }
 
@@ -361,13 +353,14 @@ async function absen(type) {
         
         // Jika lintas hari dan checkout di hari berikutnya (misal jam pulang 04:00, sekarang 03:00)
         if (jadwalShift.lintas_hari && totalMenitCurrent < totalMenitPulang) {
-            totalMenitCurrent += 24 * 60; // Tambah 1 hari (1440 menit)
+            totalMenitCurrent += 24 * 60; 
         }
         
         menitPulangCepat = totalMenitPulang - totalMenitCurrent;
       }
     }
   }
+
   // ====== 3. CEGAH DOUBLE ABSEN PER TANGGAL ======
   const startOfDay = getStartOfDayWIB(todayStr);
   const endOfDay   = getEndOfDayWIB(todayStr);
@@ -386,8 +379,8 @@ async function absen(type) {
     lat: currentPos.lat, lng: currentPos.lng,
     jarak: Math.round(jarak), kantor: kantor.nama,
     shift_id: shiftId, status_masuk: statusMasuk,
-    menit_terlambat: menitTerlambat, // Menyimpan durasi
-    status_pulang: statusPulang,           // <-- TAMBAHKAN INI
+    menit_terlambat: menitTerlambat,
+    status_pulang: statusPulang,
     menit_pulang_cepat: menitPulangCepat
   });
 
@@ -398,6 +391,9 @@ async function absen(type) {
   
   if (statusMasuk === "Terlambat") {
     pesan += `\n⚠️ Status: TERLAMBAT (${menitTerlambat} menit)`;
+  }
+  if (statusPulang === "Pulang Cepat") {
+    pesan += `\n⚠️ Status: PULANG CEPAT (${menitPulangCepat} menit lebih awal)`;
   }
   
   alert(pesan);
@@ -420,7 +416,9 @@ async function loadHistory() {
   container.innerHTML = data.map(h => `
     <div class="history-item ${h.type}">
       <strong>${h.type === "in" ? "✅ Check-In" : "🚪 Check-Out"}</strong>
-      ${h.status_masuk === 'Terlambat' ? `<span style="color:#ef4444; font-size:11px; font-weight:bold;">(Terlambat ${h.menit_terlambat || 0} mnt)</span>` : ''}<br>
+      ${h.status_masuk === 'Terlambat' ? `<span style="color:#ef4444; font-size:11px; font-weight:bold;">(Terlambat ${h.menit_terlambat || 0} mnt)</span>` : ''}
+      ${h.status_pulang === 'Pulang Cepat' ? `<span style="color:#f59e0b; font-size:11px; font-weight:bold;">(Cepat ${h.menit_pulang_cepat || 0} mnt)</span>` : ''}
+      <br>
       ${new Date(h.waktu).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}<br>
       <small>📍 ${h.lat.toFixed(5)}, ${h.lng.toFixed(5)} (${h.jarak}m)</small>
     </div>
