@@ -117,6 +117,9 @@ async function login() {
   await loadShiftHariIni();
   getLocation();
   loadHistory();
+  
+  // Panggil status tombol setelah login
+  await cekStatusTombolAbsen();
 
   btn.disabled = false;
   btn.textContent = "Masuk";
@@ -155,9 +158,69 @@ db.auth.getSession().then(async ({ data: { session } }) => {
       await loadShiftHariIni();
       getLocation();
       loadHistory();
+      
+      // Panggil status tombol saat aplikasi dibuka kembali
+      await cekStatusTombolAbsen();
     }
   }
 });
+
+// ============================================
+// FUNGSI BARU: CEK STATUS TOMBOL ABSEN (UX)
+// ============================================
+async function cekStatusTombolAbsen() {
+  if (!currentUser) return;
+  
+  const btnIn = document.getElementById("btnCheckIn");
+  const btnOut = document.getElementById("btnCheckOut");
+  const statusText = document.getElementById("statusAbsenHariIni");
+  
+  if (!btnIn || !btnOut || !statusText) return;
+
+  const todayStr = getTodayWIB();
+  const startOfDay = getStartOfDayWIB(todayStr);
+  const endOfDay   = getEndOfDayWIB(todayStr);
+
+  // Ambil data absen hari ini
+  const { data: absensiHariIni } = await db.from("absensi")
+    .select("type")
+    .eq("uid", currentUser.id)
+    .gte("waktu", startOfDay)
+    .lte("waktu", endOfDay);
+
+  const sudahCheckIn = absensiHariIni?.some(a => a.type === "in");
+  const sudahCheckOut = absensiHariIni?.some(a => a.type === "out");
+
+  // Atur Tampilan Tombol
+  if (sudahCheckIn && sudahCheckOut) {
+    // Sudah selesai absen hari ini
+    btnIn.style.display = "none";
+    btnOut.style.display = "none";
+    statusText.textContent = "✅ Absensi hari ini sudah selesai (Masuk & Pulang).";
+    statusText.style.color = "#059669";
+  } 
+  else if (sudahCheckIn && !sudahCheckOut) {
+    // Sudah masuk, belum pulang (Sembunyikan Check-In, Munculkan Check-Out)
+    btnIn.style.display = "none";
+    btnOut.style.display = "block";
+    statusText.textContent = "🕐 Anda sedang bekerja. Jangan lupa Check-Out nanti.";
+    statusText.style.color = "#475569";
+  } 
+  else if (!sudahCheckIn && sudahCheckOut) {
+    // Aneh: Belum masuk tapi sudah pulang
+    btnIn.style.display = "none";
+    btnOut.style.display = "none";
+    statusText.textContent = "⚠️ Data absen tidak sinkron. Hubungi Admin.";
+    statusText.style.color = "#ef4444";
+  } 
+  else {
+    // Belum absen sama sekali (Sembunyikan Check-Out, Munculkan Check-In)
+    btnIn.style.display = "block";
+    btnOut.style.display = "none";
+    statusText.textContent = "Silakan lakukan Check-In untuk memulai shift.";
+    statusText.style.color = "#475569";
+  }
+}
 
 // ============================================
 // KANTOR & GPS
@@ -223,7 +286,7 @@ function renderLocation() {
 }
 
 // ============================================
-// SHIFT HARI INI (untuk ditampilkan)
+// SHIFT HARI INI
 // ============================================
 async function loadShiftHariIni() {
   if (!currentUser) return;
@@ -267,7 +330,7 @@ async function absen(type) {
 
   const todayStr = getTodayWIB();
 
-  // ====== 1. TENTUKAN SHIFT (fallback: Normal 08:00-16:00) ======
+  // ====== 1. TENTUKAN SHIFT ======
   let shiftId = null;
   let jadwalShift = null;
   let isLibur = false;
@@ -285,7 +348,6 @@ async function absen(type) {
     }
   }
 
-  // Jika check-out dan tidak ada jadwal hari ini, cek shift lintas hari kemarin
   if (!jadwalShift && type === "out") {
     const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
     const tglKemarin = yesterday.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
@@ -299,7 +361,6 @@ async function absen(type) {
     }
   }
 
-  // Fallback: jika tetap tidak ada, pakai SHIFT NORMAL 08:00-16:00
   if (!jadwalShift && !isLibur) {
     jadwalShift = SHIFT_NORMAL;
     shiftId = null;
@@ -309,71 +370,43 @@ async function absen(type) {
     return alert("📅 Hari ini Anda Libur. Tidak perlu absen.");
   }
 
-  // ====== 2. DETEKSI TERLAMBAT & PULANG CEPAT (pakai WIB!) ======
+  // ====== 2. DETEKSI TERLAMBAT & PULANG CEPAT ======
   let statusMasuk = "Tepat Waktu";
   let menitTerlambat = 0;
   let statusPulang = null;
   let menitPulangCepat = 0;
-  const currentTimeWIB = getCurrentTimeWIB(); // HH:MM:SS
+  const currentTimeWIB = getCurrentTimeWIB();
 
-  // Logika Check-In (Terlambat)
   if (type === "in") {
     const jamMasuk = jadwalShift.jam_masuk;
     if (currentTimeWIB > jamMasuk) {
       statusMasuk = "Terlambat";
-      
       const [jamC, menitC] = currentTimeWIB.split(':').map(Number);
       const [jamM, menitM] = jamMasuk.split(':').map(Number);
-      
       menitTerlambat = ((jamC * 60) + menitC) - ((jamM * 60) + menitM);
     }
   }
 
-  // Logika Check-Out (Pulang Cepat)
   if (type === "out") {
     const jamPulang = jadwalShift.jam_pulang;
-    
     if (currentTimeWIB < jamPulang) {
       let isPulangCepat = true;
       if (jadwalShift.lintas_hari) {
-         // Untuk shift lintas hari, jika sekarang jam 23:00 dan masuk 20:00, maka belum waktunya pulang
-         if (currentTimeWIB > jadwalShift.jam_masuk) {
-             isPulangCepat = false; 
-         }
+         if (currentTimeWIB > jadwalShift.jam_masuk) isPulangCepat = false; 
       }
-
       if (isPulangCepat) {
         statusPulang = "Pulang Cepat";
-        
         const [jamC, menitC] = currentTimeWIB.split(':').map(Number);
         const [jamP, menitP] = jamPulang.split(':').map(Number);
-        
         let totalMenitCurrent = (jamC * 60) + menitC;
         let totalMenitPulang = (jamP * 60) + menitP;
-        
-        // Jika lintas hari dan checkout di hari berikutnya (misal jam pulang 04:00, sekarang 03:00)
-        if (jadwalShift.lintas_hari && totalMenitCurrent < totalMenitPulang) {
-            totalMenitCurrent += 24 * 60; 
-        }
-        
+        if (jadwalShift.lintas_hari && totalMenitCurrent < totalMenitPulang) totalMenitCurrent += 24 * 60; 
         menitPulangCepat = totalMenitPulang - totalMenitCurrent;
       }
     }
   }
 
-  // ====== 3. CEGAH DOUBLE ABSEN PER TANGGAL ======
-  const startOfDay = getStartOfDayWIB(todayStr);
-  const endOfDay   = getEndOfDayWIB(todayStr);
-
-  const { data: existing } = await db.from("absensi")
-    .select("id").eq("uid", currentUser.id).eq("type", type)
-    .gte("waktu", startOfDay).lte("waktu", endOfDay);
-
-  if (existing && existing.length > 0) {
-    return alert(`Anda sudah ${type === "in" ? "Check-In" : "Check-Out"} hari ini.`);
-  }
-
-  // ====== 4. SIMPAN ======
+  // ====== 3. SIMPAN ======
   const { error } = await db.from("absensi").insert({
     uid: currentUser.id, type,
     lat: currentPos.lat, lng: currentPos.lng,
@@ -388,16 +421,12 @@ async function absen(type) {
 
   let pesan = `✅ ${type === "in" ? "Check-In" : "Check-Out"} berhasil!`;
   pesan += `\n🕐 Shift: ${jadwalShift.nama_shift || "Normal"} (${jadwalShift.jam_masuk.slice(0,5)}–${jadwalShift.jam_pulang.slice(0,5)})`;
-  
-  if (statusMasuk === "Terlambat") {
-    pesan += `\n⚠️ Status: TERLAMBAT (${menitTerlambat} menit)`;
-  }
-  if (statusPulang === "Pulang Cepat") {
-    pesan += `\n⚠️ Status: PULANG CEPAT (${menitPulangCepat} menit lebih awal)`;
-  }
+  if (statusMasuk === "Terlambat") pesan += `\n⚠️ Status: TERLAMBAT (${menitTerlambat} menit)`;
+  if (statusPulang === "Pulang Cepat") pesan += `\n⚠️ Status: PULANG CEPAT (${menitPulangCepat} menit lebih awal)`;
   
   alert(pesan);
   loadHistory();
+  cekStatusTombolAbsen(); // Panggil ulang agar tombol update
 }
 
 // ============================================
