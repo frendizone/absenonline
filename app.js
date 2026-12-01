@@ -230,7 +230,7 @@ async function loadShiftHariIni() {
   const todayStr = getTodayWIB();
 
   const { data: row } = await db.from("jadwal_shift")
-    .select("shift_id").eq("uid", currentUser.id).eq("tanggal", todayStr).maybeSingle();
+    .select("shift_id, is_libur").eq("uid", currentUser.id).eq("tanggal", todayStr).maybeSingle();
 
   let info = `${SHIFT_NORMAL.nama_shift} (${SHIFT_NORMAL.jam_masuk.slice(0,5)}–${SHIFT_NORMAL.jam_pulang.slice(0,5)})`;
   let isLibur = false;
@@ -241,7 +241,6 @@ async function loadShiftHariIni() {
     if (s) info = `${s.nama_shift} (${s.jam_masuk.slice(0,5)}–${s.jam_pulang.slice(0,5)})`;
   }
 
-  // Cek flag is_libur jika kolom ada
   if (row && row.is_libur === true) {
     info = "Libur";
     isLibur = true;
@@ -255,7 +254,7 @@ async function loadShiftHariIni() {
 }
 
 // ============================================
-// ABSEN (LOGIKA SHIFT & TERLAMBAT)
+// ABSEN (LOGIKA SHIFT, TERLAMBAT & DURASI)
 // ============================================
 async function absen(type) {
   if (!currentUser) return alert("Silakan login dulu!");
@@ -306,20 +305,33 @@ async function absen(type) {
     shiftId = null;
   }
 
-  // Jika hari ini libur, tolak absen
   if (isLibur) {
     return alert("📅 Hari ini Anda Libur. Tidak perlu absen.");
   }
 
-  // ====== 2. DETEKSI TERLAMBAT (pakai WIB!) ======
+  // ====== 2. DETEKSI TERLAMBAT & DURASI (pakai WIB!) ======
   let statusMasuk = "Tepat Waktu";
+  let menitTerlambat = 0;
+
   if (type === "in") {
     const currentTimeWIB = getCurrentTimeWIB(); // HH:MM:SS
     const jamMasuk = jadwalShift.jam_masuk;      // HH:MM:SS
-    if (currentTimeWIB > jamMasuk) statusMasuk = "Terlambat";
+    
+    if (currentTimeWIB > jamMasuk) {
+      statusMasuk = "Terlambat";
+      
+      // Hitung selisih menit
+      const [jamC, menitC] = currentTimeWIB.split(':').map(Number);
+      const [jamM, menitM] = jamMasuk.split(':').map(Number);
+      
+      const totalMenitCurrent = (jamC * 60) + menitC;
+      const totalMenitMasuk = (jamM * 60) + menitM;
+      
+      menitTerlambat = totalMenitCurrent - totalMenitMasuk;
+    }
   }
 
-  // ====== 3. CEGAH DOUBLE ABSEN PER TANGGAL (bukan rolling 24 jam) ======
+  // ====== 3. CEGAH DOUBLE ABSEN PER TANGGAL ======
   const startOfDay = getStartOfDayWIB(todayStr);
   const endOfDay   = getEndOfDayWIB(todayStr);
 
@@ -336,14 +348,19 @@ async function absen(type) {
     uid: currentUser.id, type,
     lat: currentPos.lat, lng: currentPos.lng,
     jarak: Math.round(jarak), kantor: kantor.nama,
-    shift_id: shiftId, status_masuk: statusMasuk
+    shift_id: shiftId, status_masuk: statusMasuk,
+    menit_terlambat: menitTerlambat // Menyimpan durasi
   });
 
   if (error) return alert("Gagal menyimpan: " + error.message);
 
   let pesan = `✅ ${type === "in" ? "Check-In" : "Check-Out"} berhasil!`;
   pesan += `\n🕐 Shift: ${jadwalShift.nama_shift || "Normal"} (${jadwalShift.jam_masuk.slice(0,5)}–${jadwalShift.jam_pulang.slice(0,5)})`;
-  if (statusMasuk === "Terlambat") pesan += "\n⚠️ Status: TERLAMBAT";
+  
+  if (statusMasuk === "Terlambat") {
+    pesan += `\n⚠️ Status: TERLAMBAT (${menitTerlambat} menit)`;
+  }
+  
   alert(pesan);
   loadHistory();
 }
@@ -364,7 +381,7 @@ async function loadHistory() {
   container.innerHTML = data.map(h => `
     <div class="history-item ${h.type}">
       <strong>${h.type === "in" ? "✅ Check-In" : "🚪 Check-Out"}</strong>
-      ${h.status_masuk === 'Terlambat' ? '<span style="color:#ef4444; font-size:11px; font-weight:bold;">(Terlambat)</span>' : ''}<br>
+      ${h.status_masuk === 'Terlambat' ? `<span style="color:#ef4444; font-size:11px; font-weight:bold;">(Terlambat ${h.menit_terlambat || 0} mnt)</span>` : ''}<br>
       ${new Date(h.waktu).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}<br>
       <small>📍 ${h.lat.toFixed(5)}, ${h.lng.toFixed(5)} (${h.jarak}m)</small>
     </div>
