@@ -309,28 +309,65 @@ async function absen(type) {
     return alert("📅 Hari ini Anda Libur. Tidak perlu absen.");
   }
 
-  // ====== 2. DETEKSI TERLAMBAT & DURASI (pakai WIB!) ======
+    // ====== 2. DETEKSI TERLAMBAT & PULANG CEPAT (pakai WIB!) ======
   let statusMasuk = "Tepat Waktu";
   let menitTerlambat = 0;
+  let statusPulang = null;
+  let menitPulangCepat = 0;
+  const currentTimeWIB = getCurrentTimeWIB(); // HH:MM:SS
 
+  // Logika Check-In (Terlambat)
   if (type === "in") {
-    const currentTimeWIB = getCurrentTimeWIB(); // HH:MM:SS
-    const jamMasuk = jadwalShift.jam_masuk;      // HH:MM:SS
-    
+    const jamMasuk = jadwalShift.jam_masuk;
     if (currentTimeWIB > jamMasuk) {
       statusMasuk = "Terlambat";
       
-      // Hitung selisih menit
       const [jamC, menitC] = currentTimeWIB.split(':').map(Number);
       const [jamM, menitM] = jamMasuk.split(':').map(Number);
       
-      const totalMenitCurrent = (jamC * 60) + menitC;
-      const totalMenitMasuk = (jamM * 60) + menitM;
-      
-      menitTerlambat = totalMenitCurrent - totalMenitMasuk;
+      menitTerlambat = ((jamC * 60) + menitC) - ((jamM * 60) + menitM);
     }
   }
 
+  // Logika Check-Out (Pulang Cepat)
+  if (type === "out") {
+    const jamPulang = jadwalShift.jam_pulang;
+    
+    // Hati-hati untuk shift lintas hari (misal masuk 20:00, pulang 04:00)
+    // Jika shift lintas hari dan sekarang masih sore/malam sebelum jam 12, berarti belum waktunya pulang
+    // Asumsi di sini jadwalShift.jam_pulang formatnya HH:MM:SS
+    
+    if (currentTimeWIB < jamPulang) {
+      // Cek apakah ini shift lintas hari yang checkout-nya sudah masuk hari berikutnya
+      // Jika jamPulang < jamMasuk (misal 04:00 < 20:00), dan sekarang jam 05:00, maka currentTimeWIB (05:00) > jamPulang (04:00) -> Normal
+      // Jika sekarang jam 23:00 (sebelum pulang), currentTimeWIB (23:00) < jamPulang (04:00) -> Error logika string
+      
+      let isPulangCepat = true;
+      if (jadwalShift.lintas_hari) {
+         // Untuk shift lintas hari, jika jam sekarang lebih dari jam masuk (misal sekarang 23:00, masuk 20:00), maka belum waktunya pulang
+         if (currentTimeWIB > jadwalShift.jam_masuk) {
+             isPulangCepat = false; // Belum waktunya pulang
+         }
+      }
+
+      if (isPulangCepat) {
+        statusPulang = "Pulang Cepat";
+        
+        const [jamC, menitC] = currentTimeWIB.split(':').map(Number);
+        const [jamP, menitP] = jamPulang.split(':').map(Number);
+        
+        let totalMenitCurrent = (jamC * 60) + menitC;
+        let totalMenitPulang = (jamP * 60) + menitP;
+        
+        // Jika lintas hari dan checkout di hari berikutnya (misal jam pulang 04:00, sekarang 03:00)
+        if (jadwalShift.lintas_hari && totalMenitCurrent < totalMenitPulang) {
+            totalMenitCurrent += 24 * 60; // Tambah 1 hari (1440 menit)
+        }
+        
+        menitPulangCepat = totalMenitPulang - totalMenitCurrent;
+      }
+    }
+  }
   // ====== 3. CEGAH DOUBLE ABSEN PER TANGGAL ======
   const startOfDay = getStartOfDayWIB(todayStr);
   const endOfDay   = getEndOfDayWIB(todayStr);
