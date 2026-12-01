@@ -18,13 +18,14 @@
     <!-- HALAMAN LOGIN -->
     <section id="loginSection" class="card">
       <h2>Login Karyawan</h2>
-      
+
       <div style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 12px; margin-bottom: 20px; border-radius: 4px;">
         <h4 style="margin-bottom: 8px; color: #1e3a8a; font-size: 14px;">📢 Panduan Singkat</h4>
         <ul style="font-size: 12px; color: #334155; margin-left: 16px; line-height: 1.5;">
           <li><b>Login:</b> Masukkan NIP dan password Anda.</li>
           <li><b>Lokasi:</b> Nyalakan GPS dan pastikan Anda di area kantor.</li>
           <li><b>Kunci HP:</b> 1 Akun hanya untuk 1 HP. Jangan pinjamkan HP Anda!</li>
+          <li><b>Shift Normal:</b> Jika tidak dijadwalkan, jam kerja 08:00–16:00.</li>
         </ul>
       </div>
 
@@ -36,7 +37,7 @@
 
     <!-- HALAMAN UTAMA -->
     <section id="mainSection" class="hidden">
-      
+
       <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px; border-radius: 8px; margin-bottom: 16px; font-size: 12px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;">
         🛡️ <b>Mode Keamanan Ketat Aktif:</b> Lokasi diverifikasi oleh sistem.
       </div>
@@ -45,6 +46,7 @@
         <div>
           <strong id="userName">-</strong>
           <small id="userNip">-</small>
+          <div id="shiftInfo" style="font-size:12px; color:#475569; margin-top:4px;">-</div>
         </div>
         <button class="logout" onclick="logout()">Keluar</button>
       </div>
