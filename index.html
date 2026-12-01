@@ -18,7 +18,7 @@
     <!-- HALAMAN LOGIN -->
     <section id="loginSection" class="card">
       <h2>Login Karyawan</h2>
-
+      
       <div style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 12px; margin-bottom: 20px; border-radius: 4px;">
         <h4 style="margin-bottom: 8px; color: #1e3a8a; font-size: 14px;">📢 Panduan Singkat</h4>
         <ul style="font-size: 12px; color: #334155; margin-left: 16px; line-height: 1.5;">
@@ -37,7 +37,7 @@
 
     <!-- HALAMAN UTAMA -->
     <section id="mainSection" class="hidden">
-
+      
       <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px; border-radius: 8px; margin-bottom: 16px; font-size: 12px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;">
         🛡️ <b>Mode Keamanan Ketat Aktif:</b> Lokasi diverifikasi oleh sistem.
       </div>
@@ -59,9 +59,18 @@
         <button onclick="getLocation()">🔄 Refresh Lokasi</button>
       </div>
 
-      <div class="card actions">
-        <button class="btn-in" onclick="absen('in')">✅ Check-In</button>
-        <button class="btn-out" onclick="absen('out')">🚪 Check-Out</button>
+      <!-- TOMBOL ABSEN DENGAN UX PEMBATASAN -->
+      <div class="card actions" style="display: flex; flex-direction: column; gap: 10px;">
+        <!-- Tombol Check-In -->
+        <button id="btnCheckIn" class="btn-in" onclick="absen('in')">✅ Check-In</button>
+        
+        <!-- Tombol Check-Out -->
+        <button id="btnCheckOut" class="btn-out" onclick="absen('out')">🚪 Check-Out</button>
+        
+        <!-- Teks Status -->
+        <p id="statusAbsenHariIni" style="text-align: center; font-size: 13px; font-weight: bold; color: #475569; margin: 0;">
+          Memeriksa status absen...
+        </p>
       </div>
 
       <div class="card">
