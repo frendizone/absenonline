@@ -38,9 +38,14 @@
     .btn-export { background: #059669; margin-bottom: 15px; }
     .btn-sm { width: auto; padding: 6px 10px; font-size: 11px; margin: 0; }
     .btn-reset { background: #f59e0b; }
+    .btn-edit { background: #3b82f6; }
     .btn-delete { background: #ef4444; }
     .btn-approve { background: #10b981; }
     .btn-reject { background: #ef4444; }
+
+    /* Modal / Pop-up Edit */
+    .modal { display: none; position: fixed; z-index: 999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+    .modal-content { background-color: #fff; padding: 20px; border-radius: 8px; width: 90%; max-width: 400px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
   </style>
 </head>
 <body>
@@ -68,6 +73,11 @@
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
           <input type="date" id="rekapDari" style="width:auto; margin:0;" />
           <input type="date" id="rekapSampai" style="width:auto; margin:0;" />
+          <select id="filterStatusAbsen" style="width:auto; margin:0;">
+            <option value="all">Semua Data</option>
+            <option value="terlambat">Hanya Terlambat</option>
+            <option value="cepat">Hanya Pulang Cepat</option>
+          </select>
           <button class="btn-export" style="margin:0;" onclick="loadRekapAbsensi()">🔍 Filter</button>
           <button class="btn-export" style="margin:0;" onclick="exportCSV()">📥 Download (CSV)</button>
         </div>
@@ -236,7 +246,36 @@
             </table>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
 
+  <!-- MODAL EDIT KARYAWAN -->
+  <div id="modalEditKaryawan" class="modal">
+    <div class="modal-content">
+      <h2 style="margin-top:0;">Edit Data Karyawan</h2>
+      <input type="hidden" id="editUserId" />
+      <div class="form-group">
+        <label>NIP</label>
+        <input type="text" id="editNip" />
+      </div>
+      <div class="form-group">
+        <label>Nama Lengkap</label>
+        <input type="text" id="editNama" />
+      </div>
+      <div class="form-group">
+        <label>Level / Jabatan</label>
+        <select id="editRole">
+          <option value="staff">Staff</option>
+          <option value="karyawan produksi">Karyawan Produksi</option>
+          <option value="kepala produksi">Kepala Produksi</option>
+          <option value="manager">Manager</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
+        <button onclick="tutupModalEdit()" style="background:#64748b; width:auto;">Batal</button>
+        <button onclick="simpanEditKaryawan()" style="background:#3b82f6; width:auto;" id="btnSimpanEdit">Simpan Perubahan</button>
       </div>
     </div>
   </div>
@@ -295,8 +334,9 @@
     async function loadRekapAbsensi() {
       const dari = document.getElementById("rekapDari").value;
       const sampai = document.getElementById("rekapSampai").value;
+      const filterStatus = document.getElementById("filterStatusAbsen").value;
 
-      let query = db.from("absensi").select("*, users(nama, nip, role)").order("waktu", { ascending: false }).limit(500);
+      let query = db.from("absensi").select("*, users(nama, nip, role)").order("waktu", { ascending: false }).limit(1000);
 
       if (dari) query = query.gte("waktu", new Date(`${dari}T00:00:00+07:00`).toISOString());
       if (sampai) query = query.lte("waktu", new Date(`${sampai}T23:59:59.999+07:00`).toISOString());
@@ -304,9 +344,22 @@
       const { data, error } = await query;
       if (error) { document.getElementById("listAbsensi").innerHTML = `<tr><td colspan="6" style="color:red">Error: ${error.message}</td></tr>`; return; }
 
-      dataAbsensi = data || [];
+      // FILTERING DATA BERDASARKAN STATUS
+      let filteredData = data || [];
+      
+      if (filterStatus === "terlambat") {
+        filteredData = filteredData.filter(h => h.status_masuk === 'Terlambat');
+      } else if (filterStatus === "cepat") {
+        filteredData = filteredData.filter(h => h.status_pulang === 'Pulang Cepat');
+      }
+
+      dataAbsensi = filteredData; 
       const tbody = document.getElementById("listAbsensi");
-      if (dataAbsensi.length === 0) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Tidak ada data pada rentang tanggal ini</td></tr>`; return; }
+      
+      if (dataAbsensi.length === 0) { 
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Tidak ada data yang cocok dengan filter.</td></tr>`; 
+        return; 
+      }
 
       tbody.innerHTML = dataAbsensi.map(h => `
         <tr>
@@ -375,6 +428,7 @@
           <td style="text-transform: capitalize;">${u.role}</td>
           <td>${u.device_id ? `<span class="badge-active">🔒 Terkunci</span>` : `<span class="badge-reset">🔓 Belum Login</span>`}</td>
           <td>
+            <button class="btn-sm btn-edit" onclick="bukaModalEdit('${u.id}', '${u.nip}', '${u.nama}', '${u.role}')">Edit</button>
             <button class="btn-sm btn-reset" onclick="resetDevice('${u.id}', '${u.nama}')">Reset HP</button>
             <button class="btn-sm btn-delete" onclick="hapusKaryawan('${u.id}', '${u.nama}')">Hapus</button>
           </td>
@@ -407,6 +461,44 @@
       } finally { btn.disabled = false; btn.textContent = "Simpan Karyawan"; }
     }
 
+    // --- FITUR EDIT KARYAWAN ---
+    function bukaModalEdit(id, nip, nama, role) {
+      document.getElementById("editUserId").value = id;
+      document.getElementById("editNip").value = nip;
+      document.getElementById("editNama").value = nama;
+      document.getElementById("editRole").value = role;
+      document.getElementById("modalEditKaryawan").style.display = "flex";
+    }
+
+    function tutupModalEdit() {
+      document.getElementById("modalEditKaryawan").style.display = "none";
+    }
+
+    async function simpanEditKaryawan() {
+      const id = document.getElementById("editUserId").value;
+      const nip = document.getElementById("editNip").value.trim();
+      const nama = document.getElementById("editNama").value.trim();
+      const role = document.getElementById("editRole").value;
+      const btn = document.getElementById("btnSimpanEdit");
+
+      if (!nip || !nama) return alert("NIP dan Nama tidak boleh kosong!");
+
+      btn.disabled = true; btn.textContent = "Menyimpan...";
+      
+      const { error } = await db.from("users").update({ nip, nama, role }).eq("id", id);
+
+      btn.disabled = false; btn.textContent = "Simpan Perubahan";
+      
+      if (error) {
+        alert("Gagal menyimpan: " + error.message);
+      } else {
+        alert("✅ Data karyawan berhasil diperbarui!");
+        tutupModalEdit();
+        loadDaftarKaryawan();
+        loadDropdownKaryawan();
+      }
+    }
+
     async function resetDevice(userId, nama) {
       if (!confirm(`Reset kuncian HP untuk ${nama}?`)) return;
       const { error } = await db.from("users").update({ device_id: null }).eq("id", userId);
@@ -415,7 +507,7 @@
     }
 
     async function hapusKaryawan(userId, nama) {
-      if (!confirm(`⚠️ Hapus permanen karyawan ${nama}?\n\nCatatan: akun login (auth) tidak otomatis terhapus. Hubungi developer jika ingin menghapus auth.`)) return;
+      if (!confirm(`⚠️ Hapus permanen karyawan ${nama}?\n\nCatatan: akun login (auth) tidak otomatis terhapus.`)) return;
       const { error } = await db.from("users").delete().eq("id", userId);
       if (error) return alert("Gagal: " + error.message);
       alert("🗑️ Berhasil dihapus."); loadDaftarKaryawan(); loadDropdownKaryawan();
@@ -508,7 +600,6 @@
       const tbody = document.getElementById("listApprovalLembur");
       tbody.innerHTML = "<tr><td colspan='6' style='text-align:center;'>Memuat...</td></tr>";
 
-      // PERBAIKAN: Gunakan users!uid karena ada relasi ganda (uid dan approved_by)
       let query = db.from("lembur").select("*, users!uid(nama, nip)").order("tanggal", { ascending: false });
       if (filter !== "all") query = query.eq("status", filter);
 
