@@ -68,7 +68,7 @@
                 <th>Nama</th>
                 <th>NIP</th>
                 <th>Jabatan</th>
-                <th>Tipe</th>
+                <th>Tipe & Status</th>
                 <th>Jarak</th>
               </tr>
             </thead>
@@ -248,9 +248,15 @@
           <td style="text-transform: capitalize;">${h.users?.role || '-'}</td>
           <td>
             <span class="${h.type === 'in' ? 'badge-in' : 'badge-out'}">${h.type === 'in' ? 'MASUK' : 'KELUAR'}</span>
+            
             ${h.status_masuk === 'Terlambat' 
-              ? `<br><span style="font-size:10px; background:#ef4444; color:white; padding:2px 6px; border-radius:4px; margin-top:4px; display:inline-block;">⚠️ Terlambat (${h.menit_terlambat || 0} mnt)</span>` 
+              ? `<br><span style="font-size:10px; background:#ef4444; color:white; padding:2px 6px; border-radius:4px; margin-top:4px; display:inline-block;">⚠️ Telat (${h.menit_terlambat || 0} mnt)</span>` 
               : ''}
+              
+            ${h.status_pulang === 'Pulang Cepat' 
+              ? `<br><span style="font-size:10px; background:#f59e0b; color:white; padding:2px 6px; border-radius:4px; margin-top:4px; display:inline-block;">⚠️ Cepat (${h.menit_pulang_cepat || 0} mnt)</span>` 
+              : ''}
+
             ${h.input_by === 'Admin' ? '<br><span style="font-size:10px; background:#8b5cf6; color:white; padding:2px 6px; border-radius:4px; margin-top:4px; display:inline-block;">Manual</span>' : ''}
           </td>
           <td>${h.jarak} m</td>
@@ -264,7 +270,7 @@
 
     function exportCSV() {
       if (dataAbsensi.length === 0) return alert("Tidak ada data");
-      let csv = "Waktu,Nama,NIP,Jabatan,Tipe,Status,Menit Terlambat,Jarak (m),Kantor\n";
+      let csv = "Waktu,Nama,NIP,Jabatan,Tipe,Status Masuk,Menit Terlambat,Status Pulang,Menit Cepat,Jarak (m),Kantor\n";
       dataAbsensi.forEach(h => {
         const waktu = new Date(h.waktu).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }).replace(/,/g, "");
         csv += [
@@ -275,6 +281,8 @@
           escapeCSV(h.type),
           escapeCSV(h.status_masuk || "-"),
           escapeCSV(h.menit_terlambat || 0),
+          escapeCSV(h.status_pulang || "-"),
+          escapeCSV(h.menit_pulang_cepat || 0),
           escapeCSV(h.jarak),
           escapeCSV(h.kantor)
         ].join(",") + "\n";
@@ -363,9 +371,13 @@
       btn.disabled = true; btn.textContent = "Menyimpan...";
 
       const { data: kantor } = await db.from("kantor").select("nama").eq("id", 1).single();
+      
+      // Absen manual dianggap Tepat Waktu
       const { error } = await db.from("absensi").insert({
         uid, type, waktu: new Date(waktu).toISOString(), lat: 0, lng: 0, jarak: 0,
-        kantor: kantor?.nama || "Kantor", input_by: "Admin", status_masuk: "Tepat Waktu", menit_terlambat: 0
+        kantor: kantor?.nama || "Kantor", input_by: "Admin", 
+        status_masuk: type === "in" ? "Tepat Waktu" : null, menit_terlambat: 0,
+        status_pulang: type === "out" ? "Tepat Waktu" : null, menit_pulang_cepat: 0
       });
 
       btn.disabled = false; btn.textContent = "Simpan Data Manual";
