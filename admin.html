@@ -20,7 +20,7 @@
 
     .form-group { margin-bottom: 15px; }
     .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #334155; }
-    select, input[type="text"], input[type="date"], input[type="number"] { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; box-sizing: border-box; }
+    select, input[type="text"], input[type="date"], input[type="number"], input[type="datetime-local"] { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; box-sizing: border-box; }
 
     .table-responsive { overflow-x: auto; margin-top: 15px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -459,7 +459,6 @@
       if (!tgl) return;
       container.innerHTML = "<p style='font-size:13px;'>Mencari...</p>";
 
-      // Hanya tampilkan staff, produksi, kepala produksi (bukan manager/admin)
       const { data: users } = await db.from("users").select("id, nama, nip").in("role", ["staff", "karyawan produksi", "kepala produksi"]);
       const start = new Date(`${tgl}T00:00:00+07:00`).toISOString();
       const end   = new Date(`${tgl}T23:59:59.999+07:00`).toISOString();
@@ -486,11 +485,11 @@
       const btn = document.getElementById("btnLembur"); 
       btn.disabled = true; btn.textContent = "Memproses...";
 
-      const dataLembur = Array.from(checkboxes).map(cb => ({
+      const dataLemburInsert = Array.from(checkboxes).map(cb => ({
         tanggal: tgl, uid: cb.value, durasi_jam: parseFloat(durasi), keterangan: ket, status: "pending"
       }));
 
-      const { error } = await db.from("lembur").insert(dataLembur);
+      const { error } = await db.from("lembur").insert(dataLemburInsert);
       btn.disabled = false; btn.textContent = "Ajukan Lembur";
       
       if (error) alert("Gagal: " + error.message);
@@ -509,7 +508,8 @@
       const tbody = document.getElementById("listApprovalLembur");
       tbody.innerHTML = "<tr><td colspan='6' style='text-align:center;'>Memuat...</td></tr>";
 
-      let query = db.from("lembur").select("*, users(nama, nip)").order("tanggal", { ascending: false });
+      // PERBAIKAN: Gunakan users!uid karena ada relasi ganda (uid dan approved_by)
+      let query = db.from("lembur").select("*, users!uid(nama, nip)").order("tanggal", { ascending: false });
       if (filter !== "all") query = query.eq("status", filter);
 
       const { data, error } = await query;
@@ -524,7 +524,6 @@
         if (l.status === "approved") badge = `<span class="badge-approved">✅ Disetujui</span>`;
         if (l.status === "rejected") badge = `<span class="badge-rejected">❌ Ditolak</span>`;
 
-        // Tombol aksi hanya muncul jika status pending & role-nya atasan
         let aksi = "-";
         if (l.status === "pending" && ["admin", "manager", "kepala produksi"].includes(currentAdminRole)) {
           aksi = `
