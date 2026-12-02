@@ -2,10 +2,40 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2563eb" />
   <title>Absensi GPS Karyawan</title>
   <link rel="stylesheet" href="style.css" />
+  
+  <!-- CSS Tambahan untuk Tampilan Compact -->
+  <style>
+    body { font-size: 13px; }
+    .header { padding: 15px 10px !important; }
+    .header h1 { font-size: 18px !important; }
+    .header p { font-size: 14px !important; }
+    .card { padding: 15px !important; margin-bottom: 12px !important; }
+    .card h2 { font-size: 15px !important; margin-bottom: 10px !important; }
+    
+    /* Merapatkan form login */
+    #loginSection input { padding: 10px !important; margin-bottom: 10px !important; font-size: 13px !important; }
+    #loginSection button { padding: 10px !important; font-size: 14px !important; }
+    
+    /* Merapatkan info profil */
+    .user-info { display: flex; justify-content: space-between; align-items: center; }
+    .user-info strong { font-size: 15px; }
+    .user-info small { display: block; font-size: 11px; color: #64748b; margin-top: 2px; }
+    .user-info .logout { padding: 6px 12px !important; font-size: 12px !important; margin: 0 !important; width: auto !important; }
+    
+    /* Merapatkan info lokasi */
+    #locationStatus, #coords, #distance { margin: 3px 0 !important; font-size: 12px !important; }
+    #coords, #distance { color: #64748b; }
+    
+    /* Tombol aksi */
+    .actions button { padding: 12px !important; font-size: 14px !important; font-weight: bold; }
+    
+    /* Riwayat Absensi */
+    .history-item { padding: 10px !important; margin-bottom: 8px !important; font-size: 12px !important; }
+  </style>
 </head>
 <body>
   <div class="app">
@@ -19,66 +49,64 @@
     <section id="loginSection" class="card">
       <h2>Login Karyawan</h2>
       
-      <div style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 12px; margin-bottom: 20px; border-radius: 4px;">
-        <h4 style="margin-bottom: 8px; color: #1e3a8a; font-size: 14px;">📢 Panduan Singkat</h4>
-        <ul style="font-size: 12px; color: #334155; margin-left: 16px; line-height: 1.5;">
-          <li><b>Login:</b> Masukkan NIP dan password Anda.</li>
-          <li><b>Lokasi:</b> Nyalakan GPS dan pastikan Anda di area kantor.</li>
-          <li><b>Kunci HP:</b> 1 Akun hanya untuk 1 HP. Jangan pinjamkan HP Anda!</li>
-          <li><b>Shift Normal:</b> Jika tidak dijadwalkan, jam kerja 08:00–16:00.</li>
+      <div style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 10px; margin-bottom: 15px; border-radius: 4px;">
+        <h4 style="margin-bottom: 5px; color: #1e3a8a; font-size: 13px;">📢 Panduan</h4>
+        <ul style="font-size: 11px; color: #334155; margin-left: 14px; line-height: 1.4;">
+          <li><b>Login:</b> Masukkan NIP dan password.</li>
+          <li><b>Lokasi:</b> Pastikan GPS aktif di area kantor.</li>
+          <li><b>Keamanan:</b> 1 Akun hanya untuk 1 HP.</li>
         </ul>
       </div>
 
       <input type="text" id="nipInput" placeholder="Masukkan NIP" inputmode="numeric" />
       <input type="password" id="password" placeholder="Password" />
       <button id="btnLogin" onclick="login()">Masuk</button>
-      <p id="loginError" class="error"></p>
+      <p id="loginError" class="error" style="font-size: 12px; margin-top: 8px;"></p>
     </section>
 
     <!-- HALAMAN UTAMA -->
     <section id="mainSection" class="hidden">
       
-      <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px; border-radius: 8px; margin-bottom: 16px; font-size: 12px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;">
-        🛡️ <b>Mode Keamanan Ketat Aktif:</b> Lokasi diverifikasi oleh sistem.
-      </div>
-
+      <!-- Info User & Shift -->
       <div class="card user-info">
         <div>
           <strong id="userName">-</strong>
           <small id="userNip">-</small>
-          <div id="shiftInfo" style="font-size:12px; color:#475569; margin-top:4px;">-</div>
+          <div id="shiftInfo" style="font-size:11px; color:#475569; margin-top:4px; font-weight:bold;">-</div>
         </div>
         <button class="logout" onclick="logout()">Keluar</button>
       </div>
 
+      <!-- Info Lokasi -->
       <div class="card">
-        <h2>Lokasi Anda</h2>
-        <p id="locationStatus">Mengambil lokasi...</p>
-        <p id="coords">-</p>
-        <p id="distance">-</p>
-        <button onclick="getLocation()">🔄 Refresh Lokasi</button>
+        <h2>Status Lokasi</h2>
+        <p id="locationStatus" style="font-weight: bold;">Mengambil lokasi...</p>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <p id="coords">-</p>
+            <p id="distance">-</p>
+          </div>
+          <button onclick="getLocation()" style="width: auto; padding: 6px 12px; font-size: 11px; background: #94a3b8; margin: 0;">🔄 Refresh</button>
+        </div>
       </div>
 
-      <!-- TOMBOL ABSEN DENGAN UX PEMBATASAN -->
-      <div class="card actions" style="display: flex; flex-direction: column; gap: 10px;">
-        <!-- Tombol Check-In -->
+      <!-- Tombol Absen -->
+      <div class="card actions" style="display: flex; flex-direction: column; gap: 8px;">
         <button id="btnCheckIn" class="btn-in" onclick="absen('in')">✅ Check-In</button>
-        
-        <!-- Tombol Check-Out -->
         <button id="btnCheckOut" class="btn-out" onclick="absen('out')">🚪 Check-Out</button>
-        
-        <!-- Teks Status -->
-        <p id="statusAbsenHariIni" style="text-align: center; font-size: 13px; font-weight: bold; color: #475569; margin: 0;">
+        <p id="statusAbsenHariIni" style="text-align: center; font-size: 12px; font-weight: bold; color: #475569; margin: 5px 0 0 0;">
           Memeriksa status absen...
         </p>
       </div>
 
+      <!-- Riwayat Absensi -->
       <div class="card">
-        <h2>Riwayat Absensi</h2>
-        <div id="history">
-          <p style="color:#94a3b8;font-size:13px">Memuat...</p>
+        <h2>Riwayat Hari Ini</h2>
+        <div id="history" style="max-height: 200px; overflow-y: auto;">
+          <p style="color:#94a3b8;font-size:12px">Memuat...</p>
         </div>
       </div>
+
     </section>
   </div>
 
