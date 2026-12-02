@@ -20,10 +20,99 @@
       background-color: #f4f9ff; /* Warna dasar biru sangat muda */
       
       /* Pattern Vektor SVG (Kubus Isometrik & Garis Sirkuit) */
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cdefs%3E%3ClinearGradient id='gradBlue' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%233b82f6' stop-opacity='0.9'/%3E%3Cstop offset='100%25' stop-color='%2360a5fa' stop-opacity='0.6'/%3E%3C/linearGradient%3E%3ClinearGradient id='gradLight' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23bfdbfe' stop-opacity='0.8'/%3E%3Cstop offset='100%25' stop-color='%23eff6ff' stop-opacity='0.2'/%3E%3C/linearGradient%3E%3C/defs%3E%3C!-- Garis Sirkuit --%3E%3Cpath d='M 100 0 L 100 80 L 150 130 L 150 200' fill='none' stroke='%2393c5fd' stroke-width='1.5' stroke-dasharray='4 2'/%3E%3Cpath d='M 300 0 L 300 50 L 350 100' fill='none' stroke='%2393c5fd' stroke-width='1.5'/%3E%3Ccircle cx='150' cy='200' r='3' fill='%233b82f6'/%3E%3Ccircle cx='350' cy='100' r='3' fill='%233b82f6'/%3E%3C!-- Kubus Kiri --%3E%3Cpolygon points='30,250 80,280 80,340 30,310' fill='url(%23gradLight)'/%3E%3Cpolygon points='80,280 130,250 130,310 80,340' fill='url(%23gradBlue)'/%3E%3Cpolygon points='30,250 80,220 130,250 80,280' fill='%23ffffff' opacity='0.9'/%3E%3C!-- Kubus Kanan Bawah --%3E%3Cpolygon points='270,320 320,350 320,400 270,370' fill='url(%23gradLight)'/%3E%3Cpolygon points='320,350 370,320 370,370 320,400' fill='url(%23gradBlue)'/%3E%3Cpolygon points='270,320 320,290 370,320 320,350' fill='%23ffffff' opacity='0.9'/%3E%3C!-- Kubus Tengah Kecil --%3E%3Cpolygon points='180,300 200,310 200,330 180,320' fill='url(%23gradLight)'/%3E%3Cpolygon points='200,310 220,300 220,320 200,330' fill='url(%23gradBlue)'/%3E%3Cpolygon points='180,300 200,290 220,300 200,310' fill='%23ffffff' opacity='0.9'/%3E%3C/svg%3E");
-      background-size: 500px 500px; /* Ukuran pattern diperbesar agar kubus terlihat jelas */
-      background-position: center bottom;
-      background-attachment: fixed; /* Dibuat fixed agar pattern menetap saat di-scroll */
+      /* Reset dasar */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body, html {
+    height: 100%;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Container Utama */
+.tech-background {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    /* 1. Gradasi Warna Dasar (Biru Tua ke Putih Terang) */
+    background: linear-gradient(135deg, #005f9e 0%, #2b8dca 30%, #8bc4e8 60%, #f4f9fd 100%);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 2. Pola Hexagon dan Sirkuit (Menggunakan SVG sebagai Background) */
+.tech-background::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.4; /* Transparansi agar menyatu dengan gradasi */
+    
+    /* SVG Pattern: Hexagon + Garis Sirkuit */
+    background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.5'%3E%3Cpath d='M100 20 L160 50 L160 110 L100 140 L40 110 L40 50 Z' /%3E%3Cpath d='M100 140 L160 170 L160 230 L100 260 L40 230 L40 170 Z' /%3E%3Cpath d='M160 50 L220 20 L280 50 L280 110 L220 140 L160 110 Z' /%3E%3Cpath d='M40 50 L-20 20 L-80 50 L-80 110 L-20 140 L40 110 Z' /%3E%3C/g%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='100' cy='20' r='4'/%3E%3Ccircle cx='160' cy='50' r='4'/%3E%3Ccircle cx='160' cy='110' r='4'/%3E%3Ccircle cx='100' cy='140' r='4'/%3E%3Ccircle cx='40' cy='110' r='4'/%3E%3Ccircle cx='40' cy='50' r='4'/%3E%3C/g%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2'%3E%3Cpath d='M100 20 L100 0' /%3E%3Cpath d='M160 110 L200 110' /%3E%3Cpath d='M40 50 L0 50' /%3E%3C/g%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    
+    /* Efek Masking agar pola memudar ke arah kanan */
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 80%);
+    mask-image: linear-gradient(to right, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 80%);
+    
+    z-index: 1;
+}
+
+/* 3. Efek Pendaran Cahaya (Glow) di kanan atas */
+.glow {
+    position: absolute;
+    top: -20%;
+    right: -10%;
+    width: 70%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 70%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* 4. Elemen Dekorasi Tambahan (Garis horizontal bertitik) */
+.tech-background::after {
+    content: "";
+    position: absolute;
+    bottom: 15%;
+    right: 10%;
+    width: 300px;
+    height: 100px;
+    /* Membuat garis bertitik */
+    background-image: 
+        linear-gradient(to right, #fff 3px, transparent 3px),
+        linear-gradient(to bottom, #fff 3px, transparent 3px);
+    background-size: 15px 2px, 2px 100%;
+    background-position: 0 0, 0 0;
+    background-repeat: repeat-x, no-repeat;
+    opacity: 0.5;
+    z-index: 1;
+}
+
+/* Gaya Konten */
+.content {
+    position: relative;
+    z-index: 10; /* Pastikan konten di atas background */
+    text-align: center;
+    color: #1a365d;
+}
+
+.content h1 {
+    font-size: 3rem;
+    margin-bottom: 10px;
+}
+
+.content p {
+    font-size: 1.2rem;
+}
     }
 
     /* Container Utama */
