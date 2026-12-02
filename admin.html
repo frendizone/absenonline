@@ -4,46 +4,171 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard Manajemen - Sistem Absensi</title>
-  <link rel="stylesheet" href="style.css" />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
   <style>
-    .tabs { display: flex; gap: 10px; margin-bottom: 15px; }
-    .tab-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; background: #e2e8f0; color: #475569; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 13px;}
-    .tab-btn.active { background: #2563eb; color: #fff; }
-    .tab-content { display: none; }
+    /* ========================================= */
+    /* VARIABEL WARNA (LIGHT & DARK MODE)        */
+    /* ========================================= */
+    :root {
+      --bg-body: #f0f4f8;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #e0e7ff 0%, transparent 70%);
+      --bg-card: #ffffff;
+      --text-main: #334155;
+      --text-heading: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #f1f5f9;
+      --input-bg: #f8fafc;
+      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+      --shadow-card-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      --btn-secondary-bg: #f1f5f9;
+      --btn-secondary-text: #475569;
+      --table-hover: #f8fafc;
+      --table-header-bg: #f8fafc;
+    }
+
+    body.dark-mode {
+      --bg-body: #0f172a;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #1e293b 0%, transparent 70%);
+      --bg-card: #1e293b;
+      --text-main: #cbd5e1;
+      --text-heading: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --input-bg: #0f172a;
+      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+      --shadow-card-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+      --btn-secondary-bg: #334155;
+      --btn-secondary-text: #cbd5e1;
+      --table-hover: #334155;
+      --table-header-bg: #0f172a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    body, html { min-height: 100%; }
+
+    body { 
+      font-size: 13px; color: var(--text-main);
+      background-color: var(--bg-body); background-image: var(--bg-gradient);
+      background-attachment: fixed; padding: 20px 16px;
+      display: flex; justify-content: center; transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .app { width: 100%; max-width: 950px; margin: 0 auto; position: relative; }
+
+    /* Header */
+    .header { text-align: center; margin-bottom: 25px; padding-top: 10px; position: relative; }
+    .header h1 { color: var(--text-heading); font-size: 24px; margin: 0 0 6px 0; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .header p { font-size: 13px; color: var(--text-muted); margin: 0; font-weight: 500; }
+    
+    .header-actions { display: flex; justify-content: center; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+    .btn-header { text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; transition: 0.2s; border: none; cursor: pointer; }
+    .btn-home { background: var(--btn-secondary-bg); color: var(--btn-secondary-text); }
+    .btn-home:hover { background: var(--border-color); }
+    .btn-shift { background: #3b82f6; color: white; }
+    .btn-logout { background: #ef4444; color: white; display: flex; align-items: center; gap: 6px; }
+    .btn-logout:hover { background: #dc2626; }
+
+    /* Tombol Tema */
+    .theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; justify-content: center; align-items: center;
+      cursor: pointer; box-shadow: var(--shadow-card); transition: 0.3s; z-index: 10;
+    }
+    .theme-toggle:hover { transform: rotate(15deg) scale(1.1); }
+
+    /* ========================================= */
+    /* DESAIN CARD                               */
+    /* ========================================= */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-card);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    @media (hover: hover) {
+      .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card-hover); }
+    }
+
+    /* Aksen Garis Atas Card */
+    .card::before {
+      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6); opacity: 0.8;
+    }
+    .card.acc-green::before { background: linear-gradient(90deg, #10b981, #34d399); }
+    .card.acc-red::before { background: linear-gradient(90deg, #ef4444, #f87171); }
+    .card.acc-blue::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+    
+    .card h2 { 
+      font-size: 15px; color: var(--text-heading); margin-top: 0; margin-bottom: 15px; 
+      font-weight: 700; display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--border-color); padding-bottom: 10px;
+    }
+
+    /* ========================================= */
+    /* TAB & SUB-TAB                             */
+    /* ========================================= */
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { padding: 12px 20px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-card); color: var(--text-muted); font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+    .tab-btn:hover { background: var(--btn-secondary-bg); }
+    .tab-btn.active { background: #2563eb; color: #ffffff; border-color: #2563eb; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2); }
+    .tab-content { display: none; animation: fadeIn 0.3s ease-out; }
     .tab-content.active { display: block; }
 
-    .sub-tabs { display: flex; gap: 10px; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
-    .sub-tab-btn { background: none; border: none; font-size: 14px; font-weight: bold; color: #64748b; cursor: pointer; padding: 5px 10px; }
+    .sub-tabs { display: flex; gap: 15px; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+    .sub-tab-btn { background: none; border: none; font-size: 14px; font-weight: 600; color: var(--text-muted); cursor: pointer; padding: 5px 10px; transition: 0.2s; }
     .sub-tab-btn.active { color: #2563eb; border-bottom: 2px solid #2563eb; }
     .sub-tab-content { display: none; }
     .sub-tab-content.active { display: block; }
 
+    /* ========================================= */
+    /* FORM INPUT & BUTTON                       */
+    /* ========================================= */
     .form-group { margin-bottom: 15px; }
-    .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #334155; }
-    select, input[type="text"], input[type="date"], input[type="number"], input[type="datetime-local"] { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; box-sizing: border-box; }
-
-    .table-responsive { overflow-x: auto; margin-top: 15px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
-    th { background: #f1f5f9; color: #475569; }
-
-    .badge-in { background: #d1fae5; color: #065f46; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
-    .badge-out { background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
-    .badge-active { background: #dbeafe; color: #1e40af; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
-    .badge-reset { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-main); }
+    input, select { width: 100%; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; background: var(--input-bg); color: var(--text-main); outline: none; transition: 0.2s; box-sizing: border-box; }
+    input:focus, select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); background: var(--bg-card); }
     
-    .badge-pending_hr { background: #fef08a; color: #854d0e; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
-    .badge-pending_manager { background: #fed7aa; color: #9a3412; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
-    .badge-approved { background: #bbf7d0; color: #166534; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
-    .badge-rejected { background: #fecaca; color: #991b1b; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
-    .badge-bagian { background: #e0e7ff; color: #3730a3; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+    button { padding: 12px 18px; font-size: 14px; font-weight: 600; border-radius: 10px; border: none; cursor: pointer; transition: 0.2s; color: white; display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-export { background: #10b981; width: auto; padding: 10px 16px; font-size: 13px; border-radius: 8px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); margin-bottom: 10px; }
+    .btn-export:hover { background: #059669; }
 
-    /* Tabel info absensi di lembur */
-    .info-absen { font-size: 11px; color: #64748b; margin-top: 4px; }
-    .info-absen span { display: inline-block; margin-right: 5px; }
+    /* ========================================= */
+    /* TABEL DATA                                */
+    /* ========================================= */
+    .table-responsive { overflow-x: auto; margin-top: 15px; border-radius: 12px; border: 1px solid var(--border-color); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 700px; }
+    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+    th { background: var(--table-header-bg); color: var(--text-main); font-weight: 600; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover { background: var(--table-hover); }
 
-    .btn-export { background: #059669; margin-bottom: 15px; }
-    .btn-sm { width: auto; padding: 6px 10px; font-size: 11px; margin: 0; }
+    /* Badges */
+    .badge-in { background: #d1fae5; color: #065f46; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
+    .badge-out { background: #fef3c7; color: #92400e; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
+    .badge-active { background: #dbeafe; color: #1e40af; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
+    .badge-reset { background: #fee2e2; color: #991b1b; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
+    .badge-pending_hr { background: #fef08a; color: #854d0e; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
+    .badge-pending_manager { background: #fed7aa; color: #9a3412; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
+    .badge-approved { background: #bbf7d0; color: #166534; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
+    .badge-rejected { background: #fecaca; color: #991b1b; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
+    .badge-bagian { background: #e0e7ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; display: inline-block; }
+
+    .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; margin: 0 4px 0 0; border-radius: 6px; }
     .btn-reset { background: #f59e0b; }
     .btn-edit { background: #3b82f6; }
     .btn-delete { background: #ef4444; }
@@ -51,22 +176,55 @@
     .btn-approve { background: #10b981; }
     .btn-reject { background: #ef4444; }
 
-    .modal { display: none; position: fixed; z-index: 999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
-    .modal-content { background-color: #fff; padding: 20px; border-radius: 8px; width: 90%; max-width: 400px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    .info-absen { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+    .info-absen span { display: inline-block; margin-right: 5px; }
+
+    /* Modal */
+    .modal { display: none; position: fixed; z-index: 999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.7); align-items: center; justify-content: center; backdrop-filter: blur(2px); }
+    .modal-content { background-color: var(--bg-card); padding: 24px; border-radius: 16px; width: 90%; max-width: 420px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); color: var(--text-main); }
+    .modal-content h2 { color: var(--text-heading); }
+
+    .hidden { display: none !important; }
+    
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 600px) {
+      .header h1 { font-size: 20px; }
+      .card { padding: 16px; }
+      .tab-btn { padding: 10px 14px; font-size: 12px; }
+      .grid-2 { grid-template-columns: 1fr !important; }
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
   </style>
 </head>
 <body>
-  <div class="app" style="max-width: 950px;">
+  <div class="app">
+    <!-- TOMBOL TEMA -->
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+
     <header class="header">
-      <h1>👨‍💼 Dashboard Manajemen</h1>
-      <p id="infoRole" style="font-size:12px; color:#64748b; margin-top:5px;">Memuat role...</p>
-      <div style="display:flex; gap:10px; justify-content:center; margin-top:10px; flex-wrap:wrap;">
-        <a href="index.html" class="logout" style="text-decoration:none; background:#64748b; width:auto; padding:8px 14px; border-radius:8px;">🏠 Halaman Utama</a>
-        <a href="kelola-shift.html" id="btnMenuShift" class="logout" style="text-decoration:none; background:#3b82f6; width:auto; padding:8px 14px; border-radius:8px;">📅 Kelola Shift</a>
-        <button class="logout" onclick="logout()" style="width:auto; padding:8px 14px;">Keluar</button>
+      <h1>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        Dashboard Manajemen
+      </h1>
+      <p id="infoRole">Memuat role...</p>
+      
+      <div class="header-actions">
+        <a href="index.html" class="btn-header btn-home">🏠 Halaman Utama</a>
+        <a href="kelola-shift.html" id="btnMenuShift" class="btn-header btn-shift">📅 Kelola Shift</a>
+        <button class="btn-header btn-logout" onclick="logout()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          Keluar
+        </button>
       </div>
     </header>
 
+    <!-- NAVIGASI TAB -->
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('tabRekap', this)">📋 Rekap</button>
       <button class="tab-btn" id="tabMenuKaryawan" onclick="switchTab('tabKaryawan', this)">👥 Karyawan</button>
@@ -76,18 +234,18 @@
 
     <!-- TAB 1: REKAP -->
     <div id="tabRekap" class="tab-content active">
-      <div class="card">
+      <div class="card acc-blue">
         <h2>Rekap Absensi</h2>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-          <input type="date" id="rekapDari" style="width:auto; margin:0;" />
-          <input type="date" id="rekapSampai" style="width:auto; margin:0;" />
-          <select id="filterStatusAbsen" style="width:auto; margin:0;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px;">
+          <input type="date" id="rekapDari" style="width:auto; margin:0; flex:1; min-width:130px;" />
+          <input type="date" id="rekapSampai" style="width:auto; margin:0; flex:1; min-width:130px;" />
+          <select id="filterStatusAbsen" style="width:auto; margin:0; flex:1; min-width:150px;">
             <option value="all">Semua Status</option>
             <option value="terlambat">Hanya Terlambat</option>
             <option value="cepat">Hanya Pulang Cepat</option>
           </select>
           <button class="btn-export" style="margin:0;" onclick="loadRekapAbsensi()">🔍 Filter</button>
-          <button class="btn-export" style="margin:0;" onclick="exportCSV()">📥 Download (CSV)</button>
+          <button class="btn-export" style="margin:0; background:#0284c7;" onclick="exportCSV()">📥 CSV</button>
         </div>
         <div class="table-responsive">
           <table>
@@ -111,9 +269,9 @@
 
     <!-- TAB 2: KARYAWAN -->
     <div id="tabKaryawan" class="tab-content">
-      <div id="formTambahKaryawan" class="card">
+      <div id="formTambahKaryawan" class="card acc-green">
         <h2>Tambah Karyawan Baru</h2>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="grid-2">
           <div class="form-group">
             <label>NIP</label>
             <input type="text" id="newNip" placeholder="Contoh: 1002" />
@@ -123,7 +281,7 @@
             <input type="text" id="newNama" placeholder="Contoh: Budi" />
           </div>
         </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="grid-2">
           <div class="form-group">
             <label>Bagian / Departemen</label>
             <input type="text" id="newBagian" placeholder="Contoh: Produksi A / HRD" />
@@ -140,15 +298,15 @@
             </select>
           </div>
         </div>
-        <button onclick="tambahKaryawan()" id="btnSimpan">Simpan Karyawan</button>
-        <p id="statusMsg" style="margin-top:10px; font-size:13px; font-weight:bold;"></p>
+        <button onclick="tambahKaryawan()" id="btnSimpan" class="btn-primary">Simpan Karyawan</button>
+        <p id="statusMsg" style="margin-top:10px; font-size:13px; font-weight:600;"></p>
       </div>
 
-      <div class="card">
+      <div class="card acc-green">
         <h2>Daftar Karyawan & Status Perangkat</h2>
-        <div style="display:flex; gap:10px; margin-bottom:10px; align-items:center;">
-          <label style="font-size:13px; font-weight:bold;">Filter Bagian:</label>
-          <select id="filterBagian" onchange="loadDaftarKaryawan()" style="width:auto; margin:0; padding:8px;">
+        <div style="display:flex; gap:10px; margin-bottom:15px; align-items:center;">
+          <label style="font-size:13px; font-weight:600; white-space:nowrap;">Filter Bagian:</label>
+          <select id="filterBagian" onchange="loadDaftarKaryawan()" style="width:auto; margin:0; padding:8px; flex:1;">
             <option value="all">-- Semua Bagian --</option>
           </select>
         </div>
@@ -174,14 +332,14 @@
 
     <!-- TAB 3: KOREKSI MANUAL -->
     <div id="tabManual" class="tab-content">
-      <div class="card">
+      <div class="card acc-red">
         <h2>Input Absen Manual</h2>
-        <p style="font-size: 12px; color: #64748b; margin-bottom: 15px;">Gunakan ini jika karyawan lupa Check-In/Out.</p>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">Gunakan ini jika karyawan lupa Check-In/Out.</p>
         <div class="form-group">
           <label>Pilih Karyawan</label>
           <select id="manualUserId"><option value="">-- Pilih Karyawan --</option></select>
         </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="grid-2">
           <div class="form-group">
             <label>Tipe Absen</label>
             <select id="manualType">
@@ -194,14 +352,14 @@
             <input type="datetime-local" id="manualTime" />
           </div>
         </div>
-        <button onclick="simpanAbsenManual()" id="btnManual" style="background: #8b5cf6;">Simpan Data Manual</button>
-        <p id="msgManual" style="margin-top:10px; font-size:13px; font-weight:bold;"></p>
+        <button onclick="simpanAbsenManual()" id="btnManual" style="background: #8b5cf6; box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);">Simpan Data Manual</button>
+        <p id="msgManual" style="margin-top:10px; font-size:13px; font-weight:600;"></p>
       </div>
     </div>
 
     <!-- TAB 4: LEMBUR -->
     <div id="tabLembur" class="tab-content">
-      <div class="card">
+      <div class="card acc-blue">
         <div class="sub-tabs">
           <button class="sub-tab-btn active" onclick="switchSubTab('subPengajuan', this)">📝 Pengajuan</button>
           <button class="sub-tab-btn" onclick="switchSubTab('subApproval', this); loadApprovalLembur();">✅ Verifikasi & Approval</button>
@@ -209,7 +367,7 @@
 
         <div id="subPengajuan" class="sub-tab-content active">
           <h2>Form Pengajuan Lembur</h2>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+          <div class="grid-2">
             <div class="form-group">
               <label>Tanggal Lembur</label>
               <input type="date" id="lemburTanggal" onchange="loadKaryawanLembur()" />
@@ -221,29 +379,29 @@
           </div>
           <div class="form-group">
             <label>Pilih Karyawan (Bisa pilih lebih dari 1)</label>
-            <div id="listKaryawanLembur" style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; max-height: 200px; overflow-y: auto; background: #f8fafc;">
-              <p style="font-size: 13px; color: #94a3b8;">Pilih tanggal terlebih dahulu...</p>
+            <div id="listKaryawanLembur" style="border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; max-height: 200px; overflow-y: auto; background: var(--input-bg);">
+              <p style="font-size: 13px; color: var(--text-muted); text-align:center;">Pilih tanggal terlebih dahulu...</p>
             </div>
           </div>
           <div class="form-group">
             <label>Keterangan Pekerjaan Lembur</label>
             <input type="text" id="lemburKet" placeholder="Contoh: Kejar target order A" />
           </div>
-          <button onclick="ajukanLembur()" id="btnLembur" style="background: #2563eb;">Ajukan Lembur</button>
-          <p id="msgLembur" style="margin-top:10px; font-size:13px; font-weight:bold;"></p>
+          <button onclick="ajukanLembur()" id="btnLembur" class="btn-primary">Ajukan Lembur</button>
+          <p id="msgLembur" style="margin-top:10px; font-size:13px; font-weight:600;"></p>
         </div>
 
         <div id="subApproval" class="sub-tab-content">
           <h2>Verifikasi & Persetujuan Lembur</h2>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-            <select id="filterStatusLembur" onchange="loadApprovalLembur()" style="width:auto; margin:0;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px;">
+            <select id="filterStatusLembur" onchange="loadApprovalLembur()" style="width:auto; margin:0; flex:1;">
               <option value="all">Semua Status</option>
               <option value="pending_hr">Menunggu HRD</option>
               <option value="pending_manager">Menunggu Manager</option>
               <option value="approved">Disetujui</option>
               <option value="rejected">Ditolak</option>
             </select>
-            <button class="btn-export" style="margin:0; background:#0284c7;" onclick="exportCSVLembur()">📥 Download Rekap Lembur (CSV)</button>
+            <button class="btn-export" style="margin:0; background:#0284c7;" onclick="exportCSVLembur()">📥 CSV Lembur</button>
           </div>
           
           <div class="table-responsive">
@@ -270,7 +428,7 @@
   <!-- MODAL EDIT KARYAWAN -->
   <div id="modalEditKaryawan" class="modal">
     <div class="modal-content">
-      <h2 style="margin-top:0;">Edit Data Karyawan</h2>
+      <h2 style="margin-top:0; margin-bottom:20px;">Edit Data Karyawan</h2>
       <input type="hidden" id="editUserId" />
       <div class="form-group">
         <label>NIP</label>
@@ -295,15 +453,30 @@
           <option value="admin">Admin IT</option>
         </select>
       </div>
-      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
-        <button onclick="tutupModalEdit()" style="background:#64748b; width:auto;">Batal</button>
-        <button onclick="simpanEditKaryawan()" style="background:#3b82f6; width:auto;" id="btnSimpanEdit">Simpan Perubahan</button>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:25px;">
+        <button onclick="tutupModalEdit()" style="background:var(--btn-secondary-bg); color:var(--btn-secondary-text); width:auto;">Batal</button>
+        <button onclick="simpanEditKaryawan()" class="btn-primary" style="width:auto;" id="btnSimpanEdit">Simpan</button>
       </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    // Logika Dark Mode
+    const themeBtn = document.getElementById('themeBtn');
+    const currentTheme = localStorage.getItem('theme');
+    if (currentTheme === 'dark') { document.body.classList.add('dark-mode'); themeBtn.textContent = '☀️'; }
+    function toggleTheme() {
+      document.body.classList.toggle('dark-mode');
+      if (document.body.classList.contains('dark-mode')) { localStorage.setItem('theme', 'dark'); themeBtn.textContent = '☀️'; }
+      else { localStorage.setItem('theme', 'light'); themeBtn.textContent = '🌙'; }
+    }
+  </script>
+  
+  <script>
+    // ==========================================
+    // LOGIKA APLIKASI (TIDAK DIUBAH)
+    // ==========================================
     const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB";
     const NIP_DOMAIN = "agungtex.com";
@@ -327,10 +500,8 @@
     db.auth.getSession().then(async ({ data: { session } }) => {
       if (!session) return (location.href = "index.html");
       
-      // Ambil profil user
       const { data: profile } = await db.from("users").select("role, nama").eq("id", session.user.id).single();
       
-      // Izinkan Admin, HR, Manager, Kepala Produksi
       const allowedRoles = ["admin", "hr", "manager", "kepala produksi"];
       if (!profile || !allowedRoles.includes(profile.role)) {
         alert("Akses Ditolak! Anda bukan Atasan/Admin/HRD."); 
@@ -340,20 +511,16 @@
       currentAdminRole = profile.role;
       currentAdminId = session.user.id;
       
-      // Tampilkan info role
       let roleLabel = profile.role.toUpperCase();
       if (roleLabel === "HR") roleLabel = "HRD";
       document.getElementById("infoRole").textContent = `Login sebagai: ${profile.nama} (${roleLabel})`;
 
-      // --- LOGIKA PEMBATASAN MENU ---
-      // Kepala Produksi tidak bisa akses Karyawan
       if (currentAdminRole === 'kepala produksi') {
         document.getElementById("tabMenuKaryawan").style.display = "none";
       }
       
       loadRekapAbsensi();
       
-      // Hanya Admin & HR yang bisa mengelola Karyawan
       if (currentAdminRole === 'admin' || currentAdminRole === 'hr') {
         loadDaftarKaryawan(false); 
       } else {
