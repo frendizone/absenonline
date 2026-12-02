@@ -2,76 +2,259 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Absensi GPS Karyawan</title>
-  <link rel="stylesheet" href="style.css" />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ========================================= */
+    /* VARIABEL WARNA (LIGHT & DARK MODE)        */
+    /* ========================================= */
+    :root {
+      --bg-body: #f3f4f6;
+      --bg-gradient: radial-gradient(at 0% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%);
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-heading: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --input-bg: #f8fafc;
+      --input-focus-bg: #ffffff;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    body.dark-mode {
+      --bg-body: #0f172a;
+      --bg-gradient: radial-gradient(at 0% 0%, hsla(220, 50%, 15%, 1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(220, 50%, 15%, 1) 0, transparent 50%);
+      --bg-card: #1e293b;
+      --text-main: #cbd5e1;
+      --text-heading: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --input-bg: #0f172a;
+      --input-focus-bg: #0f172a;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    
+    body, html { 
+      height: 100%; 
+      overflow: hidden; /* Mencegah layar utama scroll */
+    }
+
+    body { 
+      font-size: 13px; 
+      color: var(--text-main);
+      background-color: var(--bg-body); 
+      background-image: var(--bg-gradient);
+      background-attachment: fixed; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; /* Konten di tengah layar */
+      padding: 10px; 
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .app { 
+      width: 100%; 
+      max-width: 400px; 
+      margin: 0 auto; 
+      position: relative; 
+      display: flex;
+      flex-direction: column;
+      gap: 10px; 
+    }
+
+    .theme-toggle {
+      position: absolute; top: -35px; right: 0;
+      background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; justify-content: center; align-items: center;
+      cursor: pointer; box-shadow: var(--shadow); transition: 0.2s; z-index: 10;
+      font-size: 14px;
+    }
+    .theme-toggle:hover { transform: scale(1.1); }
+
+    .header { text-align: center; margin-bottom: 5px; }
+    .header h1 { color: var(--text-heading); font-size: 20px; margin: 0 0 2px 0; font-weight: 700; }
+    .header p { font-size: 13px; color: var(--text-muted); margin: 0; font-weight: 500; }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      box-shadow: var(--shadow); border-radius: 12px; padding: 15px; 
+    }
+    .card h2 { 
+      font-size: 14px; color: var(--text-heading); margin-top: 0; margin-bottom: 10px; 
+      border-bottom: 1px solid var(--border-color); padding-bottom: 8px; font-weight: 600;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    input { 
+      width: 100%; padding: 10px 12px; margin-bottom: 10px; 
+      border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; 
+      background: var(--input-bg); color: var(--text-main); outline: none; transition: all 0.2s ease;
+    }
+    input:focus { border-color: #3b82f6; background: var(--input-focus-bg); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+    
+    button { 
+      width: 100%; padding: 12px; font-size: 14px; font-weight: 600; 
+      border-radius: 8px; border: none; cursor: pointer; transition: all 0.2s ease; color: white;
+      display: flex; justify-content: center; align-items: center; gap: 6px;
+    }
+    button:active { transform: scale(0.98); }
+    
+    #btnLogin { background: #2563eb; }
+    #btnLogin:hover { background: #1d4ed8; }
+    .btn-in { background: #10b981; }
+    .btn-in:hover { background: #059669; }
+    .btn-out { background: #ef4444; }
+    .btn-out:hover { background: #dc2626; }
+    
+    .logout { 
+      background: #ef4444; color: #ffffff; 
+      width: auto; padding: 6px 10px; font-size: 12px; border-radius: 6px; font-weight: 500;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .logout:hover { background: #dc2626; }
+    
+    .user-info { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; }
+    .user-info strong { font-size: 16px; color: var(--text-heading); display: block; margin-bottom: 2px; }
+    .user-info small { display: block; font-size: 12px; color: var(--text-muted); }
+    
+    #locationStatus { margin: 0 0 6px 0; font-size: 13px; font-weight: 600; color: var(--text-heading); display: flex; align-items: center; gap: 6px; }
+    #distance { margin: 0; font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    
+    .btn-refresh-loc { 
+      width: auto; padding: 6px 12px; font-size: 12px; 
+      background: #10b981; color: #ffffff; margin: 0; border-radius: 6px; font-weight: 500;
+      display: flex; align-items: center; gap: 4px; border: none;
+    }
+    .btn-refresh-loc:hover { background: #059669; }
+
+    /* RIWAYAT ABSENSI */
+    .history-container {
+      max-height: 110px; 
+      overflow-y: auto; 
+      padding-right: 4px;
+    }
+    .history-item { 
+      padding: 8px 10px; margin-bottom: 6px; font-size: 12px; border-radius: 8px; 
+      border: 1px solid var(--border-color); background: var(--bg-card);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .history-item.in { border-left: 3px solid #10b981; }
+    .history-item.out { border-left: 3px solid #f59e0b; }
+    .history-item strong { font-weight: 600; color: var(--text-heading); }
+    .history-item small { color: var(--text-muted); font-size: 11px; }
+
+    .error { 
+      color: #ef4444; font-size: 12px; margin-top: 8px; font-weight: 500; text-align: center; 
+      background: rgba(239, 68, 68, 0.1); padding: 8px; border-radius: 6px; display: none;
+    }
+    .error:not(:empty) { display: block; }
+
+    .panduan { 
+      background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); 
+      padding: 10px; margin-bottom: 12px; border-radius: 8px; color: var(--text-main);
+    }
+    .panduan h4 { margin: 0 0 4px 0; font-size: 12px; font-weight: 600; color: #3b82f6; display: flex; align-items: center; gap: 4px; }
+    .panduan ul { font-size: 11px; margin: 0; padding-left: 16px; line-height: 1.4; }
+    .panduan li { margin-bottom: 2px; }
+    .panduan li b { color: var(--text-heading); }
+
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
   <div class="app">
-    <!-- HEADER -->
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+
     <header class="header">
-      <h1>📍 Absensi GPS</h1>
+      <h1>📍 Absensi Digital</h1>
       <p id="clock">--:--:--</p>
     </header>
 
-    <!-- HALAMAN LOGIN -->
+    <!-- LOGIN -->
     <section id="loginSection" class="card">
       <h2>Login Karyawan</h2>
-      
-      <div style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 12px; margin-bottom: 20px; border-radius: 4px;">
-        <h4 style="margin-bottom: 8px; color: #1e3a8a; font-size: 14px;">📢 Panduan Singkat</h4>
-        <ul style="font-size: 12px; color: #334155; margin-left: 16px; line-height: 1.5;">
-          <li><b>Login:</b> Masukkan NIP dan password Anda.</li>
-          <li><b>Lokasi:</b> Nyalakan GPS dan pastikan Anda di area kantor.</li>
-          <li><b>Kunci HP:</b> 1 Akun hanya untuk 1 HP. Jangan pinjamkan HP Anda!</li>
+      <div class="panduan">
+        <h4>📢 Panduan</h4>
+        <ul>
+          <li><b>Login:</b> Masukkan NIP & Password.</li>
+          <li><b>Lokasi:</b> Pastikan GPS aktif.</li>
+          <li><b>Keamanan:</b> 1 Akun 1 HP.</li>
         </ul>
       </div>
-
       <input type="text" id="nipInput" placeholder="Masukkan NIP" inputmode="numeric" />
-      <input type="password" id="password" placeholder="Password" />
-      <button id="btnLogin" onclick="login()">Masuk</button>
+      <input type="password" id="password" placeholder="Masukkan Password" />
+      <button id="btnLogin" onclick="login()">Masuk Sistem</button>
       <p id="loginError" class="error"></p>
     </section>
 
-    <!-- HALAMAN UTAMA -->
-    <section id="mainSection" class="hidden">
+    <!-- UTAMA -->
+    <section id="mainSection" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
       
-      <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px; border-radius: 8px; margin-bottom: 16px; font-size: 12px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;">
-        🛡️ <b>Mode Keamanan Ketat Aktif:</b> Lokasi diverifikasi oleh sistem.
-      </div>
-
+      <!-- Profil & Keluar -->
       <div class="card user-info">
         <div>
           <strong id="userName">-</strong>
           <small id="userNip">-</small>
+          <div id="shiftInfo" style="font-size:11px; color:#3b82f6; margin-top:4px; font-weight:600; background: rgba(59, 130, 246, 0.1); display: inline-block; padding: 1px 6px; border-radius: 4px;">-</div>
         </div>
-        <button class="logout" onclick="logout()">Keluar</button>
+        <button class="logout" onclick="logout()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          Keluar
+        </button>
       </div>
 
+      <!-- Status Lokasi -->
       <div class="card">
-        <h2>Lokasi Anda</h2>
+        <h2>Status Lokasi</h2>
         <p id="locationStatus">Mengambil lokasi...</p>
-        <p id="coords">-</p>
-        <p id="distance">-</p>
-        <button onclick="getLocation()">🔄 Refresh Lokasi</button>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; background: var(--input-bg); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+          <p id="distance" style="margin: 0;">-</p>
+          <button onclick="getLocation()" class="btn-refresh-loc">🔄 Refresh</button>
+        </div>
       </div>
 
-      <div class="card actions">
-        <button class="btn-in" onclick="absen('in')">✅ Check-In</button>
-        <button class="btn-out" onclick="absen('out')">🚪 Check-Out</button>
+      <!-- Tombol Absen -->
+      <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+        <button id="btnCheckIn" class="btn-in" onclick="absen('in')">✅ Check-In</button>
+        <button id="btnCheckOut" class="btn-out" onclick="absen('out')">🚪 Check-Out</button>
+        <p id="statusAbsenHariIni" style="text-align: center; font-size: 12px; font-weight: 500; color: var(--text-muted); margin: 4px 0 0 0;">Memeriksa status...</p>
       </div>
 
+      <!-- Riwayat Absensi -->
       <div class="card">
         <h2>Riwayat Absensi</h2>
-        <div id="history">
-          <p style="color:#94a3b8;font-size:13px">Memuat...</p>
+        <div id="history" class="history-container">
+          <p style="color:var(--text-muted);font-size:12px">Memuat...</p>
         </div>
       </div>
+
     </section>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Logika Tema (Dark/Light Mode)
+    const themeBtn = document.getElementById('themeBtn');
+    const currentTheme = localStorage.getItem('theme');
+    if (currentTheme === 'dark') { document.body.classList.add('dark-mode'); themeBtn.textContent = '☀️'; }
+    function toggleTheme() {
+      document.body.classList.toggle('dark-mode');
+      if (document.body.classList.contains('dark-mode')) { localStorage.setItem('theme', 'dark'); themeBtn.textContent = '☀️'; }
+      else { localStorage.setItem('theme', 'light'); themeBtn.textContent = '🌙'; }
+    }
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
