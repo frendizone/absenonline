@@ -87,6 +87,7 @@ async function login() {
   await loadKantor();
   getLocation();
   loadHistory();
+  cekStatusAbsenHariIni(); // Panggil fungsi cek status
   
   btn.disabled = false;
   btn.textContent = "Masuk";
@@ -115,7 +116,7 @@ async function logout() {
   hideApp();
 }
 
-// Cek sesi jika halaman di-refresh
+// Cek sesi jika halaman di-refresh (Auto Login)
 db.auth.getSession().then(async ({ data: { session } }) => {
   if (session?.user) {
     const { data: profile } = await db.from("users").select("*").eq("id", session.user.id).single();
@@ -125,6 +126,7 @@ db.auth.getSession().then(async ({ data: { session } }) => {
       await loadKantor();
       getLocation();
       loadHistory();
+      cekStatusAbsenHariIni(); // Panggil fungsi cek status
     }
   }
 });
@@ -168,7 +170,7 @@ function haversine(lat1, lon1, lat2, lon2) {
 }
 
 // ============================================
-// TAMPILAN LOKASI (TANPA KOORDINAT)
+// TAMPILAN LOKASI
 // ============================================
 function renderLocation() {
   if (!currentPos) return;
@@ -188,7 +190,7 @@ function renderLocation() {
   document.getElementById("locationStatus").style.color = "inherit";
   document.getElementById("locationStatus").textContent = dalam ? "✅ Anda di area kantor" : "⚠️ Anda di luar area kantor";
   
-  // Hanya menampilkan jarak
+  // Hanya menampilkan jarak (koordinat disembunyikan)
   document.getElementById("distance").textContent = `Jarak: ${jarak.toFixed(0)} meter dari kantor`;
 }
 
@@ -252,6 +254,44 @@ async function absen(type) {
   if (statusMasuk === "Terlambat") pesan += "\n⚠️ Status: TERLAMBAT";
   alert(pesan);
   loadHistory();
+  cekStatusAbsenHariIni(); // <--- Panggil fungsi cek status setelah absen
+}
+
+// ============================================
+// CEK STATUS ABSEN HARI INI (BARU)
+// ============================================
+async function cekStatusAbsenHariIni() {
+  if (!currentUser) return;
+  
+  const statusEl = document.getElementById("statusAbsenHariIni");
+  if (!statusEl) return;
+
+  // Ambil tanggal hari ini (jam 00:00:00)
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // Cek apakah sudah ada data check-in atau check-out hari ini
+  const { data, error } = await db
+    .from("absensi")
+    .select("type")
+    .eq("uid", currentUser.id)
+    .gte("waktu", today.toISOString());
+
+  if (error) {
+    statusEl.textContent = "Gagal memuat status.";
+    return;
+  }
+
+  const sudahMasuk = data.some(h => h.type === "in");
+  const sudahPulang = data.some(h => h.type === "out");
+
+  if (sudahMasuk && sudahPulang) {
+    statusEl.innerHTML = "✅ <span style='color:#10b981'>Selesai (Sudah Masuk & Pulang)</span>";
+  } else if (sudahMasuk && !sudahPulang) {
+    statusEl.innerHTML = "⏳ <span style='color:#f59e0b'>Sedang Bekerja (Belum Pulang)</span>";
+  } else {
+    statusEl.innerHTML = "❌ <span style='color:#ef4444'>Belum Absen Masuk</span>";
+  }
 }
 
 // ============================================
