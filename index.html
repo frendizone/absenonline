@@ -11,10 +11,9 @@
   
   <style>
     /* ========================================= */
-    /* 1. VARIABEL WARNA (LIGHT & DARK MODE)     */
+    /* VARIABEL WARNA (LIGHT & DARK MODE)        */
     /* ========================================= */
     :root {
-      /* Mode Siang (Default) */
       --bg-body: #f3f4f6;
       --bg-gradient: radial-gradient(at 0% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%);
       --bg-card: #ffffff;
@@ -30,7 +29,6 @@
     }
 
     body.dark-mode {
-      /* Mode Malam */
       --bg-body: #0f172a;
       --bg-gradient: radial-gradient(at 0% 0%, hsla(220, 50%, 15%, 1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(220, 50%, 15%, 1) 0, transparent 50%);
       --bg-card: #1e293b;
@@ -45,101 +43,55 @@
       --btn-secondary-text: #cbd5e1;
     }
 
-    /* ========================================= */
-    /* 2. RESET & SETUP DASAR                    */
-    /* ========================================= */
-    * {
-      margin: 0; padding: 0; box-sizing: border-box;
-      font-family: 'Inter', sans-serif;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
     body, html { height: 100%; }
 
     body { 
-      font-size: 14px; 
-      color: var(--text-main);
-      background-color: var(--bg-body);
-      background-image: var(--bg-gradient);
-      background-attachment: fixed;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 20px 16px;
-      transition: background-color 0.3s ease, color 0.3s ease;
+      font-size: 14px; color: var(--text-main);
+      background-color: var(--bg-body); background-image: var(--bg-gradient);
+      background-attachment: fixed; min-height: 100vh;
+      display: flex; justify-content: center; align-items: flex-start;
+      padding: 20px 16px; transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    /* ========================================= */
-    /* 3. CONTAINER & TOMBOL THEME               */
-    /* ========================================= */
-    .app { 
-      width: 100%; max-width: 420px; margin: 0 auto;
-      animation: fadeIn 0.4s ease-out;
-      position: relative;
-    }
+    .app { width: 100%; max-width: 420px; margin: 0 auto; animation: fadeIn 0.4s ease-out; position: relative; }
 
-    /* Tombol Toggle Tema */
     .theme-toggle {
-      position: absolute;
-      top: 0;
-      right: 0;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      width: 40px; height: 40px;
-      border-radius: 50%;
+      position: absolute; top: 0; right: 0;
+      background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
+      width: 40px; height: 40px; border-radius: 50%;
       display: flex; justify-content: center; align-items: center;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      transition: 0.2s;
-      z-index: 10;
+      cursor: pointer; box-shadow: var(--shadow); transition: 0.2s; z-index: 10;
     }
     .theme-toggle:hover { transform: scale(1.1); }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* ========================================= */
-    /* 4. HEADER, CARD, FORM (DIPERBARUI)        */
-    /* ========================================= */
     .header { text-align: center; margin-bottom: 24px; padding-top: 10px; }
-    .header h1 { 
-      color: var(--text-heading); 
-      font-size: 24px; margin: 0 0 6px 0; font-weight: 700; 
-    }
+    .header h1 { color: var(--text-heading); font-size: 24px; margin: 0 0 6px 0; font-weight: 700; }
     .header p { font-size: 14px; color: var(--text-muted); margin: 0; font-weight: 500; }
 
     .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      box-shadow: var(--shadow);
-      border-radius: 16px;
-      padding: 24px;
-      margin-bottom: 16px;
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      box-shadow: var(--shadow); border-radius: 16px; padding: 24px; margin-bottom: 16px;
       transition: background-color 0.3s ease, border-color 0.3s ease;
     }
     .card h2 { 
-      font-size: 16px; color: var(--text-heading); 
-      margin-top: 0; margin-bottom: 20px; 
-      border-bottom: 1px solid var(--border-color); 
-      padding-bottom: 12px; font-weight: 600;
+      font-size: 16px; color: var(--text-heading); margin-top: 0; margin-bottom: 20px; 
+      border-bottom: 1px solid var(--border-color); padding-bottom: 12px; font-weight: 600;
       display: flex; align-items: center; gap: 8px;
     }
 
     input { 
       width: 100%; padding: 14px 16px; margin-bottom: 16px; 
       border: 1px solid var(--border-color); border-radius: 12px; font-size: 15px; 
-      background: var(--input-bg); color: var(--text-main); 
-      outline: none; transition: all 0.2s ease;
+      background: var(--input-bg); color: var(--text-main); outline: none; transition: all 0.2s ease;
     }
     input:focus { border-color: #3b82f6; background: var(--input-focus-bg); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
     
     button { 
       width: 100%; padding: 15px; font-size: 15px; font-weight: 600; 
-      border-radius: 12px; border: none; cursor: pointer; 
-      transition: all 0.2s ease; color: white;
+      border-radius: 12px; border: none; cursor: pointer; transition: all 0.2s ease; color: white;
       display: flex; justify-content: center; align-items: center; gap: 8px;
     }
     button:active { transform: scale(0.98); }
@@ -151,20 +103,13 @@
     .btn-out { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2); }
     .btn-out:hover { background: #dc2626; }
     
-        .logout { 
-      background: var(--btn-secondary-bg); 
-      color: var(--btn-secondary-text); 
-      width: auto; 
-      padding: 8px 12px; 
-      font-size: 13px; 
-      border-radius: 8px; 
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 6px; /* Jarak antara icon dan tulisan */
+    /* TOMBOL KELUAR (MERAH) */
+    .logout { 
+      background: #ef4444; color: #ffffff; 
+      width: auto; padding: 8px 12px; font-size: 13px; border-radius: 8px; font-weight: 500;
+      display: flex; align-items: center; gap: 6px;
     }
-    .logout:hover { background: var(--border-color); }
-    .logout:hover { background: var(--border-color); }
+    .logout:hover { background: #dc2626; }
     
     .user-info { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; }
     .user-info strong { font-size: 18px; color: var(--text-heading); display: block; margin-bottom: 2px; }
@@ -173,12 +118,13 @@
     #locationStatus { margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: var(--text-heading); display: flex; align-items: center; gap: 6px; }
     #coords, #distance { margin: 4px 0; font-size: 13px; color: var(--text-muted); font-family: monospace; }
     
+    /* TOMBOL REFRESH (HIJAU) */
     .btn-refresh-loc { 
       width: auto; padding: 8px 16px; font-size: 13px; 
-      background: var(--btn-secondary-bg); color: var(--btn-secondary-text); 
-      margin: 0; border-radius: 8px; font-weight: 500;
+      background: #10b981; color: #ffffff; margin: 0; border-radius: 8px; font-weight: 500;
+      display: flex; align-items: center; gap: 6px; border: none;
     }
-    .btn-refresh-loc:hover { background: var(--border-color); }
+    .btn-refresh-loc:hover { background: #059669; }
 
     .history-item { 
       padding: 16px; margin-bottom: 12px; font-size: 14px; border-radius: 12px; 
@@ -191,9 +137,8 @@
     .history-item small { color: var(--text-muted); font-size: 12px; }
 
     .error { 
-      color: #ef4444; font-size: 13px; margin-top: 12px; font-weight: 500; 
-      text-align: center; background: rgba(239, 68, 68, 0.1); padding: 10px; border-radius: 8px;
-      display: none;
+      color: #ef4444; font-size: 13px; margin-top: 12px; font-weight: 500; text-align: center; 
+      background: rgba(239, 68, 68, 0.1); padding: 10px; border-radius: 8px; display: none;
     }
     .error:not(:empty) { display: block; }
 
@@ -217,20 +162,16 @@
 </head>
 <body>
   <div class="app">
-    
-    <!-- TOMBOL TOGGLE TEMA -->
     <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
 
-    <!-- HEADER -->
     <header class="header">
       <h1>📍 Absensi Digital</h1>
       <p id="clock">--:--:--</p>
     </header>
 
-    <!-- HALAMAN LOGIN -->
+    <!-- LOGIN -->
     <section id="loginSection" class="card">
       <h2>Login Karyawan</h2>
-      
       <div class="panduan">
         <h4>📢 Panduan Singkat</h4>
         <ul>
@@ -239,30 +180,29 @@
           <li><b>Keamanan:</b> 1 Akun hanya untuk 1 HP.</li>
         </ul>
       </div>
-
       <input type="text" id="nipInput" placeholder="Masukkan NIP" inputmode="numeric" />
       <input type="password" id="password" placeholder="Masukkan Password" />
       <button id="btnLogin" onclick="login()">Masuk Sistem</button>
       <p id="loginError" class="error"></p>
     </section>
 
-    <!-- HALAMAN UTAMA -->
+    <!-- UTAMA -->
     <section id="mainSection" class="hidden">
-      
       <div class="card user-info">
         <div>
           <strong id="userName">-</strong>
           <small id="userNip">-</small>
           <div id="shiftInfo" style="font-size:12px; color:#3b82f6; margin-top:6px; font-weight:600; background: rgba(59, 130, 246, 0.1); display: inline-block; padding: 2px 8px; border-radius: 4px;">-</div>
         </div>
+        <!-- TOMBOL KELUAR DENGAN ICON -->
         <button class="logout" onclick="logout()">
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-    <polyline points="16 17 21 12 16 7"></polyline>
-    <line x1="21" y1="12" x2="9" y2="12"></line>
-  </svg>
-  Keluar
-</button>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          Keluar
+        </button>
       </div>
 
       <div class="card">
@@ -273,6 +213,7 @@
             <p id="coords">-</p>
             <p id="distance">-</p>
           </div>
+          <!-- TOMBOL REFRESH HIJAU -->
           <button onclick="getLocation()" class="btn-refresh-loc">🔄 Refresh</button>
         </div>
       </div>
@@ -280,9 +221,7 @@
       <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
         <button id="btnCheckIn" class="btn-in" onclick="absen('in')">✅ Check-In</button>
         <button id="btnCheckOut" class="btn-out" onclick="absen('out')">🚪 Check-Out</button>
-        <p id="statusAbsenHariIni" style="text-align: center; font-size: 13px; font-weight: 500; color: var(--text-muted); margin: 8px 0 0 0;">
-          Memeriksa status absen...
-        </p>
+        <p id="statusAbsenHariIni" style="text-align: center; font-size: 13px; font-weight: 500; color: var(--text-muted); margin: 8px 0 0 0;">Memeriksa status absen...</p>
       </div>
 
       <div class="card">
@@ -291,34 +230,18 @@
           <p style="color:var(--text-muted);font-size:13px">Memuat...</p>
         </div>
       </div>
-
     </section>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // ==========================================
-    // LOGIKA DARK MODE (Disimpan di localStorage)
-    // ==========================================
     const themeBtn = document.getElementById('themeBtn');
     const currentTheme = localStorage.getItem('theme');
-
-    // Cek saat halaman dimuat
-    if (currentTheme === 'dark') {
-      document.body.classList.add('dark-mode');
-      themeBtn.textContent = '☀️';
-    }
-
+    if (currentTheme === 'dark') { document.body.classList.add('dark-mode'); themeBtn.textContent = '☀️'; }
     function toggleTheme() {
       document.body.classList.toggle('dark-mode');
-      
-      if (document.body.classList.contains('dark-mode')) {
-        localStorage.setItem('theme', 'dark');
-        themeBtn.textContent = '☀️';
-      } else {
-        localStorage.setItem('theme', 'light');
-        themeBtn.textContent = '🌙';
-      }
+      if (document.body.classList.contains('dark-mode')) { localStorage.setItem('theme', 'dark'); themeBtn.textContent = '☀️'; }
+      else { localStorage.setItem('theme', 'light'); themeBtn.textContent = '🌙'; }
     }
   </script>
   <script src="app.js"></script>
