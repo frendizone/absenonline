@@ -3,56 +3,98 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#f0f8ff" />
   <title>Absensi GPS Karyawan</title>
   
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <style>
     /* ========================================= */
-    /* 1. RESET & SETUP DASAR                    */
+    /* 1. VARIABEL WARNA (LIGHT & DARK MODE)     */
+    /* ========================================= */
+    :root {
+      /* Mode Siang (Default) */
+      --bg-body: #f3f4f6;
+      --bg-gradient: radial-gradient(at 0% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%);
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-heading: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --input-bg: #f8fafc;
+      --input-focus-bg: #ffffff;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      --btn-secondary-bg: #f1f5f9;
+      --btn-secondary-text: #475569;
+    }
+
+    body.dark-mode {
+      /* Mode Malam */
+      --bg-body: #0f172a;
+      --bg-gradient: radial-gradient(at 0% 0%, hsla(220, 50%, 15%, 1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(220, 50%, 15%, 1) 0, transparent 50%);
+      --bg-card: #1e293b;
+      --text-main: #cbd5e1;
+      --text-heading: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --input-bg: #0f172a;
+      --input-focus-bg: #0f172a;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+      --btn-secondary-bg: #334155;
+      --btn-secondary-text: #cbd5e1;
+    }
+
+    /* ========================================= */
+    /* 2. RESET & SETUP DASAR                    */
     /* ========================================= */
     * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      margin: 0; padding: 0; box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
     }
 
-    body, html {
-      height: 100%;
-      background-color: #f3f4f6; /* Abu-abu sangat muda untuk latar belakang */
-    }
+    body, html { height: 100%; }
 
-    /* ========================================= */
-    /* 2. BACKGROUND PROFESIONAL (KUSTOM CSS)    */
-    /* ========================================= */
     body { 
       font-size: 14px; 
-      color: #1e293b;
-      background-image: 
-        radial-gradient(at 0% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%), 
-        radial-gradient(at 100% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%);
+      color: var(--text-main);
+      background-color: var(--bg-body);
+      background-image: var(--bg-gradient);
       background-attachment: fixed;
       min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: flex-start;
       padding: 20px 16px;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
     /* ========================================= */
-    /* 3. CONTAINER RESPONSIF (MAX 440px)        */
+    /* 3. CONTAINER & TOMBOL THEME               */
     /* ========================================= */
     .app { 
-      width: 100%; 
-      max-width: 420px; /* Lebar maksimal agar di laptop tidak terlalu lebar */
-      margin: 0 auto;
+      width: 100%; max-width: 420px; margin: 0 auto;
       animation: fadeIn 0.4s ease-out;
+      position: relative;
     }
+
+    /* Tombol Toggle Tema */
+    .theme-toggle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex; justify-content: center; align-items: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: 0.2s;
+      z-index: 10;
+    }
+    .theme-toggle:hover { transform: scale(1.1); }
 
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(10px); }
@@ -60,254 +102,116 @@
     }
 
     /* ========================================= */
-    /* 4. HEADER (Tampilan Atas)                 */
+    /* 4. HEADER, CARD, FORM (DIPERBARUI)        */
     /* ========================================= */
-    .header { 
-      text-align: center; 
-      margin-bottom: 24px; 
-      padding-top: 10px;
-    }
+    .header { text-align: center; margin-bottom: 24px; padding-top: 10px; }
     .header h1 { 
-      color: #0f172a; /* Biru sangat gelap (hampir hitam) */
-      font-size: 24px; 
-      margin: 0 0 6px 0; 
-      font-weight: 700;
-      letter-spacing: -0.5px;
+      color: var(--text-heading); 
+      font-size: 24px; margin: 0 0 6px 0; font-weight: 700; 
     }
-    .header p { 
-      font-size: 14px; 
-      color: #64748b; 
-      margin: 0; 
-      font-weight: 500; 
-    }
+    .header p { font-size: 14px; color: var(--text-muted); margin: 0; font-weight: 500; }
 
-    /* ========================================= */
-    /* 5. CARD (Kotak Konten)                    */
-    /* ========================================= */
     .card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
       border-radius: 16px;
       padding: 24px;
       margin-bottom: 16px;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .card:hover {
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
     }
     .card h2 { 
-      font-size: 16px; 
-      color: #0f172a; 
-      margin-top: 0; 
-      margin-bottom: 20px; 
-      border-bottom: 1px solid #f1f5f9; 
-      padding-bottom: 12px; 
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      font-size: 16px; color: var(--text-heading); 
+      margin-top: 0; margin-bottom: 20px; 
+      border-bottom: 1px solid var(--border-color); 
+      padding-bottom: 12px; font-weight: 600;
+      display: flex; align-items: center; gap: 8px;
     }
 
-    /* ========================================= */
-    /* 6. FORM INPUT & TOMBOL                    */
-    /* ========================================= */
     input { 
-      width: 100%; 
-      padding: 14px 16px; 
-      margin-bottom: 16px; 
-      border: 1px solid #cbd5e1; 
-      border-radius: 12px; 
-      font-size: 15px; 
-      background: #f8fafc; 
-      color: #1e293b; 
-      outline: none; 
-      transition: all 0.2s ease;
-      font-family: 'Inter', sans-serif;
+      width: 100%; padding: 14px 16px; margin-bottom: 16px; 
+      border: 1px solid var(--border-color); border-radius: 12px; font-size: 15px; 
+      background: var(--input-bg); color: var(--text-main); 
+      outline: none; transition: all 0.2s ease;
     }
-    input:focus { 
-      border-color: #3b82f6; 
-      background: #ffffff; 
-      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); 
-    }
+    input:focus { border-color: #3b82f6; background: var(--input-focus-bg); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
     
     button { 
-      width: 100%; 
-      padding: 15px; 
-      font-size: 15px; 
-      font-weight: 600; 
-      border-radius: 12px; 
-      border: none; 
-      cursor: pointer; 
-      transition: all 0.2s ease; 
-      color: white;
-      display: flex; 
-      justify-content: center; 
-      align-items: center; 
-      gap: 8px;
-      font-family: 'Inter', sans-serif;
+      width: 100%; padding: 15px; font-size: 15px; font-weight: 600; 
+      border-radius: 12px; border: none; cursor: pointer; 
+      transition: all 0.2s ease; color: white;
+      display: flex; justify-content: center; align-items: center; gap: 8px;
     }
-    button:active { 
-      transform: scale(0.98); 
-    }
+    button:active { transform: scale(0.98); }
     
-    /* Warna Tombol */
-    #btnLogin { 
-      background: #2563eb; 
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); 
-    }
+    #btnLogin { background: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
     #btnLogin:hover { background: #1d4ed8; }
-    
-    .btn-in { 
-      background: #10b981; 
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); 
-    }
+    .btn-in { background: #10b981; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); }
     .btn-in:hover { background: #059669; }
-    
-    .btn-out { 
-      background: #ef4444; 
-      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2); 
-    }
+    .btn-out { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2); }
     .btn-out:hover { background: #dc2626; }
     
     .logout { 
-      background: #f1f5f9; 
-      color: #64748b; 
-      width: auto; 
-      padding: 8px 16px; 
-      font-size: 13px; 
-      border-radius: 8px; 
-      font-weight: 500;
+      background: var(--btn-secondary-bg); color: var(--btn-secondary-text); 
+      width: auto; padding: 8px 16px; font-size: 13px; border-radius: 8px; font-weight: 500;
     }
-    .logout:hover { background: #e2e8f0; color: #0f172a; }
+    .logout:hover { background: var(--border-color); }
     
-    /* ========================================= */
-    /* 7. INFO PROFIL & LOKASI                   */
-    /* ========================================= */
-    .user-info { 
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center; 
-      padding: 16px 20px; /* Padding lebih kecil untuk kartu profil */
-    }
-    .user-info strong { 
-      font-size: 18px; 
-      color: #0f172a; 
-      display: block;
-      margin-bottom: 2px;
-    }
-    .user-info small { 
-      display: block; 
-      font-size: 13px; 
-      color: #64748b; 
-    }
+    .user-info { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; }
+    .user-info strong { font-size: 18px; color: var(--text-heading); display: block; margin-bottom: 2px; }
+    .user-info small { display: block; font-size: 13px; color: var(--text-muted); }
     
-    #locationStatus { 
-      margin: 0 0 8px 0; 
-      font-size: 14px; 
-      font-weight: 600; 
-      color: #0f172a; 
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    #coords, #distance { 
-      margin: 4px 0; 
-      font-size: 13px; 
-      color: #64748b; 
-      font-family: monospace; /* Agar angka sejajar rapi */
-    }
+    #locationStatus { margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: var(--text-heading); display: flex; align-items: center; gap: 6px; }
+    #coords, #distance { margin: 4px 0; font-size: 13px; color: var(--text-muted); font-family: monospace; }
     
     .btn-refresh-loc { 
-      width: auto; 
-      padding: 8px 16px; 
-      font-size: 13px; 
-      background: #f1f5f9; 
-      color: #475569; 
-      margin: 0; 
-      border-radius: 8px; 
-      font-weight: 500;
+      width: auto; padding: 8px 16px; font-size: 13px; 
+      background: var(--btn-secondary-bg); color: var(--btn-secondary-text); 
+      margin: 0; border-radius: 8px; font-weight: 500;
     }
-    .btn-refresh-loc:hover { background: #e2e8f0; }
+    .btn-refresh-loc:hover { background: var(--border-color); }
 
-    /* ========================================= */
-    /* 8. RIWAYAT ABSENSI                        */
-    /* ========================================= */
     .history-item { 
-      padding: 16px; 
-      margin-bottom: 12px; 
-      font-size: 14px; 
-      border-radius: 12px; 
-      border: 1px solid #e2e8f0; 
-      background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+      padding: 16px; margin-bottom: 12px; font-size: 14px; border-radius: 12px; 
+      border: 1px solid var(--border-color); background: var(--bg-card);
+      display: flex; flex-direction: column; gap: 4px;
     }
     .history-item.in { border-left: 4px solid #10b981; }
     .history-item.out { border-left: 4px solid #f59e0b; }
-    
-    .history-item strong { font-weight: 600; color: #0f172a; }
-    .history-item small { color: #64748b; font-size: 12px; }
+    .history-item strong { font-weight: 600; color: var(--text-heading); }
+    .history-item small { color: var(--text-muted); font-size: 12px; }
 
-    /* ========================================= */
-    /* 9. PESAN ERROR & PANDUAN                  */
-    /* ========================================= */
     .error { 
-      color: #ef4444; 
-      font-size: 13px; 
-      margin-top: 12px; 
-      font-weight: 500; 
-      text-align: center; 
-      background: #fef2f2;
-      padding: 10px;
-      border-radius: 8px;
-      display: none; /* Sembunyikan jika kosong */
+      color: #ef4444; font-size: 13px; margin-top: 12px; font-weight: 500; 
+      text-align: center; background: rgba(239, 68, 68, 0.1); padding: 10px; border-radius: 8px;
+      display: none;
     }
     .error:not(:empty) { display: block; }
 
     .panduan { 
-      background: #eff6ff; 
-      border: 1px solid #bfdbfe; 
-      padding: 16px; 
-      margin-bottom: 20px; 
-      border-radius: 12px; 
-      color: #1e3a8a;
+      background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); 
+      padding: 16px; margin-bottom: 20px; border-radius: 12px; color: var(--text-main);
     }
-    .panduan h4 { 
-      margin: 0 0 8px 0; 
-      font-size: 14px; 
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .panduan ul { 
-      font-size: 13px; 
-      margin: 0; 
-      padding-left: 20px; 
-      line-height: 1.6; 
-      color: #3b82f6; 
-    }
+    .panduan h4 { margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: #3b82f6; display: flex; align-items: center; gap: 6px; }
+    .panduan ul { font-size: 13px; margin: 0; padding-left: 20px; line-height: 1.6; }
     .panduan li { margin-bottom: 4px; }
-    .panduan li b { color: #1e3a8a; }
+    .panduan li b { color: var(--text-heading); }
 
-    /* UTILITY */
     .hidden { display: none !important; }
 
-    /* ========================================= */
-    /* 10. RESPONSIVE DESIGN (Layar Kecil)       */
-    /* ========================================= */
     @media (max-width: 480px) {
       .card { padding: 20px; }
       .header h1 { font-size: 22px; }
       body { padding: 16px 12px; }
-      .user-info { padding: 16px; }
     }
   </style>
 </head>
 <body>
   <div class="app">
+    
+    <!-- TOMBOL TOGGLE TEMA -->
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+
     <!-- HEADER -->
     <header class="header">
       <h1>📍 Absensi Digital</h1>
@@ -336,21 +240,19 @@
     <!-- HALAMAN UTAMA -->
     <section id="mainSection" class="hidden">
       
-      <!-- Info User & Shift -->
       <div class="card user-info">
         <div>
           <strong id="userName">-</strong>
           <small id="userNip">-</small>
-          <div id="shiftInfo" style="font-size:12px; color:#3b82f6; margin-top:6px; font-weight:600; background: #eff6ff; display: inline-block; padding: 2px 8px; border-radius: 4px;">-</div>
+          <div id="shiftInfo" style="font-size:12px; color:#3b82f6; margin-top:6px; font-weight:600; background: rgba(59, 130, 246, 0.1); display: inline-block; padding: 2px 8px; border-radius: 4px;">-</div>
         </div>
         <button class="logout" onclick="logout()">Keluar</button>
       </div>
 
-      <!-- Info Lokasi -->
       <div class="card">
         <h2>Status Lokasi</h2>
         <p id="locationStatus">Mengambil lokasi...</p>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; background: #f8fafc; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; background: var(--input-bg); padding: 12px; border-radius: 12px; border: 1px solid var(--border-color);">
           <div>
             <p id="coords">-</p>
             <p id="distance">-</p>
@@ -359,20 +261,18 @@
         </div>
       </div>
 
-      <!-- Tombol Absen -->
       <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
         <button id="btnCheckIn" class="btn-in" onclick="absen('in')">✅ Check-In</button>
         <button id="btnCheckOut" class="btn-out" onclick="absen('out')">🚪 Check-Out</button>
-        <p id="statusAbsenHariIni" style="text-align: center; font-size: 13px; font-weight: 500; color: #64748b; margin: 8px 0 0 0;">
+        <p id="statusAbsenHariIni" style="text-align: center; font-size: 13px; font-weight: 500; color: var(--text-muted); margin: 8px 0 0 0;">
           Memeriksa status absen...
         </p>
       </div>
 
-      <!-- Riwayat Absensi -->
       <div class="card">
         <h2>Riwayat Absensi</h2>
         <div id="history" style="max-height: 240px; overflow-y: auto; padding-right: 4px;">
-          <p style="color:#64748b;font-size:13px">Memuat...</p>
+          <p style="color:var(--text-muted);font-size:13px">Memuat...</p>
         </div>
       </div>
 
@@ -380,6 +280,31 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // ==========================================
+    // LOGIKA DARK MODE (Disimpan di localStorage)
+    // ==========================================
+    const themeBtn = document.getElementById('themeBtn');
+    const currentTheme = localStorage.getItem('theme');
+
+    // Cek saat halaman dimuat
+    if (currentTheme === 'dark') {
+      document.body.classList.add('dark-mode');
+      themeBtn.textContent = '☀️';
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark-mode');
+      
+      if (document.body.classList.contains('dark-mode')) {
+        localStorage.setItem('theme', 'dark');
+        themeBtn.textContent = '☀️';
+      } else {
+        localStorage.setItem('theme', 'light');
+        themeBtn.textContent = '🌙';
+      }
+    }
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
