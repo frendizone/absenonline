@@ -223,51 +223,15 @@ async function cekStatusTombolAbsen() {
 }
 
 // ============================================
-// KANTOR & GPS
+// TAMPILAN LOKASI (TANPA KOORDINAT)
 // ============================================
-async function loadKantor() {
-  const { data, error } = await db.from("kantor").select("*").eq("id", 1).maybeSingle();
-  if (!error && data) kantor = data;
-}
-
-function getLocation() {
-  const status = document.getElementById("locationStatus");
-  status.textContent = "Mengambil lokasi...";
-  status.style.color = "inherit";
-
-  if (!navigator.geolocation) {
-    status.textContent = "❌ Browser tidak mendukung GPS";
-    return;
-  }
-
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      currentPos = {
-        lat: pos.coords.latitude,
-        lng: pos.coords.longitude,
-        acc: pos.coords.accuracy
-      };
-      renderLocation();
-    },
-    (err) => { status.textContent = `❌ Gagal: ${err.message}`; status.style.color = "red"; },
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-  );
-}
-
-function haversine(lat1, lon1, lat2, lon2) {
-  const R = 6371000, toRad = d => d * Math.PI / 180;
-  const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
-  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
 function renderLocation() {
   if (!currentPos) return;
-
+  
+  // Deteksi Fake GPS / Akurasi Rendah
   if (currentPos.acc > 50 || currentPos.acc === 0) {
-    document.getElementById("locationStatus").innerHTML = "❌ <b>Sinyal GPS Lemah / Terdeteksi Fake GPS.</b><br>Matikan aplikasi Fake GPS dan cari tempat terbuka.";
+    document.getElementById("locationStatus").innerHTML = "❌ <b>Sinyal GPS Lemah / Terdeteksi Fake GPS.</b>";
     document.getElementById("locationStatus").style.color = "red";
-    document.getElementById("coords").textContent = "-";
     document.getElementById("distance").textContent = "-";
     currentPos = null;
     return;
@@ -277,12 +241,10 @@ function renderLocation() {
   const dalam = jarak <= kantor.radius;
 
   document.getElementById("locationStatus").style.color = "inherit";
-  document.getElementById("coords").textContent =
-    `Lat: ${currentPos.lat.toFixed(6)}, Lng: ${currentPos.lng.toFixed(6)} (±${Math.round(currentPos.acc)}m)`;
-  document.getElementById("distance").textContent =
-    `Jarak dari ${kantor.nama}: ${jarak.toFixed(0)}m ${dalam ? "✅" : "❌"}`;
-  document.getElementById("locationStatus").textContent =
-    dalam ? "✅ Anda berada di area kantor" : "⚠️ Anda di luar area kantor";
+  document.getElementById("locationStatus").textContent = dalam ? "✅ Anda berada di area kantor" : "⚠️ Anda di luar area kantor";
+  
+  // Hanya menampilkan jarak, koordinat disembunyikan
+  document.getElementById("distance").textContent = `Jarak: ${jarak.toFixed(0)} meter dari kantor`;
 }
 
 // ============================================
