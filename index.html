@@ -43,11 +43,11 @@
     
     body, html { 
       height: 100%; 
-      overflow: hidden; /* MENCEGAH SCROLL DI BODY */
+      overflow: hidden; /* Mencegah layar utama scroll */
     }
 
     body { 
-      font-size: 13px; /* Font diperkecil sedikit */
+      font-size: 13px; 
       color: var(--text-main);
       background-color: var(--bg-body); 
       background-image: var(--bg-gradient);
@@ -55,7 +55,7 @@
       display: flex; 
       justify-content: center; 
       align-items: center; /* Konten di tengah layar */
-      padding: 10px; /* Padding layar diperkecil */
+      padding: 10px; 
       transition: background-color 0.3s ease, color 0.3s ease;
     }
 
@@ -66,7 +66,7 @@
       position: relative; 
       display: flex;
       flex-direction: column;
-      gap: 10px; /* Jarak antar card lebih rapat */
+      gap: 10px; 
     }
 
     .theme-toggle {
@@ -85,7 +85,7 @@
 
     .card {
       background: var(--bg-card); border: 1px solid var(--border-color);
-      box-shadow: var(--shadow); border-radius: 12px; padding: 15px; /* Padding dalam card dirapatkan */
+      box-shadow: var(--shadow); border-radius: 12px; padding: 15px; 
     }
     .card h2 { 
       font-size: 14px; color: var(--text-heading); margin-top: 0; margin-bottom: 10px; 
@@ -137,12 +137,12 @@
 
     /* RIWAYAT ABSENSI */
     .history-container {
-      max-height: 120px; /* Batasi tinggi riwayat agar tidak memicu scroll layar */
-      overflow-y: auto; /* Scroll hanya di dalam kotak riwayat */
+      max-height: 110px; 
+      overflow-y: auto; 
       padding-right: 4px;
     }
     .history-item { 
-      padding: 10px; margin-bottom: 6px; font-size: 12px; border-radius: 8px; 
+      padding: 8px 10px; margin-bottom: 6px; font-size: 12px; border-radius: 8px; 
       border: 1px solid var(--border-color); background: var(--bg-card);
       display: flex; flex-direction: column; gap: 2px;
     }
@@ -232,7 +232,7 @@
         <p id="statusAbsenHariIni" style="text-align: center; font-size: 12px; font-weight: 500; color: var(--text-muted); margin: 4px 0 0 0;">Memeriksa status...</p>
       </div>
 
-      <!-- Riwayat Absensi (Dibatasi tingginya) -->
+      <!-- Riwayat Absensi -->
       <div class="card">
         <h2>Riwayat Absensi</h2>
         <div id="history" class="history-container">
@@ -244,9 +244,8 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  
-  <!-- Script Tema & App.js -->
   <script>
+    // Logika Tema (Dark/Light Mode)
     const themeBtn = document.getElementById('themeBtn');
     const currentTheme = localStorage.getItem('theme');
     if (currentTheme === 'dark') { document.body.classList.add('dark-mode'); themeBtn.textContent = '☀️'; }
