@@ -3,281 +3,147 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#f0f8ff" />
   <title>Admin - Dashboard Absensi</title>
   
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <style>
     /* ========================================= */
-    /* 1. RESET & SETUP DASAR                    */
+    /* 1. VARIABEL WARNA (LIGHT & DARK MODE)     */
     /* ========================================= */
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    :root {
+      --bg-body: #f3f4f6;
+      --bg-gradient: radial-gradient(at 0% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%);
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-heading: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --input-bg: #f8fafc;
+      --input-focus-bg: #ffffff;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      --btn-secondary-bg: #f1f5f9;
+      --btn-secondary-text: #475569;
+      --table-hover: #f8fafc;
+      --table-header-bg: #f8fafc;
     }
 
-    body, html {
-      height: 100%;
-      background-color: #f3f4f6;
+    body.dark-mode {
+      --bg-body: #0f172a;
+      --bg-gradient: radial-gradient(at 0% 0%, hsla(220, 50%, 15%, 1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(220, 50%, 15%, 1) 0, transparent 50%);
+      --bg-card: #1e293b;
+      --text-main: #cbd5e1;
+      --text-heading: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --input-bg: #0f172a;
+      --input-focus-bg: #0f172a;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+      --btn-secondary-bg: #334155;
+      --btn-secondary-text: #cbd5e1;
+      --table-hover: #334155;
+      --table-header-bg: #0f172a;
     }
+
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body, html { height: 100%; }
 
     body { 
       font-size: 14px; 
-      color: #1e293b;
-      background-image: 
-        radial-gradient(at 0% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%), 
-        radial-gradient(at 100% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%);
+      color: var(--text-main);
+      background-color: var(--bg-body);
+      background-image: var(--bg-gradient);
       background-attachment: fixed;
       min-height: 100vh;
       padding: 20px 16px;
       display: flex;
       justify-content: center;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    /* ========================================= */
-    /* 2. CONTAINER UTAMA (LEBIH LEBAR UNTUK ADMIN)*/
-    /* ========================================= */
-    .app { 
-      width: 100%; 
-      max-width: 900px; /* Lebih lebar dari halaman user */
-      margin: 0 auto;
-      animation: fadeIn 0.4s ease-out;
-    }
+    .app { width: 100%; max-width: 900px; margin: 0 auto; animation: fadeIn 0.4s ease-out; position: relative; }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ========================================= */
-    /* 3. HEADER                                 */
-    /* ========================================= */
-    .header { 
-      text-align: center; 
-      margin-bottom: 24px; 
-      padding-top: 10px;
-    }
-    .header h1 { 
-      color: #0f172a; 
-      font-size: 24px; 
-      margin: 0 0 12px 0; 
-      font-weight: 700;
-      letter-spacing: -0.5px;
-    }
-    
-    .header-actions {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-    }
-    
-    .btn-header {
-      text-decoration: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: 0.2s;
-      border: none;
+    /* Tombol Toggle Tema */
+    .theme-toggle {
+      position: absolute;
+      top: 10px;
+      right: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex; justify-content: center; align-items: center;
       cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: 0.2s;
+      z-index: 10;
     }
-    .btn-home { background: #f1f5f9; color: #475569; }
-    .btn-home:hover { background: #e2e8f0; }
+    .theme-toggle:hover { transform: scale(1.1); }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Header & Tabs */
+    .header { text-align: center; margin-bottom: 24px; padding-top: 10px; }
+    .header h1 { color: var(--text-heading); font-size: 24px; margin: 0 0 12px 0; font-weight: 700; }
+    
+    .header-actions { display: flex; justify-content: center; gap: 10px; }
+    .btn-header { text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; transition: 0.2s; border: none; cursor: pointer; }
+    .btn-home { background: var(--btn-secondary-bg); color: var(--btn-secondary-text); }
     .btn-logout { background: #ef4444; color: #ffffff; }
     .btn-logout:hover { background: #dc2626; }
 
-    /* ========================================= */
-    /* 4. TABS NAVIGATION                        */
-    /* ========================================= */
-    .tabs { 
-      display: flex; 
-      gap: 8px; 
-      margin-bottom: 20px; 
-      overflow-x: auto; 
-      padding-bottom: 4px; /* ruang untuk scrollbar */
-      -webkit-overflow-scrolling: touch;
-    }
-    .tabs::-webkit-scrollbar { display: none; } /* Sembunyikan scrollbar */
-    
-    .tab-btn { 
-      padding: 12px 20px; 
-      border: 1px solid #e2e8f0; 
-      border-radius: 10px; 
-      background: #ffffff; 
-      color: #64748b; 
-      font-weight: 600; 
-      font-size: 13px;
-      cursor: pointer; 
-      transition: 0.2s;
-      white-space: nowrap;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .tab-btn:hover { background: #f8fafc; }
-    .tab-btn.active { 
-      background: #2563eb; 
-      color: #ffffff; 
-      border-color: #2563eb;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
-    }
-    
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { padding: 12px 20px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-card); color: var(--text-muted); font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+    .tab-btn:hover { background: var(--btn-secondary-bg); }
+    .tab-btn.active { background: #2563eb; color: #ffffff; border-color: #2563eb; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2); }
     .tab-content { display: none; animation: fadeIn 0.3s ease-out; }
     .tab-content.active { display: block; }
 
-    /* ========================================= */
-    /* 5. CARD & FORM                            */
-    /* ========================================= */
-    .card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-      border-radius: 16px;
-      padding: 24px;
-      margin-bottom: 20px;
-    }
-    .card h2 { 
-      font-size: 18px; 
-      color: #0f172a; 
-      margin-top: 0; 
-      margin-bottom: 20px; 
-      border-bottom: 1px solid #f1f5f9; 
-      padding-bottom: 12px; 
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    /* Card & Form */
+    .card { background: var(--bg-card); border: 1px solid var(--border-color); box-shadow: var(--shadow); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+    .card h2 { font-size: 18px; color: var(--text-heading); margin-top: 0; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 
     .form-group { margin-bottom: 16px; }
-    .form-group label { 
-      display: block; 
-      font-size: 13px; 
-      font-weight: 600; 
-      margin-bottom: 8px; 
-      color: #334155; 
-    }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text-main); }
+    input, select { width: 100%; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; background: var(--input-bg); color: var(--text-main); outline: none; transition: 0.2s; }
+    input:focus, select:focus { border-color: #3b82f6; background: var(--input-focus-bg); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
     
-    input, select { 
-      width: 100%; 
-      padding: 12px 16px; 
-      border: 1px solid #cbd5e1; 
-      border-radius: 10px; 
-      font-size: 14px; 
-      background: #f8fafc; 
-      color: #1e293b; 
-      outline: none; 
-      transition: 0.2s;
-    }
-    input:focus, select:focus { 
-      border-color: #3b82f6; 
-      background: #ffffff; 
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); 
-    }
-    
-    button { 
-      padding: 14px; 
-      font-size: 14px; 
-      font-weight: 600; 
-      border-radius: 10px; 
-      border: none; 
-      cursor: pointer; 
-      transition: 0.2s; 
-      color: white;
-      display: flex; 
-      justify-content: center; 
-      align-items: center; 
-      gap: 8px;
-      width: 100%;
-    }
+    button { padding: 14px; font-size: 14px; font-weight: 600; border-radius: 10px; border: none; cursor: pointer; transition: 0.2s; color: white; display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; }
     button:active { transform: scale(0.98); }
-    
     .btn-primary { background: #2563eb; }
     .btn-primary:hover { background: #1d4ed8; }
     
     .btn-export { background: #10b981; margin-bottom: 16px; width: auto; padding: 10px 16px; font-size: 13px; border-radius: 8px; }
-    .btn-export:hover { background: #059669; }
 
-    /* ========================================= */
-    /* 6. TABEL DATA                             */
-    /* ========================================= */
-    .table-responsive { 
-      overflow-x: auto; 
-      margin-top: 10px;
-      border-radius: 8px;
-      border: 1px solid #e2e8f0;
-    }
-    table { 
-      width: 100%; 
-      border-collapse: collapse; 
-      font-size: 13px; 
-      min-width: 600px; /* Agar di HP bisa di-scroll horizontal */
-    }
-    th, td { 
-      padding: 14px 16px; 
-      text-align: left; 
-      border-bottom: 1px solid #e2e8f0; 
-      vertical-align: middle; 
-    }
-    th { 
-      background: #f8fafc; 
-      color: #475569; 
-      font-weight: 600;
-      white-space: nowrap;
-    }
+    /* Tabel Data */
+    .table-responsive { overflow-x: auto; margin-top: 10px; border-radius: 8px; border: 1px solid var(--border-color); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 600px; }
+    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+    th { background: var(--table-header-bg); color: var(--text-main); font-weight: 600; white-space: nowrap; }
     tr:last-child td { border-bottom: none; }
-    tr:hover { background: #f8fafc; }
+    tr:hover { background: var(--table-hover); }
     
     /* Badges */
-    .badge { 
-      padding: 4px 10px; 
-      border-radius: 99px; 
-      font-size: 11px; 
-      font-weight: 600; 
-      display: inline-block;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
+    .badge { padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; text-transform: uppercase; letter-spacing: 0.5px; }
     .badge-in { background: #d1fae5; color: #065f46; }
     .badge-out { background: #fef3c7; color: #92400e; }
     .badge-active { background: #dbeafe; color: #1e40af; }
     .badge-reset { background: #fee2e2; color: #991b1b; }
-    
-    .badge-late { 
-      background: #fee2e2; color: #991b1b; 
-      font-size: 10px; padding: 2px 6px; margin-top: 4px; display: inline-block; border-radius: 4px;
-    }
-    .badge-manual { 
-      background: #f3e8ff; color: #6b21a8; 
-      font-size: 10px; padding: 2px 6px; margin-top: 4px; display: inline-block; border-radius: 4px;
-    }
+    .badge-late { background: #fee2e2; color: #991b1b; font-size: 10px; padding: 2px 6px; margin-top: 4px; display: inline-block; border-radius: 4px; }
+    .badge-manual { background: #f3e8ff; color: #6b21a8; font-size: 10px; padding: 2px 6px; margin-top: 4px; display: inline-block; border-radius: 4px; }
 
-    /* Tombol Aksi Kecil di Tabel */
-    .btn-sm { 
-      padding: 6px 12px; 
-      font-size: 12px; 
-      border-radius: 6px; 
-      width: auto; 
-      display: inline-block;
-      margin-right: 4px;
-    }
-    .btn-reset { background: #f59e0b; color: white; }
-    .btn-reset:hover { background: #d97706; }
-    .btn-delete { background: #ef4444; color: white; }
-    .btn-delete:hover { background: #dc2626; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 6px; width: auto; display: inline-block; margin-right: 4px; }
+    .btn-reset { background: #f59e0b; }
+    .btn-delete { background: #ef4444; }
 
-    /* ========================================= */
-    /* 7. RESPONSIVE DESIGN                      */
-    /* ========================================= */
     @media (max-width: 600px) {
       .card { padding: 16px; }
       .tab-btn { padding: 10px 14px; font-size: 12px; }
@@ -285,17 +151,15 @@
       .grid-2 { grid-template-columns: 1fr !important; }
     }
     
-    /* Utility */
-    .grid-2 {
-      display: grid; 
-      grid-template-columns: 1fr 1fr; 
-      gap: 16px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- HEADER -->
+    
+    <!-- TOMBOL TOGGLE TEMA -->
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+
     <header class="header">
       <h1>👨‍💼 Dashboard Admin</h1>
       <div class="header-actions">
@@ -304,7 +168,6 @@
       </div>
     </header>
 
-    <!-- NAVIGASI TAB -->
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('tabRekap', this)">📋 Rekap Absensi</button>
       <button class="tab-btn" onclick="switchTab('tabKaryawan', this)">👥 Karyawan</button>
@@ -312,51 +175,29 @@
       <button class="tab-btn" onclick="switchTab('tabLembur', this)">⏱️ Pengajuan Lembur</button>
     </div>
 
-    <!-- ========================================== -->
-    <!-- TAB 1: REKAP ABSENSI                       -->
-    <!-- ========================================== -->
+    <!-- TAB 1: REKAP -->
     <div id="tabRekap" class="tab-content active">
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
           <h2 style="margin-bottom: 0; border: none; padding: 0;">50 Absensi Terakhir</h2>
           <button class="btn-export" onclick="exportCSV()">📥 Download CSV</button>
         </div>
-        
         <div class="table-responsive">
           <table>
-            <thead>
-              <tr>
-                <th>Waktu</th>
-                <th>Nama / NIP</th>
-                <th>Jabatan</th>
-                <th>Tipe</th>
-                <th>Jarak</th>
-              </tr>
-            </thead>
-            <tbody id="listAbsensi">
-              <tr><td colspan="5" style="text-align:center; padding: 20px;">Memuat data...</td></tr>
-            </tbody>
+            <thead><tr><th>Waktu</th><th>Nama / NIP</th><th>Jabatan</th><th>Tipe</th><th>Jarak</th></tr></thead>
+            <tbody id="listAbsensi"><tr><td colspan="5" style="text-align:center; padding: 20px;">Memuat data...</td></tr></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- TAB 2: KELOLA KARYAWAN                     -->
-    <!-- ========================================== -->
+    <!-- TAB 2: KARYAWAN -->
     <div id="tabKaryawan" class="tab-content">
-      <!-- FORM TAMBAH -->
       <div class="card">
         <h2>Tambah Karyawan Baru</h2>
         <div class="grid-2">
-          <div class="form-group">
-            <label>NIP Karyawan</label>
-            <input type="text" id="newNip" placeholder="Contoh: 1002" />
-          </div>
-          <div class="form-group">
-            <label>Nama Lengkap</label>
-            <input type="text" id="newNama" placeholder="Contoh: Budi Santoso" />
-          </div>
+          <div class="form-group"><label>NIP</label><input type="text" id="newNip" placeholder="Contoh: 1002" /></div>
+          <div class="form-group"><label>Nama Lengkap</label><input type="text" id="newNama" placeholder="Contoh: Budi" /></div>
         </div>
         <div class="form-group">
           <label>Level / Jabatan</label>
@@ -368,103 +209,83 @@
             <option value="admin">Admin</option>
           </select>
         </div>
-        <button onclick="tambahKaryawan()" id="btnSimpan" class="btn-primary">Simpan Karyawan Baru</button>
+        <button onclick="tambahKaryawan()" id="btnSimpan" class="btn-primary">Simpan Karyawan</button>
         <p id="statusMsg" style="margin-top:12px; font-size:13px; font-weight:600;"></p>
       </div>
 
-      <!-- DAFTAR KARYAWAN -->
       <div class="card">
         <h2>Daftar Karyawan & Status Perangkat</h2>
         <div class="table-responsive">
           <table>
-            <thead>
-              <tr>
-                <th>NIP</th>
-                <th>Nama</th>
-                <th>Jabatan</th>
-                <th>Status HP</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="listKaryawan">
-              <tr><td colspan="5" style="text-align:center; padding: 20px;">Memuat...</td></tr>
-            </tbody>
+            <thead><tr><th>NIP</th><th>Nama</th><th>Jabatan</th><th>Status HP</th><th>Aksi</th></tr></thead>
+            <tbody id="listKaryawan"><tr><td colspan="5" style="text-align:center; padding: 20px;">Memuat...</td></tr></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- TAB 3: KOREKSI ABSEN MANUAL                -->
-    <!-- ========================================== -->
+    <!-- TAB 3: KOREKSI MANUAL -->
     <div id="tabManual" class="tab-content">
       <div class="card">
         <h2>Input Absen Manual</h2>
-        <p style="font-size: 13px; color: #64748b; margin-top: -10px; margin-bottom: 20px;">
-          Gunakan form ini jika karyawan lupa Check-In atau Check-Out.
-        </p>
-        
-        <div class="form-group">
-          <label>Pilih Karyawan</label>
-          <select id="manualUserId">
-            <option value="">-- Pilih Karyawan --</option>
-          </select>
-        </div>
-
+        <p style="font-size: 13px; color: var(--text-muted); margin-top: -10px; margin-bottom: 20px;">Gunakan form ini jika karyawan lupa Check-In/Out.</p>
+        <div class="form-group"><label>Pilih Karyawan</label><select id="manualUserId"><option value="">-- Pilih Karyawan --</option></select></div>
         <div class="grid-2">
-          <div class="form-group">
-            <label>Tipe Absen</label>
-            <select id="manualType">
-              <option value="in">Check-In (Masuk)</option>
-              <option value="out">Check-Out (Pulang)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Waktu Absen</label>
-            <input type="datetime-local" id="manualTime" />
-          </div>
+          <div class="form-group"><label>Tipe Absen</label><select id="manualType"><option value="in">Check-In (Masuk)</option><option value="out">Check-Out (Pulang)</option></select></div>
+          <div class="form-group"><label>Waktu Absen</label><input type="datetime-local" id="manualTime" /></div>
         </div>
-
-        <button onclick="simpanAbsenManual()" id="btnManual" style="background: #8b5cf6; box-shadow: 0 4px 10px rgba(139, 92, 246, 0.2);">Simpan Data Manual</button>
+        <button onclick="simpanAbsenManual()" id="btnManual" style="background: #8b5cf6;">Simpan Data Manual</button>
         <p id="msgManual" style="margin-top:12px; font-size:13px; font-weight:600;"></p>
       </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- TAB 4: PENGAJUAN LEMBUR                    -->
-    <!-- ========================================== -->
+    <!-- TAB 4: LEMBUR -->
     <div id="tabLembur" class="tab-content">
       <div class="card">
         <h2>Form Pengajuan Lembur</h2>
-        <p style="font-size: 13px; color: #64748b; margin-top: -10px; margin-bottom: 20px;">
-          Pilih tanggal dan centang karyawan yang lembur. Sistem akan mengambil data jam pulang asli mereka.
-        </p>
-
         <div class="grid-2">
-          <div class="form-group">
-            <label>Tanggal Lembur</label>
-            <input type="date" id="lemburTanggal" onchange="loadKaryawanLembur()" />
-          </div>
-          <div class="form-group">
-            <label>Durasi Lembur (Jam)</label>
-            <input type="number" id="lemburDurasi" placeholder="Contoh: 2" min="1" max="12" />
-          </div>
+          <div class="form-group"><label>Tanggal Lembur</label><input type="date" id="lemburTanggal" onchange="loadKaryawanLembur()" /></div>
+          <div class="form-group"><label>Durasi (Jam)</label><input type="number" id="lemburDurasi" placeholder="Contoh: 2" min="1" max="12" /></div>
         </div>
-
         <div class="form-group">
-          <label>Pilih Karyawan (Bisa pilih banyak)</label>
-          <div id="listKaryawanLembur" style="border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; max-height: 250px; overflow-y: auto; background: #f8fafc;">
-            <p style="font-size: 13px; color: #94a3b8; text-align: center; margin: 10px 0;">Pilih tanggal terlebih dahulu...</p>
+          <label>Pilih Karyawan</label>
+          <div id="listKaryawanLembur" style="border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; max-height: 250px; overflow-y: auto; background: var(--input-bg);">
+            <p style="font-size: 13px; color: var(--text-muted); text-align: center; margin: 10px 0;">Pilih tanggal terlebih dahulu...</p>
           </div>
         </div>
-
         <button onclick="ajukanLembur()" id="btnLembur" class="btn-primary">Kirim Pengajuan Lembur</button>
         <p id="msgLembur" style="margin-top:12px; font-size:13px; font-weight:600;"></p>
       </div>
     </div>
+
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // ==========================================
+    // LOGIKA DARK MODE
+    // ==========================================
+    const themeBtn = document.getElementById('themeBtn');
+    const currentTheme = localStorage.getItem('theme');
+
+    if (currentTheme === 'dark') {
+      document.body.classList.add('dark-mode');
+      themeBtn.textContent = '☀️';
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark-mode');
+      if (document.body.classList.contains('dark-mode')) {
+        localStorage.setItem('theme', 'dark');
+        themeBtn.textContent = '☀️';
+      } else {
+        localStorage.setItem('theme', 'light');
+        themeBtn.textContent = '🌙';
+      }
+    }
+  </script>
+  
+  <!-- SCRIPT SUPABASE (Sama seperti sebelumnya) -->
   <script>
     const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co"; // Sesuaikan
     const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB"; // Sesuaikan
@@ -480,21 +301,18 @@
       if (profile?.role !== "admin" && profile?.role !== "manager") {
         alert("Akses Ditolak!"); return (location.href = "index.html");
       }
-      loadRekapAbsensi();
-      loadDaftarKaryawan();
-      loadDropdownKaryawan();
+      loadRekapAbsensi(); loadDaftarKaryawan(); loadDropdownKaryawan();
     });
 
     function switchTab(tabId, btnElement) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      btnElement.classList.add('active');
+      document.getElementById(tabId).classList.add('active'); btnElement.classList.add('active');
     }
 
     async function logout() { await db.auth.signOut(); location.href = "index.html"; }
 
-    // --- TAB 1: REKAP ---
+    // --- FUNGSI SUPABASE LAINNYA (Sama seperti versi admin sebelumnya) ---
     async function loadRekapAbsensi() {
       const { data, error } = await db.from("absensi").select("*, users(nama, nip, role)").order("waktu", { ascending: false }).limit(50);
       if (error) { document.getElementById("listAbsensi").innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Error: ${error.message}</td></tr>`; return; }
@@ -506,7 +324,7 @@
       tbody.innerHTML = data.map(h => `
         <tr>
           <td>${new Date(h.waktu).toLocaleString("id-ID")}</td>
-          <td><strong>${h.users?.nama || '-'}</strong><br><small style="color:#64748b">${h.users?.nip || '-'}</small></td>
+          <td><strong>${h.users?.nama || '-'}</strong><br><small style="color:var(--text-muted)">${h.users?.nip || '-'}</small></td>
           <td style="text-transform: capitalize;">${h.users?.role || '-'}</td>
           <td>
             <span class="badge ${h.type === 'in' ? 'badge-in' : 'badge-out'}">${h.type === 'in' ? 'MASUK' : 'KELUAR'}</span>
@@ -526,23 +344,17 @@
         csv += `"${waktu}","${h.users?.nama || ''}","${h.users?.nip || ''}","${h.users?.role || ''}","${h.type}","${h.jarak}","${h.kantor}"\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement("a");
-      link.setAttribute("href", URL.createObjectURL(blob));
-      link.setAttribute("download", `rekap_absensi_${new Date().toISOString().split('T')[0]}.csv`);
-      link.click();
+      const link = document.createElement("a"); link.setAttribute("href", URL.createObjectURL(blob));
+      link.setAttribute("download", `rekap_absensi_${new Date().toISOString().split('T')[0]}.csv`); link.click();
     }
 
-    // --- TAB 2: KARYAWAN ---
     async function loadDaftarKaryawan() {
       const { data } = await db.from("users").select("*").order("nama");
       const tbody = document.getElementById("listKaryawan");
       if (!data || data.length === 0) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 20px;">Belum ada karyawan.</td></tr>`; return; }
-
       tbody.innerHTML = data.map(u => `
         <tr>
-          <td><strong>${u.nip}</strong></td>
-          <td>${u.nama}</td>
-          <td style="text-transform: capitalize;">${u.role}</td>
+          <td><strong>${u.nip}</strong></td><td>${u.nama}</td><td style="text-transform: capitalize;">${u.role}</td>
           <td>${u.device_id ? `<span class="badge badge-active">🔒 Terkunci</span>` : `<span class="badge badge-reset">🔓 Belum Login</span>`}</td>
           <td>
             <button class="btn-sm btn-reset" onclick="resetDevice('${u.id}', '${u.nama}')">Reset HP</button>
@@ -553,9 +365,7 @@
     }
 
     async function tambahKaryawan() {
-      const nip = document.getElementById("newNip").value.trim();
-      const nama = document.getElementById("newNama").value.trim();
-      const role = document.getElementById("newRole").value;
+      const nip = document.getElementById("newNip").value.trim(); const nama = document.getElementById("newNama").value.trim(); const role = document.getElementById("newRole").value;
       const btn = document.getElementById("btnSimpan"); const msg = document.getElementById("statusMsg");
       if (!nip || !nama) return alert("NIP dan Nama wajib diisi!");
       btn.disabled = true; btn.textContent = "Memproses..."; msg.textContent = "";
@@ -565,16 +375,13 @@
         const { data: authData, error: authError } = await db.auth.signUp({ email: `${nip}@${NIP_DOMAIN}`, password: "123456" });
         if (authError) throw new Error(authError.message);
         await db.auth.setSession({ access_token: adminSession.session.access_token, refresh_token: adminSession.session.refresh_token });
-        
         const { error: dbError } = await db.from("users").insert({ id: authData.user.id, nip, nama, role, email: `${nip}@${NIP_DOMAIN}` });
         if (dbError) throw new Error(dbError.message);
-
-        msg.style.color = "#10b981"; msg.innerHTML = `✅ Berhasil ditambahkan! Password default: <b>123456</b>`;
+        msg.style.color = "#10b981"; msg.innerHTML = `✅ Berhasil! Password: <b>123456</b>`;
         document.getElementById("newNip").value = ""; document.getElementById("newNama").value = "";
         loadDaftarKaryawan(); loadDropdownKaryawan();
-      } catch (error) {
-        msg.style.color = "#ef4444"; msg.textContent = "❌ " + error.message;
-      } finally { btn.disabled = false; btn.textContent = "Simpan Karyawan Baru"; }
+      } catch (error) { msg.style.color = "#ef4444"; msg.textContent = "❌ " + error.message; } 
+      finally { btn.disabled = false; btn.textContent = "Simpan Karyawan"; }
     }
 
     async function resetDevice(userId, nama) {
@@ -591,76 +398,52 @@
       alert("🗑️ Berhasil dihapus."); loadDaftarKaryawan(); loadDropdownKaryawan();
     }
 
-    // --- TAB 3: KOREKSI MANUAL ---
     async function loadDropdownKaryawan() {
       const { data } = await db.from("users").select("id, nama, nip").order("nama");
       const select = document.getElementById("manualUserId");
-      if (data) {
-        select.innerHTML = `<option value="">-- Pilih Karyawan --</option>` + data.map(u => `<option value="${u.id}">${u.nama} (${u.nip})</option>`).join("");
-      }
+      if (data) select.innerHTML = `<option value="">-- Pilih Karyawan --</option>` + data.map(u => `<option value="${u.id}">${u.nama} (${u.nip})</option>`).join("");
     }
 
     async function simpanAbsenManual() {
-      const uid = document.getElementById("manualUserId").value;
-      const type = document.getElementById("manualType").value;
-      const waktu = document.getElementById("manualTime").value;
+      const uid = document.getElementById("manualUserId").value; const type = document.getElementById("manualType").value; const waktu = document.getElementById("manualTime").value;
       const btn = document.getElementById("btnManual"); const msg = document.getElementById("msgManual");
       if (!uid || !waktu) return alert("Pilih karyawan dan waktu!");
       btn.disabled = true; btn.textContent = "Menyimpan...";
 
       const { data: kantor } = await db.from("kantor").select("nama").eq("id", 1).single();
-      const { error } = await db.from("absensi").insert({
-        uid, type, waktu: new Date(waktu).toISOString(), lat: 0, lng: 0, jarak: 0,
-        kantor: kantor?.nama || "Kantor", input_by: "Admin"
-      });
+      const { error } = await db.from("absensi").insert({ uid, type, waktu: new Date(waktu).toISOString(), lat: 0, lng: 0, jarak: 0, kantor: kantor?.nama || "Kantor", input_by: "Admin" });
 
       btn.disabled = false; btn.textContent = "Simpan Data Manual";
       if (error) { msg.style.color = "#ef4444"; msg.textContent = "❌ " + error.message; }
       else { msg.style.color = "#10b981"; msg.textContent = "✅ Tersimpan!"; document.getElementById("manualTime").value = ""; loadRekapAbsensi(); }
     }
 
-    // --- TAB 4: LEMBUR ---
     async function loadKaryawanLembur() {
-      const tgl = document.getElementById("lemburTanggal").value;
-      const container = document.getElementById("listKaryawanLembur");
-      if (!tgl) return;
-      container.innerHTML = "<p style='font-size:13px; text-align:center;'>Mencari data absensi...</p>";
+      const tgl = document.getElementById("lemburTanggal").value; const container = document.getElementById("listKaryawanLembur");
+      if (!tgl) return; container.innerHTML = "<p style='font-size:13px; text-align:center;'>Mencari...</p>";
 
       const { data: users } = await db.from("users").select("id, nama, nip").in("role", ["staff", "karyawan produksi"]);
-      const start = new Date(tgl); start.setHours(0,0,0,0);
-      const end = new Date(tgl); end.setHours(23,59,59,999);
+      const start = new Date(tgl); start.setHours(0,0,0,0); const end = new Date(tgl); end.setHours(23,59,59,999);
       const { data: absensi } = await db.from("absensi").select("uid, waktu").eq("type", "out").gte("waktu", start.toISOString()).lte("waktu", end.toISOString());
-
-      const map = {};
-      absensi?.forEach(a => { map[a.uid] = new Date(a.waktu).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit' }); });
+      const map = {}; absensi?.forEach(a => { map[a.uid] = new Date(a.waktu).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit' }); });
 
       container.innerHTML = users.map(u => `
-        <label style="display: flex; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid #e2e8f0; cursor: pointer; background: white; margin-bottom: 4px; border-radius: 6px;">
+        <label style="display: flex; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid var(--border-color); cursor: pointer; background: var(--bg-card); margin-bottom: 4px; border-radius: 6px;">
           <input type="checkbox" value="${u.id}" class="cb-lembur" style="width: 18px; height: 18px; margin: 0;">
-          <div style="flex: 1;"><strong style="font-size:13px;">${u.nama}</strong> <span style="color:#64748b; font-size:12px;">(${u.nip})</span><br><small style="color: ${map[u.id] ? '#10b981' : '#ef4444'}; font-size: 11px;">${map[u.id] ? `✅ Check-Out: ${map[u.id]}` : '❌ Belum Check-Out'}</small></div>
+          <div style="flex: 1;"><strong style="font-size:13px; color:var(--text-heading)">${u.nama}</strong> <span style="color:var(--text-muted); font-size:12px;">(${u.nip})</span><br><small style="color: ${map[u.id] ? '#10b981' : '#ef4444'}; font-size: 11px;">${map[u.id] ? `✅ Out: ${map[u.id]}` : '❌ Belum Check-Out'}</small></div>
         </label>
       `).join("");
     }
 
     async function ajukanLembur() {
-      const tgl = document.getElementById("lemburTanggal").value;
-      const durasi = document.getElementById("lemburDurasi").value;
-      const checkboxes = document.querySelectorAll(".cb-lembur:checked");
-      const msg = document.getElementById("msgLembur");
-      
-      if (!tgl || !durasi || checkboxes.length === 0) return alert("Lengkapi tanggal, durasi, dan pilih minimal 1 karyawan!");
-
-      const dataLembur = Array.from(checkboxes).map(cb => ({
-        tanggal: tgl, uid: cb.value, durasi_jam: parseFloat(durasi), status: "pending"
-      }));
+      const tgl = document.getElementById("lemburTanggal").value; const durasi = document.getElementById("lemburDurasi").value;
+      const checkboxes = document.querySelectorAll(".cb-lembur:checked"); const msg = document.getElementById("msgLembur");
+      if (!tgl || !durasi || checkboxes.length === 0) return alert("Lengkapi data!");
+      const dataLembur = Array.from(checkboxes).map(cb => ({ tanggal: tgl, uid: cb.value, durasi_jam: parseFloat(durasi), status: "pending" }));
 
       const { error } = await db.from("lembur").insert(dataLembur);
-      if (error) {
-        msg.style.color = "#ef4444"; msg.textContent = "❌ " + error.message;
-      } else { 
-        msg.style.color = "#10b981"; msg.textContent = "✅ Pengajuan lembur berhasil dikirim!";
-        document.querySelectorAll(".cb-lembur:checked").forEach(cb => cb.checked = false); 
-      }
+      if (error) { msg.style.color = "#ef4444"; msg.textContent = "❌ " + error.message; }
+      else { msg.style.color = "#10b981"; msg.textContent = "✅ Pengajuan terkirim!"; document.querySelectorAll(".cb-lembur:checked").forEach(cb => cb.checked = false); }
     }
   </script>
 </body>
