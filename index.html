@@ -3,136 +3,150 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#2563eb" />
   <title>Absensi GPS Karyawan</title>
   <link rel="stylesheet" href="style.css" />
   
-  <!-- CSS Tema Digital Tech (Dark Mode) -->
   <style>
-    /* Reset & Font Dasar */
+    /* ========================================= */
+    /* VARIABEL WARNA (LIGHT MODE DEFAULT)       */
+    /* ========================================= */
+    :root {
+      --bg-color: #f1f5f9;
+      --bg-image: none;
+      --text-color: #334155;
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --input-bg: #f8fafc;
+      --input-border: #cbd5e1;
+      --input-text: #1e293b;
+      --heading-color: #1e293b;
+      --subtext-color: #64748b;
+      --history-bg: #f8fafc;
+    }
+
+    /* ========================================= */
+    /* VARIABEL WARNA (DARK MODE)                */
+    /* ========================================= */
+    body.dark-mode {
+      --bg-color: #0f172a;
+      --bg-image: linear-gradient(rgba(30, 58, 138, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(30, 58, 138, 0.2) 1px, transparent 1px);
+      --text-color: #f1f5f9;
+      --card-bg: rgba(30, 41, 59, 0.85);
+      --card-border: rgba(71, 85, 105, 0.5);
+      --input-bg: rgba(15, 23, 42, 0.8);
+      --input-border: #475569;
+      --input-text: #f8fafc;
+      --heading-color: #f8fafc;
+      --subtext-color: #94a3b8;
+      --history-bg: rgba(15, 23, 42, 0.5);
+    }
+
+    /* ========================================= */
+    /* PENERAPAN VARIABEL KE ELEMEN              */
+    /* ========================================= */
     body { 
-      background-color: #0f172a; 
-      background-image: 
-        linear-gradient(rgba(30, 58, 138, 0.2) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(30, 58, 138, 0.2) 1px, transparent 1px);
+      background-color: var(--bg-color); 
+      background-image: var(--bg-image);
       background-size: 30px 30px;
       background-position: center center;
-      color: #f1f5f9; 
+      color: var(--text-color); 
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       font-size: 13px; 
       margin: 0;
       padding: 0;
+      transition: background-color 0.3s, color 0.3s;
     }
 
     .app { max-width: 480px; margin: 0 auto; padding: 15px; }
 
-    /* HEADER */
-    .header { text-align: center; margin-bottom: 20px; padding-top: 10px; }
+    /* HEADER & TOMBOL TOGGLE */
+    .header { text-align: center; margin-bottom: 20px; padding-top: 10px; position: relative; }
     .header h1 { 
-      color: #60a5fa; 
+      color: #2563eb; 
       font-size: 22px; 
       margin: 0 0 5px 0; 
-      text-shadow: 0 0 10px rgba(96, 165, 250, 0.5); 
     }
-    .header p { font-size: 14px; color: #94a3b8; margin: 0; font-weight: bold; letter-spacing: 1px; }
+    body.dark-mode .header h1 { color: #60a5fa; text-shadow: 0 0 10px rgba(96, 165, 250, 0.5); }
+    .header p { font-size: 14px; color: var(--subtext-color); margin: 0; font-weight: bold; letter-spacing: 1px; }
 
-    /* CARD (Kaca Transparan) */
+    /* Tombol Tema di Pojok Kanan Atas */
+    .theme-toggle {
+      position: absolute; top: 10px; right: 0;
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      color: var(--text-color); font-size: 18px; padding: 5px 10px;
+      border-radius: 50px; cursor: pointer; width: auto; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    /* CARD */
     .card {
-      background: rgba(30, 41, 59, 0.85);
+      background: var(--card-bg);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(71, 85, 105, 0.5);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
       border-radius: 12px;
       padding: 15px;
       margin-bottom: 15px;
-      color: #e2e8f0;
+      color: var(--text-color);
+      transition: background 0.3s, border 0.3s;
     }
     .card h2 { 
-      font-size: 15px; 
-      color: #f8fafc; 
-      margin-top: 0; 
-      margin-bottom: 12px; 
-      border-bottom: 1px solid #334155; 
-      padding-bottom: 8px; 
+      font-size: 15px; color: var(--heading-color); margin-top: 0; margin-bottom: 12px; 
+      border-bottom: 1px solid var(--card-border); padding-bottom: 8px; 
     }
 
-    /* FORM & INPUT */
+    /* INPUT FORM */
     input { 
-      width: 100%; 
-      padding: 12px; 
-      margin-bottom: 12px; 
-      border: 1px solid #475569; 
-      border-radius: 8px; 
-      font-size: 14px; 
-      background: rgba(15, 23, 42, 0.8); 
-      color: #f8fafc; 
-      box-sizing: border-box; 
-      outline: none;
-      transition: 0.2s;
+      width: 100%; padding: 12px; margin-bottom: 12px; 
+      border: 1px solid var(--input-border); border-radius: 8px; font-size: 14px; 
+      background: var(--input-bg); color: var(--input-text); 
+      box-sizing: border-box; outline: none; transition: 0.2s;
     }
     input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3); }
+    
+    /* TOMBOL */
     button { 
-      width: 100%; 
-      padding: 12px; 
-      font-size: 14px; 
-      font-weight: bold; 
-      border-radius: 8px; 
-      border: none; 
-      cursor: pointer; 
-      transition: 0.2s; 
-      color: white;
+      width: 100%; padding: 12px; font-size: 14px; font-weight: bold; 
+      border-radius: 8px; border: none; cursor: pointer; transition: 0.2s; color: white;
     }
+    #btnLogin { background: #2563eb; box-shadow: 0 0 15px rgba(37, 99, 235, 0.2); }
+    .btn-in { background: #10b981; box-shadow: 0 0 15px rgba(16, 185, 129, 0.2); }
+    .btn-out { background: #ef4444; box-shadow: 0 0 15px rgba(239, 68, 68, 0.2); }
+    .logout { background: #64748b; width: auto; padding: 6px 12px; font-size: 12px; }
     
-    /* Tombol Login & Aksi */
-    #btnLogin { background: #2563eb; box-shadow: 0 0 15px rgba(37, 99, 235, 0.4); }
-    #btnLogin:hover { background: #1d4ed8; }
-    .btn-in { background: #10b981; box-shadow: 0 0 15px rgba(16, 185, 129, 0.3); }
-    .btn-in:hover { background: #059669; }
-    .btn-out { background: #ef4444; box-shadow: 0 0 15px rgba(239, 68, 68, 0.3); }
-    .btn-out:hover { background: #dc2626; }
-    .logout { background: #334155; width: auto; padding: 6px 12px; font-size: 12px; }
-    .logout:hover { background: #475569; }
-
-    /* INFO PROFIL */
+    /* INFO PROFIL & LOKASI */
     .user-info { display: flex; justify-content: space-between; align-items: center; }
-    .user-info strong { font-size: 16px; color: #f8fafc; }
-    .user-info small { display: block; font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .user-info strong { font-size: 16px; color: var(--heading-color); }
+    .user-info small { display: block; font-size: 11px; color: var(--subtext-color); margin-top: 2px; }
     
-    /* INFO LOKASI */
     #locationStatus { margin: 3px 0; font-size: 13px; font-weight: bold; }
-    #coords, #distance { margin: 3px 0; font-size: 12px; color: #94a3b8; }
-    .btn-refresh-loc { 
-      width: auto; padding: 6px 12px; font-size: 11px; background: #475569; margin: 0; 
-    }
+    #coords, #distance { margin: 3px 0; font-size: 12px; color: var(--subtext-color); }
+    .btn-refresh-loc { width: auto; padding: 6px 12px; font-size: 11px; background: #64748b; margin: 0; }
 
     /* RIWAYAT */
     .history-item { 
-      padding: 10px; 
-      margin-bottom: 8px; 
-      font-size: 12px; 
-      border-radius: 6px; 
-      border-left: 3px solid #64748b;
-      background: rgba(15, 23, 42, 0.5);
+      padding: 10px; margin-bottom: 8px; font-size: 12px; border-radius: 6px; 
+      border-left: 3px solid #64748b; background: var(--history-bg);
     }
     .history-item.in { border-left-color: #10b981; }
     .history-item.out { border-left-color: #f59e0b; }
 
-    /* TEKS ERROR */
     .error { color: #ef4444; font-size: 12px; margin-top: 8px; font-weight: bold; }
 
-    /* PANDUAN LOGIN */
-    .panduan {
+    .panduan { 
       background: rgba(59, 130, 246, 0.1); border-left: 4px solid #3b82f6; 
-      padding: 10px; margin-bottom: 15px; border-radius: 4px;
+      padding: 10px; margin-bottom: 15px; border-radius: 4px; color: var(--text-color);
     }
-    .panduan h4 { margin: 0 0 5px 0; color: #93c5fd; font-size: 13px; }
-    .panduan ul { font-size: 11px; color: #cbd5e1; margin: 0; padding-left: 16px; line-height: 1.4; }
+    .panduan h4 { margin: 0 0 5px 0; color: #2563eb; font-size: 13px; }
+    body.dark-mode .panduan h4 { color: #93c5fd; }
+    .panduan ul { font-size: 11px; margin: 0; padding-left: 16px; line-height: 1.4; }
   </style>
 </head>
 <body>
   <div class="app">
     <!-- HEADER -->
     <header class="header">
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Ganti Tema">🌙</button>
       <h1>📍 Absensi GPS</h1>
       <p id="clock">--:--:--</p>
     </header>
@@ -164,7 +178,7 @@
         <div>
           <strong id="userName">-</strong>
           <small id="userNip">-</small>
-          <div id="shiftInfo" style="font-size:11px; color:#94a3b8; margin-top:4px; font-weight:bold;">-</div>
+          <div id="shiftInfo" style="font-size:11px; color:var(--subtext-color); margin-top:4px; font-weight:bold;">-</div>
         </div>
         <button class="logout" onclick="logout()">Keluar</button>
       </div>
@@ -186,7 +200,7 @@
       <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
         <button id="btnCheckIn" class="btn-in" onclick="absen('in')">✅ Check-In</button>
         <button id="btnCheckOut" class="btn-out" onclick="absen('out')">🚪 Check-Out</button>
-        <p id="statusAbsenHariIni" style="text-align: center; font-size: 12px; font-weight: bold; color: #94a3b8; margin: 5px 0 0 0;">
+        <p id="statusAbsenHariIni" style="text-align: center; font-size: 12px; font-weight: bold; color: var(--subtext-color); margin: 5px 0 0 0;">
           Memeriksa status absen...
         </p>
       </div>
@@ -195,7 +209,7 @@
       <div class="card">
         <h2>Riwayat Absensi</h2>
         <div id="history" style="max-height: 200px; overflow-y: auto;">
-          <p style="color:#94a3b8;font-size:12px">Memuat...</p>
+          <p style="color:var(--subtext-color);font-size:12px">Memuat...</p>
         </div>
       </div>
 
@@ -204,5 +218,30 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
+
+  <!-- SCRIPT UNTUK TEMA -->
+  <script>
+    // Cek tema saat halaman dimuat
+    const currentTheme = localStorage.getItem('theme');
+    if (currentTheme === 'dark') {
+      document.body.classList.add('dark-mode');
+      document.getElementById('themeBtn').textContent = '☀️';
+    }
+
+    // Fungsi Toggle
+    function toggleTheme() {
+      document.body.classList.toggle('dark-mode');
+      
+      if (document.body.classList.contains('dark-mode')) {
+        localStorage.setItem('theme', 'dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0f172a");
+      } else {
+        localStorage.setItem('theme', 'light');
+        document.getElementById('themeBtn').textContent = '🌙';
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", "#2563eb");
+      }
+    }
+  </script>
 </body>
 </html>
