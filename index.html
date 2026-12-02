@@ -8,7 +8,7 @@
   
   <style>
     /* ========================================= */
-    /* RESET & BACKGROUND GAMBAR PROPORSIONAL    */
+    /* RESET & BACKGROUND SVG (TAJAM & PROPORSIONAL) */
     /* ========================================= */
     * {
       margin: 0;
@@ -25,19 +25,18 @@
       font-size: 14px; 
       color: #1e293b;
       
-      /* 1. Setup Background Gambar yang Proporsional */
-      background-image: url('https://i.pinimg.com/736x/b9/68/f8/b968f88c59b52c447929a9212de7d95d.jpg');
-      background-size: cover;      /* Menutupi layar */
-      background-position: center; /* Posisi di tengah */
+      /* 1. SETUP BACKGROUND SVG */
+      /* Menggunakan background-image langsung di CSS (SVG Vektor) */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 1000 1000'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230f172a' /%3E%3Cstop offset='50%25' stop-color='%231e3a8a' /%3E%3Cstop offset='100%25' stop-color='%232563eb' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1000' height='1000' fill='url(%23grad)' /%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2' stroke-opacity='0.1'%3E%3Cpath d='M100 200 L300 200 L400 300 L400 500' /%3E%3Cpath d='M900 800 L700 800 L600 700 L600 500' /%3E%3Cpath d='M200 900 L200 600 L300 500 L500 500' /%3E%3Cpath d='M800 100 L800 400 L700 500 L500 500' /%3E%3Ccircle cx='500' cy='500' r='150' /%3E%3Ccircle cx='500' cy='500' r='250' /%3E%3Ccircle cx='500' cy='500' r='350' /%3E%3Cpath d='M150 150 L250 150 L350 250' /%3E%3Cpath d='M850 850 L750 850 L650 750' /%3E%3C/g%3E%3Cg fill='%233b82f6' fill-opacity='0.3'%3E%3Ccircle cx='400' cy='300' r='10' /%3E%3Ccircle cx='600' cy='700' r='10' /%3E%3Ccircle cx='300' cy='500' r='10' /%3E%3Ccircle cx='700' cy='500' r='10' /%3E%3Ccircle cx='500' cy='500' r='20' /%3E%3C/g%3E%3C/svg%3E");
+      
+      /* Memastikan SVG menutupi seluruh layar tanpa merusak proporsi */
+      background-size: cover;
+      background-position: center;
       background-repeat: no-repeat;
+      background-color: #0f172a; 
       
-      /* HAPUS background-attachment: fixed karena sering bikin gambar melar/aneh di HP */
-      /* background-attachment: fixed;  <-- DIHAPUS */
-      
-      /* Gunakan min-height agar background tetap penuh saat di-scroll */
       min-height: 100vh;
       position: relative;
-      background-color: #1e3a8a; /* Warna cadangan jika gambar gagal load */
     }
 
     
@@ -50,11 +49,11 @@
       padding: 20px 15px; 
       box-sizing: border-box;
       position: relative;
-      z-index: 1; /* Agar konten berada di atas overlay */
-      min-height: 100vh; /* Memastikan container mengisi tinggi layar */
+      z-index: 1; 
+      min-height: 100vh; 
       display: flex;
       flex-direction: column;
-      justify-content: center; /* Konten di tengah secara vertikal jika layar tinggi */
+      justify-content: center; 
     }
 
     /* HEADER */
@@ -65,11 +64,11 @@
       margin: 0 0 5px 0; 
       font-weight: 800;
       letter-spacing: 0.5px;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.5); /* Bayangan teks */
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5); 
     }
     .header p { font-size: 15px; color: #e2e8f0; margin: 0; font-weight: 600; letter-spacing: 1.5px; }
 
-    /* CARD (Kotak Putih Bersih) */
+    /* CARD */
     .card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
