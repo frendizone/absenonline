@@ -3,38 +3,130 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="theme-color" content="#0f172a" />
   <title>Absensi GPS Karyawan</title>
   <link rel="stylesheet" href="style.css" />
   
-  <!-- CSS Tambahan untuk Tampilan Compact -->
+  <!-- CSS Tema Digital Tech (Dark Mode) -->
   <style>
-    body { font-size: 14px; }
-    .header { padding: 15px 10px !important; }
-    .header h1 { font-size: 22px !important; }
-    .header p { font-size: 16px !important; }
-    .card { padding: 15px !important; margin-bottom: 12px !important; }
-    .card h2 { font-size: 15px !important; margin-bottom: 10px !important; }
+    /* Reset & Font Dasar */
+    body { 
+      background-color: #0f172a; 
+      background-image: 
+        linear-gradient(rgba(30, 58, 138, 0.2) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 58, 138, 0.2) 1px, transparent 1px);
+      background-size: 30px 30px;
+      background-position: center center;
+      color: #f1f5f9; 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 13px; 
+      margin: 0;
+      padding: 0;
+    }
+
+    .app { max-width: 480px; margin: 0 auto; padding: 15px; }
+
+    /* HEADER */
+    .header { text-align: center; margin-bottom: 20px; padding-top: 10px; }
+    .header h1 { 
+      color: #60a5fa; 
+      font-size: 22px; 
+      margin: 0 0 5px 0; 
+      text-shadow: 0 0 10px rgba(96, 165, 250, 0.5); 
+    }
+    .header p { font-size: 14px; color: #94a3b8; margin: 0; font-weight: bold; letter-spacing: 1px; }
+
+    /* CARD (Kaca Transparan) */
+    .card {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(71, 85, 105, 0.5);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 15px;
+      color: #e2e8f0;
+    }
+    .card h2 { 
+      font-size: 15px; 
+      color: #f8fafc; 
+      margin-top: 0; 
+      margin-bottom: 12px; 
+      border-bottom: 1px solid #334155; 
+      padding-bottom: 8px; 
+    }
+
+    /* FORM & INPUT */
+    input { 
+      width: 100%; 
+      padding: 12px; 
+      margin-bottom: 12px; 
+      border: 1px solid #475569; 
+      border-radius: 8px; 
+      font-size: 14px; 
+      background: rgba(15, 23, 42, 0.8); 
+      color: #f8fafc; 
+      box-sizing: border-box; 
+      outline: none;
+      transition: 0.2s;
+    }
+    input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3); }
+    button { 
+      width: 100%; 
+      padding: 12px; 
+      font-size: 14px; 
+      font-weight: bold; 
+      border-radius: 8px; 
+      border: none; 
+      cursor: pointer; 
+      transition: 0.2s; 
+      color: white;
+    }
     
-    /* Merapatkan form login */
-    #loginSection input { padding: 10px !important; margin-bottom: 10px !important; font-size: 13px !important; }
-    #loginSection button { padding: 10px !important; font-size: 14px !important; }
-    
-    /* Merapatkan info profil */
+    /* Tombol Login & Aksi */
+    #btnLogin { background: #2563eb; box-shadow: 0 0 15px rgba(37, 99, 235, 0.4); }
+    #btnLogin:hover { background: #1d4ed8; }
+    .btn-in { background: #10b981; box-shadow: 0 0 15px rgba(16, 185, 129, 0.3); }
+    .btn-in:hover { background: #059669; }
+    .btn-out { background: #ef4444; box-shadow: 0 0 15px rgba(239, 68, 68, 0.3); }
+    .btn-out:hover { background: #dc2626; }
+    .logout { background: #334155; width: auto; padding: 6px 12px; font-size: 12px; }
+    .logout:hover { background: #475569; }
+
+    /* INFO PROFIL */
     .user-info { display: flex; justify-content: space-between; align-items: center; }
-    .user-info strong { font-size: 15px; }
-    .user-info small { display: block; font-size: 11px; color: #64748b; margin-top: 2px; }
-    .user-info .logout { padding: 6px 12px !important; font-size: 12px !important; margin: 0 !important; width: auto !important; }
+    .user-info strong { font-size: 16px; color: #f8fafc; }
+    .user-info small { display: block; font-size: 11px; color: #94a3b8; margin-top: 2px; }
     
-    /* Merapatkan info lokasi */
-    #locationStatus, #coords, #distance { margin: 3px 0 !important; font-size: 12px !important; }
-    #coords, #distance { color: #64748b; }
-    
-    /* Tombol aksi */
-    .actions button { padding: 12px !important; font-size: 14px !important; font-weight: bold; }
-    
-    /* Riwayat Absensi */
-    .history-item { padding: 10px !important; margin-bottom: 8px !important; font-size: 12px !important; }
+    /* INFO LOKASI */
+    #locationStatus { margin: 3px 0; font-size: 13px; font-weight: bold; }
+    #coords, #distance { margin: 3px 0; font-size: 12px; color: #94a3b8; }
+    .btn-refresh-loc { 
+      width: auto; padding: 6px 12px; font-size: 11px; background: #475569; margin: 0; 
+    }
+
+    /* RIWAYAT */
+    .history-item { 
+      padding: 10px; 
+      margin-bottom: 8px; 
+      font-size: 12px; 
+      border-radius: 6px; 
+      border-left: 3px solid #64748b;
+      background: rgba(15, 23, 42, 0.5);
+    }
+    .history-item.in { border-left-color: #10b981; }
+    .history-item.out { border-left-color: #f59e0b; }
+
+    /* TEKS ERROR */
+    .error { color: #ef4444; font-size: 12px; margin-top: 8px; font-weight: bold; }
+
+    /* PANDUAN LOGIN */
+    .panduan {
+      background: rgba(59, 130, 246, 0.1); border-left: 4px solid #3b82f6; 
+      padding: 10px; margin-bottom: 15px; border-radius: 4px;
+    }
+    .panduan h4 { margin: 0 0 5px 0; color: #93c5fd; font-size: 13px; }
+    .panduan ul { font-size: 11px; color: #cbd5e1; margin: 0; padding-left: 16px; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -49,9 +141,9 @@
     <section id="loginSection" class="card">
       <h2>Login Karyawan</h2>
       
-      <div style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 10px; margin-bottom: 15px; border-radius: 4px;">
-        <h4 style="margin-bottom: 5px; color: #1e3a8a; font-size: 14px;">📢 Panduan</h4>
-        <ul style="font-size: 12px; color: #334155; margin-left: 14px; line-height: 1.4;">
+      <div class="panduan">
+        <h4>📢 Panduan</h4>
+        <ul>
           <li><b>Login:</b> Masukkan NIP dan password.</li>
           <li><b>Lokasi:</b> Pastikan GPS aktif di area kantor.</li>
           <li><b>Keamanan:</b> 1 Akun hanya untuk 1 HP.</li>
@@ -61,7 +153,7 @@
       <input type="text" id="nipInput" placeholder="Masukkan NIP" inputmode="numeric" />
       <input type="password" id="password" placeholder="Password" />
       <button id="btnLogin" onclick="login()">Masuk</button>
-      <p id="loginError" class="error" style="font-size: 12px; margin-top: 8px;"></p>
+      <p id="loginError" class="error"></p>
     </section>
 
     <!-- HALAMAN UTAMA -->
@@ -72,7 +164,7 @@
         <div>
           <strong id="userName">-</strong>
           <small id="userNip">-</small>
-          <div id="shiftInfo" style="font-size:11px; color:#475569; margin-top:4px; font-weight:bold;">-</div>
+          <div id="shiftInfo" style="font-size:11px; color:#94a3b8; margin-top:4px; font-weight:bold;">-</div>
         </div>
         <button class="logout" onclick="logout()">Keluar</button>
       </div>
@@ -80,28 +172,28 @@
       <!-- Info Lokasi -->
       <div class="card">
         <h2>Status Lokasi</h2>
-        <p id="locationStatus" style="font-weight: bold;">Mengambil lokasi...</p>
-        <div style="display: flex; justify-content: space-between; align-items: center;">
+        <p id="locationStatus">Mengambil lokasi...</p>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">
           <div>
             <p id="coords">-</p>
             <p id="distance">-</p>
           </div>
-          <button onclick="getLocation()" style="width: auto; padding: 6px 12px; font-size: 11px; background: #94a3b8; margin: 0;">🔄 Refresh</button>
+          <button onclick="getLocation()" class="btn-refresh-loc">🔄 Refresh</button>
         </div>
       </div>
 
       <!-- Tombol Absen -->
-      <div class="card actions" style="display: flex; flex-direction: column; gap: 8px;">
+      <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
         <button id="btnCheckIn" class="btn-in" onclick="absen('in')">✅ Check-In</button>
         <button id="btnCheckOut" class="btn-out" onclick="absen('out')">🚪 Check-Out</button>
-        <p id="statusAbsenHariIni" style="text-align: center; font-size: 12px; font-weight: bold; color: #475569; margin: 5px 0 0 0;">
+        <p id="statusAbsenHariIni" style="text-align: center; font-size: 12px; font-weight: bold; color: #94a3b8; margin: 5px 0 0 0;">
           Memeriksa status absen...
         </p>
       </div>
 
       <!-- Riwayat Absensi -->
       <div class="card">
-        <h2>Riwayat Hari Ini</h2>
+        <h2>Riwayat Absensi</h2>
         <div id="history" style="max-height: 200px; overflow-y: auto;">
           <p style="color:#94a3b8;font-size:12px">Memuat...</p>
         </div>
