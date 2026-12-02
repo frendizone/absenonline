@@ -6,135 +6,304 @@
   <meta name="theme-color" content="#f0f8ff" />
   <title>Absensi GPS Karyawan</title>
   
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
   <style>
     /* ========================================= */
-    /* RESET & BACKGROUND SVG (TAJAM & PROPORSIONAL) */
+    /* 1. RESET & SETUP DASAR                    */
     /* ========================================= */
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
     body, html {
       height: 100%;
+      background-color: #f3f4f6; /* Abu-abu sangat muda untuk latar belakang */
     }
 
+    /* ========================================= */
+    /* 2. BACKGROUND PROFESIONAL (KUSTOM CSS)    */
+    /* ========================================= */
     body { 
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       font-size: 14px; 
       color: #1e293b;
-      
-      /* 1. SETUP BACKGROUND SVG */
-      /* Menggunakan background-image langsung di CSS (SVG Vektor) */
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 1000 1000'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230f172a' /%3E%3Cstop offset='50%25' stop-color='%231e3a8a' /%3E%3Cstop offset='100%25' stop-color='%232563eb' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1000' height='1000' fill='url(%23grad)' /%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2' stroke-opacity='0.1'%3E%3Cpath d='M100 200 L300 200 L400 300 L400 500' /%3E%3Cpath d='M900 800 L700 800 L600 700 L600 500' /%3E%3Cpath d='M200 900 L200 600 L300 500 L500 500' /%3E%3Cpath d='M800 100 L800 400 L700 500 L500 500' /%3E%3Ccircle cx='500' cy='500' r='150' /%3E%3Ccircle cx='500' cy='500' r='250' /%3E%3Ccircle cx='500' cy='500' r='350' /%3E%3Cpath d='M150 150 L250 150 L350 250' /%3E%3Cpath d='M850 850 L750 850 L650 750' /%3E%3C/g%3E%3Cg fill='%233b82f6' fill-opacity='0.3'%3E%3Ccircle cx='400' cy='300' r='10' /%3E%3Ccircle cx='600' cy='700' r='10' /%3E%3Ccircle cx='300' cy='500' r='10' /%3E%3Ccircle cx='700' cy='500' r='10' /%3E%3Ccircle cx='500' cy='500' r='20' /%3E%3C/g%3E%3C/svg%3E");
-      
-      /* Memastikan SVG menutupi seluruh layar tanpa merusak proporsi */
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      background-color: #0f172a; 
-      
+      background-image: 
+        radial-gradient(at 0% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%), 
+        radial-gradient(at 100% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%);
+      background-attachment: fixed;
       min-height: 100vh;
-      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 16px;
     }
 
-    
-
-    /* Container Utama */
+    /* ========================================= */
+    /* 3. CONTAINER RESPONSIF (MAX 440px)        */
+    /* ========================================= */
     .app { 
       width: 100%; 
-      max-width: 480px; 
-      margin: 0 auto; 
-      padding: 20px 15px; 
-      box-sizing: border-box;
-      position: relative;
-      z-index: 1; 
-      min-height: 100vh; 
-      display: flex;
-      flex-direction: column;
-      justify-content: center; 
+      max-width: 420px; /* Lebar maksimal agar di laptop tidak terlalu lebar */
+      margin: 0 auto;
+      animation: fadeIn 0.4s ease-out;
     }
 
-    /* HEADER */
-    .header { text-align: center; margin-bottom: 25px; padding-top: 10px; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========================================= */
+    /* 4. HEADER (Tampilan Atas)                 */
+    /* ========================================= */
+    .header { 
+      text-align: center; 
+      margin-bottom: 24px; 
+      padding-top: 10px;
+    }
     .header h1 { 
-      color: #ffffff; 
-      font-size: 26px; 
-      margin: 0 0 5px 0; 
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.5); 
+      color: #0f172a; /* Biru sangat gelap (hampir hitam) */
+      font-size: 24px; 
+      margin: 0 0 6px 0; 
+      font-weight: 700;
+      letter-spacing: -0.5px;
     }
-    .header p { font-size: 15px; color: #e2e8f0; margin: 0; font-weight: 600; letter-spacing: 1.5px; }
+    .header p { 
+      font-size: 14px; 
+      color: #64748b; 
+      margin: 0; 
+      font-weight: 500; 
+    }
 
-    /* CARD */
+    /* ========================================= */
+    /* 5. CARD (Kotak Konten)                    */
+    /* ========================================= */
     .card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
       border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 20px;
+      padding: 24px;
+      margin-bottom: 16px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
     }
     .card h2 { 
-      font-size: 16px; color: #1e3a8a; margin-top: 0; margin-bottom: 15px; 
-      border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; font-weight: 700;
+      font-size: 16px; 
+      color: #0f172a; 
+      margin-top: 0; 
+      margin-bottom: 20px; 
+      border-bottom: 1px solid #f1f5f9; 
+      padding-bottom: 12px; 
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    /* INPUT FORM */
+    /* ========================================= */
+    /* 6. FORM INPUT & TOMBOL                    */
+    /* ========================================= */
     input { 
-      width: 100%; padding: 14px 16px; margin-bottom: 15px; 
-      border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; 
-      background: #f8fafc; color: #1e293b; 
-      box-sizing: border-box; outline: none; transition: 0.2s;
+      width: 100%; 
+      padding: 14px 16px; 
+      margin-bottom: 16px; 
+      border: 1px solid #cbd5e1; 
+      border-radius: 12px; 
+      font-size: 15px; 
+      background: #f8fafc; 
+      color: #1e293b; 
+      outline: none; 
+      transition: all 0.2s ease;
+      font-family: 'Inter', sans-serif;
     }
-    input:focus { border-color: #3b82f6; background: #ffffff; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
+    input:focus { 
+      border-color: #3b82f6; 
+      background: #ffffff; 
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); 
+    }
     
-    /* TOMBOL */
     button { 
-      width: 100%; padding: 14px; font-size: 15px; font-weight: 700; 
-      border-radius: 10px; border: none; cursor: pointer; transition: 0.2s; color: white;
-      display: flex; justify-content: center; align-items: center; gap: 8px;
+      width: 100%; 
+      padding: 15px; 
+      font-size: 15px; 
+      font-weight: 600; 
+      border-radius: 12px; 
+      border: none; 
+      cursor: pointer; 
+      transition: all 0.2s ease; 
+      color: white;
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      gap: 8px;
+      font-family: 'Inter', sans-serif;
     }
-    button:active { transform: scale(0.97); }
+    button:active { 
+      transform: scale(0.98); 
+    }
     
-    #btnLogin { background: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+    /* Warna Tombol */
+    #btnLogin { 
+      background: #2563eb; 
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); 
+    }
     #btnLogin:hover { background: #1d4ed8; }
-    .btn-in { background: #10b981; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
-    .btn-out { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3); }
-    .logout { background: #64748b; width: auto; padding: 8px 16px; font-size: 13px; border-radius: 8px; }
     
-    /* INFO PROFIL & LOKASI */
-    .user-info { display: flex; justify-content: space-between; align-items: center; }
-    .user-info strong { font-size: 18px; color: #1e3a8a; }
-    .user-info small { display: block; font-size: 12px; color: #64748b; margin-top: 4px; }
+    .btn-in { 
+      background: #10b981; 
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); 
+    }
+    .btn-in:hover { background: #059669; }
     
-    #locationStatus { margin: 5px 0; font-size: 14px; font-weight: 700; color: #1e293b; }
-    #coords, #distance { margin: 4px 0; font-size: 12px; color: #64748b; }
-    .btn-refresh-loc { width: auto; padding: 8px 14px; font-size: 12px; background: #94a3b8; margin: 0; border-radius: 8px; }
+    .btn-out { 
+      background: #ef4444; 
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2); 
+    }
+    .btn-out:hover { background: #dc2626; }
+    
+    .logout { 
+      background: #f1f5f9; 
+      color: #64748b; 
+      width: auto; 
+      padding: 8px 16px; 
+      font-size: 13px; 
+      border-radius: 8px; 
+      font-weight: 500;
+    }
+    .logout:hover { background: #e2e8f0; color: #0f172a; }
+    
+    /* ========================================= */
+    /* 7. INFO PROFIL & LOKASI                   */
+    /* ========================================= */
+    .user-info { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      padding: 16px 20px; /* Padding lebih kecil untuk kartu profil */
+    }
+    .user-info strong { 
+      font-size: 18px; 
+      color: #0f172a; 
+      display: block;
+      margin-bottom: 2px;
+    }
+    .user-info small { 
+      display: block; 
+      font-size: 13px; 
+      color: #64748b; 
+    }
+    
+    #locationStatus { 
+      margin: 0 0 8px 0; 
+      font-size: 14px; 
+      font-weight: 600; 
+      color: #0f172a; 
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #coords, #distance { 
+      margin: 4px 0; 
+      font-size: 13px; 
+      color: #64748b; 
+      font-family: monospace; /* Agar angka sejajar rapi */
+    }
+    
+    .btn-refresh-loc { 
+      width: auto; 
+      padding: 8px 16px; 
+      font-size: 13px; 
+      background: #f1f5f9; 
+      color: #475569; 
+      margin: 0; 
+      border-radius: 8px; 
+      font-weight: 500;
+    }
+    .btn-refresh-loc:hover { background: #e2e8f0; }
 
-    /* RIWAYAT */
+    /* ========================================= */
+    /* 8. RIWAYAT ABSENSI                        */
+    /* ========================================= */
     .history-item { 
-      padding: 12px; margin-bottom: 10px; font-size: 13px; border-radius: 10px; 
-      border-left: 4px solid #64748b; background: #f8fafc;
+      padding: 16px; 
+      margin-bottom: 12px; 
+      font-size: 14px; 
+      border-radius: 12px; 
+      border: 1px solid #e2e8f0; 
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    .history-item.in { border-left-color: #10b981; }
-    .history-item.out { border-left-color: #f59e0b; }
+    .history-item.in { border-left: 4px solid #10b981; }
+    .history-item.out { border-left: 4px solid #f59e0b; }
+    
+    .history-item strong { font-weight: 600; color: #0f172a; }
+    .history-item small { color: #64748b; font-size: 12px; }
 
-    /* PESAN ERROR */
-    .error { color: #ef4444; font-size: 13px; margin-top: 10px; font-weight: 700; text-align: center; }
+    /* ========================================= */
+    /* 9. PESAN ERROR & PANDUAN                  */
+    /* ========================================= */
+    .error { 
+      color: #ef4444; 
+      font-size: 13px; 
+      margin-top: 12px; 
+      font-weight: 500; 
+      text-align: center; 
+      background: #fef2f2;
+      padding: 10px;
+      border-radius: 8px;
+      display: none; /* Sembunyikan jika kosong */
+    }
+    .error:not(:empty) { display: block; }
 
-    /* PANDUAN */
     .panduan { 
-      background: #eff6ff; border-left: 4px solid #3b82f6; 
-      padding: 12px; margin-bottom: 20px; border-radius: 8px; color: #1e293b;
+      background: #eff6ff; 
+      border: 1px solid #bfdbfe; 
+      padding: 16px; 
+      margin-bottom: 20px; 
+      border-radius: 12px; 
+      color: #1e3a8a;
     }
-    .panduan h4 { margin: 0 0 8px 0; color: #1d4ed8; font-size: 14px; }
-    .panduan ul { font-size: 12px; margin: 0; padding-left: 18px; line-height: 1.5; color: #475569; }
+    .panduan h4 { 
+      margin: 0 0 8px 0; 
+      font-size: 14px; 
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .panduan ul { 
+      font-size: 13px; 
+      margin: 0; 
+      padding-left: 20px; 
+      line-height: 1.6; 
+      color: #3b82f6; 
+    }
+    .panduan li { margin-bottom: 4px; }
+    .panduan li b { color: #1e3a8a; }
 
     /* UTILITY */
     .hidden { display: none !important; }
+
+    /* ========================================= */
+    /* 10. RESPONSIVE DESIGN (Layar Kecil)       */
+    /* ========================================= */
+    @media (max-width: 480px) {
+      .card { padding: 20px; }
+      .header h1 { font-size: 22px; }
+      body { padding: 16px 12px; }
+      .user-info { padding: 16px; }
+    }
   </style>
 </head>
 <body>
@@ -150,7 +319,7 @@
       <h2>Login Karyawan</h2>
       
       <div class="panduan">
-        <h4>📢 Panduan</h4>
+        <h4>📢 Panduan Singkat</h4>
         <ul>
           <li><b>Login:</b> Masukkan NIP dan password.</li>
           <li><b>Lokasi:</b> Pastikan GPS aktif di area kantor.</li>
@@ -159,7 +328,7 @@
       </div>
 
       <input type="text" id="nipInput" placeholder="Masukkan NIP" inputmode="numeric" />
-      <input type="password" id="password" placeholder="Password" />
+      <input type="password" id="password" placeholder="Masukkan Password" />
       <button id="btnLogin" onclick="login()">Masuk Sistem</button>
       <p id="loginError" class="error"></p>
     </section>
@@ -172,7 +341,7 @@
         <div>
           <strong id="userName">-</strong>
           <small id="userNip">-</small>
-          <div id="shiftInfo" style="font-size:12px; color:#64748b; margin-top:6px; font-weight:bold;">-</div>
+          <div id="shiftInfo" style="font-size:12px; color:#3b82f6; margin-top:6px; font-weight:600; background: #eff6ff; display: inline-block; padding: 2px 8px; border-radius: 4px;">-</div>
         </div>
         <button class="logout" onclick="logout()">Keluar</button>
       </div>
@@ -181,7 +350,7 @@
       <div class="card">
         <h2>Status Lokasi</h2>
         <p id="locationStatus">Mengambil lokasi...</p>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; background: #f8fafc; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0;">
           <div>
             <p id="coords">-</p>
             <p id="distance">-</p>
@@ -194,7 +363,7 @@
       <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
         <button id="btnCheckIn" class="btn-in" onclick="absen('in')">✅ Check-In</button>
         <button id="btnCheckOut" class="btn-out" onclick="absen('out')">🚪 Check-Out</button>
-        <p id="statusAbsenHariIni" style="text-align: center; font-size: 13px; font-weight: bold; color: #64748b; margin: 5px 0 0 0;">
+        <p id="statusAbsenHariIni" style="text-align: center; font-size: 13px; font-weight: 500; color: #64748b; margin: 8px 0 0 0;">
           Memeriksa status absen...
         </p>
       </div>
@@ -202,7 +371,7 @@
       <!-- Riwayat Absensi -->
       <div class="card">
         <h2>Riwayat Absensi</h2>
-        <div id="history" style="max-height: 220px; overflow-y: auto;">
+        <div id="history" style="max-height: 240px; overflow-y: auto; padding-right: 4px;">
           <p style="color:#64748b;font-size:13px">Memuat...</p>
         </div>
       </div>
