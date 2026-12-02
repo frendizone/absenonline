@@ -10,9 +10,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <style>
-    /* ========================================= */
-    /* 1. VARIABEL WARNA (LIGHT & DARK MODE)     */
-    /* ========================================= */
     :root {
       --bg-body: #f3f4f6;
       --bg-gradient: radial-gradient(at 0% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%);
@@ -29,7 +26,6 @@
       --table-hover: #f8fafc;
       --table-header-bg: #f8fafc;
     }
-
     body.dark-mode {
       --bg-body: #0f172a;
       --bg-gradient: radial-gradient(at 0% 0%, hsla(220, 50%, 15%, 1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(220, 50%, 15%, 1) 0, transparent 50%);
@@ -47,56 +43,40 @@
       --table-header-bg: #0f172a;
     }
 
-    * {
-      margin: 0; padding: 0; box-sizing: border-box;
-      font-family: 'Inter', sans-serif;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
     body, html { height: 100%; }
-
     body { 
-      font-size: 14px; 
-      color: var(--text-main);
-      background-color: var(--bg-body);
-      background-image: var(--bg-gradient);
-      background-attachment: fixed;
-      min-height: 100vh;
-      padding: 20px 16px;
-      display: flex;
-      justify-content: center;
-      transition: background-color 0.3s ease, color 0.3s ease;
+      font-size: 14px; color: var(--text-main);
+      background-color: var(--bg-body); background-image: var(--bg-gradient);
+      background-attachment: fixed; min-height: 100vh; padding: 20px 16px;
+      display: flex; justify-content: center; transition: background-color 0.3s ease, color 0.3s ease;
     }
-
     .app { width: 100%; max-width: 900px; margin: 0 auto; animation: fadeIn 0.4s ease-out; position: relative; }
-
-    /* Tombol Toggle Tema */
+    
     .theme-toggle {
-      position: absolute;
-      top: 10px;
-      right: 0;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      width: 40px; height: 40px;
-      border-radius: 50%;
+      position: absolute; top: 10px; right: 0;
+      background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
+      width: 40px; height: 40px; border-radius: 50%;
       display: flex; justify-content: center; align-items: center;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      transition: 0.2s;
-      z-index: 10;
+      cursor: pointer; box-shadow: var(--shadow); transition: 0.2s; z-index: 10;
     }
     .theme-toggle:hover { transform: scale(1.1); }
-
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Header & Tabs */
     .header { text-align: center; margin-bottom: 24px; padding-top: 10px; }
     .header h1 { color: var(--text-heading); font-size: 24px; margin: 0 0 12px 0; font-weight: 700; }
     
     .header-actions { display: flex; justify-content: center; gap: 10px; }
     .btn-header { text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; transition: 0.2s; border: none; cursor: pointer; }
+    
     .btn-home { background: var(--btn-secondary-bg); color: var(--btn-secondary-text); }
-    .btn-logout { background: #ef4444; color: #ffffff; }
+    .btn-home:hover { background: var(--border-color); }
+    
+    /* TOMBOL KELUAR (MERAH) */
+    .btn-logout { 
+      background: #ef4444; color: #ffffff; 
+      display: flex; align-items: center; gap: 6px; border: none;
+    }
     .btn-logout:hover { background: #dc2626; }
 
     .tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
@@ -107,7 +87,6 @@
     .tab-content { display: none; animation: fadeIn 0.3s ease-out; }
     .tab-content.active { display: block; }
 
-    /* Card & Form */
     .card { background: var(--bg-card); border: 1px solid var(--border-color); box-shadow: var(--shadow); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
     .card h2 { font-size: 18px; color: var(--text-heading); margin-top: 0; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 
@@ -120,10 +99,9 @@
     button:active { transform: scale(0.98); }
     .btn-primary { background: #2563eb; }
     .btn-primary:hover { background: #1d4ed8; }
-    
     .btn-export { background: #10b981; margin-bottom: 16px; width: auto; padding: 10px 16px; font-size: 13px; border-radius: 8px; }
+    .btn-export:hover { background: #059669; }
 
-    /* Tabel Data */
     .table-responsive { overflow-x: auto; margin-top: 10px; border-radius: 8px; border: 1px solid var(--border-color); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 600px; }
     th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
@@ -131,7 +109,6 @@
     tr:last-child td { border-bottom: none; }
     tr:hover { background: var(--table-hover); }
     
-    /* Badges */
     .badge { padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; text-transform: uppercase; letter-spacing: 0.5px; }
     .badge-in { background: #d1fae5; color: #065f46; }
     .badge-out { background: #fef3c7; color: #92400e; }
@@ -156,15 +133,21 @@
 </head>
 <body>
   <div class="app">
-    
-    <!-- TOMBOL TOGGLE TEMA -->
     <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
 
     <header class="header">
       <h1>👨‍💼 Dashboard Admin</h1>
       <div class="header-actions">
         <a href="index.html" class="btn-header btn-home">🏠 Halaman Utama</a>
-        <button class="btn-header btn-logout" onclick="logout()">Keluar</button>
+        <!-- TOMBOL KELUAR DENGAN ICON (MERAH) -->
+        <button class="btn-header btn-logout" onclick="logout()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          Keluar
+        </button>
       </div>
     </header>
 
@@ -257,35 +240,22 @@
         <p id="msgLembur" style="margin-top:12px; font-size:13px; font-weight:600;"></p>
       </div>
     </div>
-
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // ==========================================
-    // LOGIKA DARK MODE
-    // ==========================================
+    // --- LOGIKA DARK MODE ---
     const themeBtn = document.getElementById('themeBtn');
     const currentTheme = localStorage.getItem('theme');
-
-    if (currentTheme === 'dark') {
-      document.body.classList.add('dark-mode');
-      themeBtn.textContent = '☀️';
-    }
-
+    if (currentTheme === 'dark') { document.body.classList.add('dark-mode'); themeBtn.textContent = '☀️'; }
     function toggleTheme() {
       document.body.classList.toggle('dark-mode');
-      if (document.body.classList.contains('dark-mode')) {
-        localStorage.setItem('theme', 'dark');
-        themeBtn.textContent = '☀️';
-      } else {
-        localStorage.setItem('theme', 'light');
-        themeBtn.textContent = '🌙';
-      }
+      if (document.body.classList.contains('dark-mode')) { localStorage.setItem('theme', 'dark'); themeBtn.textContent = '☀️'; }
+      else { localStorage.setItem('theme', 'light'); themeBtn.textContent = '🌙'; }
     }
   </script>
   
-  <!-- SCRIPT SUPABASE (Sama seperti sebelumnya) -->
+  <!-- SCRIPT SUPABASE ADMIN (Sama seperti sebelumnya) -->
   <script>
     const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co"; // Sesuaikan
     const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB"; // Sesuaikan
@@ -312,7 +282,6 @@
 
     async function logout() { await db.auth.signOut(); location.href = "index.html"; }
 
-    // --- FUNGSI SUPABASE LAINNYA (Sama seperti versi admin sebelumnya) ---
     async function loadRekapAbsensi() {
       const { data, error } = await db.from("absensi").select("*, users(nama, nip, role)").order("waktu", { ascending: false }).limit(50);
       if (error) { document.getElementById("listAbsensi").innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Error: ${error.message}</td></tr>`; return; }
