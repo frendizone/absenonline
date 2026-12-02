@@ -8,111 +8,41 @@
   
   <style>
     /* ========================================= */
-    /* LATAR BELAKANG VEKTOR TEKNOLOGI 3D        */
+    /* RESET & BACKGROUND GAMBAR                 */
     /* ========================================= */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
     body { 
       font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       font-size: 14px; 
-      margin: 0;
-      padding: 0;
       color: #1e293b;
       min-height: 100vh;
-      background-color: #f4f9ff; /* Warna dasar biru sangat muda */
       
-      /* Pattern Vektor SVG (Kubus Isometrik & Garis Sirkuit) */
-      /* Reset dasar */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+      /* Setup Background Gambar */
+      background-image: url('https://i.pinimg.com/736x/98/d4/d4/98d4d43f3d7de7ca10071d8e65b2f22b.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      
+      /* Jika gambar gagal dimuat, warna ini yang muncul */
+      background-color: #1e3a8a; 
+    }
 
-body, html {
-    height: 100%;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-
-/* Container Utama */
-.tech-background {
-    position: relative;
-    width: 100%;
-    min-height: 100vh;
-    /* 1. Gradasi Warna Dasar (Biru Tua ke Putih Terang) */
-    background: linear-gradient(135deg, #005f9e 0%, #2b8dca 30%, #8bc4e8 60%, #f4f9fd 100%);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* 2. Pola Hexagon dan Sirkuit (Menggunakan SVG sebagai Background) */
-.tech-background::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0.4; /* Transparansi agar menyatu dengan gradasi */
-    
-    /* SVG Pattern: Hexagon + Garis Sirkuit */
-    background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.5'%3E%3Cpath d='M100 20 L160 50 L160 110 L100 140 L40 110 L40 50 Z' /%3E%3Cpath d='M100 140 L160 170 L160 230 L100 260 L40 230 L40 170 Z' /%3E%3Cpath d='M160 50 L220 20 L280 50 L280 110 L220 140 L160 110 Z' /%3E%3Cpath d='M40 50 L-20 20 L-80 50 L-80 110 L-20 140 L40 110 Z' /%3E%3C/g%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='100' cy='20' r='4'/%3E%3Ccircle cx='160' cy='50' r='4'/%3E%3Ccircle cx='160' cy='110' r='4'/%3E%3Ccircle cx='100' cy='140' r='4'/%3E%3Ccircle cx='40' cy='110' r='4'/%3E%3Ccircle cx='40' cy='50' r='4'/%3E%3C/g%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2'%3E%3Cpath d='M100 20 L100 0' /%3E%3Cpath d='M160 110 L200 110' /%3E%3Cpath d='M40 50 L0 50' /%3E%3C/g%3E%3C/svg%3E");
-    background-size: 200px 200px;
-    
-    /* Efek Masking agar pola memudar ke arah kanan */
-    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 80%);
-    mask-image: linear-gradient(to right, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 80%);
-    
-    z-index: 1;
-}
-
-/* 3. Efek Pendaran Cahaya (Glow) di kanan atas */
-.glow {
-    position: absolute;
-    top: -20%;
-    right: -10%;
-    width: 70%;
-    height: 100%;
-    background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 70%);
-    z-index: 2;
-    pointer-events: none;
-}
-
-/* 4. Elemen Dekorasi Tambahan (Garis horizontal bertitik) */
-.tech-background::after {
-    content: "";
-    position: absolute;
-    bottom: 15%;
-    right: 10%;
-    width: 300px;
-    height: 100px;
-    /* Membuat garis bertitik */
-    background-image: 
-        linear-gradient(to right, #fff 3px, transparent 3px),
-        linear-gradient(to bottom, #fff 3px, transparent 3px);
-    background-size: 15px 2px, 2px 100%;
-    background-position: 0 0, 0 0;
-    background-repeat: repeat-x, no-repeat;
-    opacity: 0.5;
-    z-index: 1;
-}
-
-/* Gaya Konten */
-.content {
-    position: relative;
-    z-index: 10; /* Pastikan konten di atas background */
-    text-align: center;
-    color: #1a365d;
-}
-
-.content h1 {
-    font-size: 3rem;
-    margin-bottom: 10px;
-}
-
-.content p {
-    font-size: 1.2rem;
-}
+    /* Overlay gelap transparan agar konten tetap terbaca */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.6); /* Warna hitam kebiruan transparan 60% */
+      z-index: -1;
     }
 
     /* Container Utama */
@@ -122,24 +52,27 @@ body, html {
       margin: 0 auto; 
       padding: 20px 15px; 
       box-sizing: border-box;
+      position: relative;
+      z-index: 1;
     }
 
     /* HEADER */
     .header { text-align: center; margin-bottom: 25px; padding-top: 10px; }
     .header h1 { 
-      color: #1e3a8a; /* Biru Gelap */
-      font-size: 24px; 
+      color: #ffffff; /* Putih agar kontras dengan background */
+      font-size: 26px; 
       margin: 0 0 5px 0; 
       font-weight: 800;
       letter-spacing: 0.5px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
     }
-    .header p { font-size: 15px; color: #64748b; margin: 0; font-weight: 600; letter-spacing: 1.5px; }
+    .header p { font-size: 15px; color: #e2e8f0; margin: 0; font-weight: 600; letter-spacing: 1.5px; }
 
     /* CARD (Kotak Putih Bersih) */
     .card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.08); /* Bayangan biru halus */
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); /* Bayangan lebih tegas */
       border-radius: 16px;
       padding: 20px;
       margin-bottom: 20px;
