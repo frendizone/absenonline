@@ -277,8 +277,7 @@ function renderLocation() {
   const dalam = jarak <= kantor.radius;
 
   document.getElementById("locationStatus").style.color = "inherit";
-  document.getElementById("coords").textContent =
-    `Lat: ${currentPos.lat.toFixed(6)}, Lng: ${currentPos.lng.toFixed(6)} (±${Math.round(currentPos.acc)}m)`;
+  
   document.getElementById("distance").textContent =
     `Jarak dari ${kantor.nama}: ${jarak.toFixed(0)}m ${dalam ? "✅" : "❌"}`;
   document.getElementById("locationStatus").textContent =
