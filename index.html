@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Manajemen - Sistem Absensi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Absensi GPS Karyawan</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,455 +14,234 @@
     /* VARIABEL WARNA (LIGHT & DARK MODE)        */
     /* ========================================= */
     :root {
-      --bg-body: #f0f4f8;
-      --bg-gradient: radial-gradient(circle at 50% 0%, #e0e7ff 0%, transparent 70%);
+      --bg-body: #f3f4f6;
+      --bg-gradient: radial-gradient(at 0% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%);
       --bg-card: #ffffff;
-      --text-main: #334155;
+      --text-main: #1e293b;
       --text-heading: #0f172a;
       --text-muted: #64748b;
-      --border-color: #f1f5f9;
+      --border-color: #e2e8f0;
       --input-bg: #f8fafc;
-      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
-      --shadow-card-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      --input-focus-bg: #ffffff;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
       --btn-secondary-bg: #f1f5f9;
       --btn-secondary-text: #475569;
-      --table-hover: #f8fafc;
-      --table-header-bg: #f8fafc;
     }
 
     body.dark-mode {
       --bg-body: #0f172a;
-      --bg-gradient: radial-gradient(circle at 50% 0%, #1e293b 0%, transparent 70%);
+      --bg-gradient: radial-gradient(at 0% 0%, hsla(220, 50%, 15%, 1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(220, 50%, 15%, 1) 0, transparent 50%);
       --bg-card: #1e293b;
       --text-main: #cbd5e1;
       --text-heading: #f8fafc;
       --text-muted: #94a3b8;
       --border-color: #334155;
       --input-bg: #0f172a;
-      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
-      --shadow-card-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+      --input-focus-bg: #0f172a;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
       --btn-secondary-bg: #334155;
       --btn-secondary-text: #cbd5e1;
-      --table-hover: #334155;
-      --table-header-bg: #0f172a;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-    body, html { min-height: 100%; }
+    body, html { height: 100%; }
 
     body { 
-      font-size: 13px; color: var(--text-main);
+      font-size: 14px; color: var(--text-main);
       background-color: var(--bg-body); background-image: var(--bg-gradient);
-      background-attachment: fixed; padding: 20px 16px;
-      display: flex; justify-content: center; transition: background 0.3s ease, color 0.3s ease;
+      background-attachment: fixed; min-height: 100vh;
+      display: flex; justify-content: center; align-items: flex-start;
+      padding: 20px 16px; transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    .app { width: 100%; max-width: 950px; margin: 0 auto; position: relative; }
+    .app { width: 100%; max-width: 420px; margin: 0 auto; animation: fadeIn 0.4s ease-out; position: relative; }
 
-    /* Header */
-    .header { text-align: center; margin-bottom: 25px; padding-top: 10px; position: relative; }
-    .header h1 { color: var(--text-heading); font-size: 24px; margin: 0 0 6px 0; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
-    .header p { font-size: 13px; color: var(--text-muted); margin: 0; font-weight: 500; }
-    
-    .header-actions { display: flex; justify-content: center; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
-    .btn-header { text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; transition: 0.2s; border: none; cursor: pointer; }
-    .btn-home { background: var(--btn-secondary-bg); color: var(--btn-secondary-text); }
-    .btn-home:hover { background: var(--border-color); }
-    .btn-shift { background: #3b82f6; color: white; }
-    .btn-logout { background: #ef4444; color: white; display: flex; align-items: center; gap: 6px; }
-    .btn-logout:hover { background: #dc2626; }
-
-    /* Tombol Tema */
     .theme-toggle {
       position: absolute; top: 0; right: 0;
       background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
-      width: 34px; height: 34px; border-radius: 50%;
+      width: 40px; height: 40px; border-radius: 50%;
       display: flex; justify-content: center; align-items: center;
-      cursor: pointer; box-shadow: var(--shadow-card); transition: 0.3s; z-index: 10;
+      cursor: pointer; box-shadow: var(--shadow); transition: 0.2s; z-index: 10;
     }
-    .theme-toggle:hover { transform: rotate(15deg) scale(1.1); }
+    .theme-toggle:hover { transform: scale(1.1); }
 
-    /* ========================================= */
-    /* DESAIN CARD                               */
-    /* ========================================= */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      box-shadow: var(--shadow-card);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 20px;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    @media (hover: hover) {
-      .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card-hover); }
-    }
-
-    /* Aksen Garis Atas Card */
-    .card::before {
-      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
-      background: linear-gradient(90deg, #3b82f6, #8b5cf6); opacity: 0.8;
-    }
-    .card.acc-green::before { background: linear-gradient(90deg, #10b981, #34d399); }
-    .card.acc-red::before { background: linear-gradient(90deg, #ef4444, #f87171); }
-    .card.acc-blue::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
-    
-    .card h2 { 
-      font-size: 15px; color: var(--text-heading); margin-top: 0; margin-bottom: 15px; 
-      font-weight: 700; display: flex; align-items: center; gap: 8px;
-      border-bottom: 1px solid var(--border-color); padding-bottom: 10px;
-    }
-
-    /* ========================================= */
-    /* TAB & SUB-TAB                             */
-    /* ========================================= */
-    .tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab-btn { padding: 12px 20px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-card); color: var(--text-muted); font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
-    .tab-btn:hover { background: var(--btn-secondary-bg); }
-    .tab-btn.active { background: #2563eb; color: #ffffff; border-color: #2563eb; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2); }
-    .tab-content { display: none; animation: fadeIn 0.3s ease-out; }
-    .tab-content.active { display: block; }
-
-    .sub-tabs { display: flex; gap: 15px; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
-    .sub-tab-btn { background: none; border: none; font-size: 14px; font-weight: 600; color: var(--text-muted); cursor: pointer; padding: 5px 10px; transition: 0.2s; }
-    .sub-tab-btn.active { color: #2563eb; border-bottom: 2px solid #2563eb; }
-    .sub-tab-content { display: none; }
-    .sub-tab-content.active { display: block; }
-
-    /* ========================================= */
-    /* FORM INPUT & BUTTON                       */
-    /* ========================================= */
-    .form-group { margin-bottom: 15px; }
-    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-main); }
-    input, select { width: 100%; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; background: var(--input-bg); color: var(--text-main); outline: none; transition: 0.2s; box-sizing: border-box; }
-    input:focus, select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); background: var(--bg-card); }
-    
-    button { padding: 12px 18px; font-size: 14px; font-weight: 600; border-radius: 10px; border: none; cursor: pointer; transition: 0.2s; color: white; display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; }
-    button:active { transform: scale(0.98); }
-    .btn-primary { background: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
-    .btn-primary:hover { background: #1d4ed8; }
-    .btn-export { background: #10b981; width: auto; padding: 10px 16px; font-size: 13px; border-radius: 8px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); margin-bottom: 10px; }
-    .btn-export:hover { background: #059669; }
-
-    /* ========================================= */
-    /* TABEL DATA                                */
-    /* ========================================= */
-    .table-responsive { overflow-x: auto; margin-top: 15px; border-radius: 12px; border: 1px solid var(--border-color); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 700px; }
-    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
-    th { background: var(--table-header-bg); color: var(--text-main); font-weight: 600; white-space: nowrap; }
-    tr:last-child td { border-bottom: none; }
-    tr:hover { background: var(--table-hover); }
-
-    /* Badges */
-    .badge-in { background: #d1fae5; color: #065f46; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
-    .badge-out { background: #fef3c7; color: #92400e; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
-    .badge-active { background: #dbeafe; color: #1e40af; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
-    .badge-reset { background: #fee2e2; color: #991b1b; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
-    .badge-pending_hr { background: #fef08a; color: #854d0e; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
-    .badge-pending_manager { background: #fed7aa; color: #9a3412; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
-    .badge-approved { background: #bbf7d0; color: #166534; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
-    .badge-rejected { background: #fecaca; color: #991b1b; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
-    .badge-bagian { background: #e0e7ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; display: inline-block; }
-
-    .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; margin: 0 4px 0 0; border-radius: 6px; }
-    .btn-reset { background: #f59e0b; }
-    .btn-edit { background: #3b82f6; }
-    .btn-delete { background: #ef4444; }
-    .btn-verify { background: #8b5cf6; }
-    .btn-approve { background: #10b981; }
-    .btn-reject { background: #ef4444; }
-
-    .info-absen { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
-    .info-absen span { display: inline-block; margin-right: 5px; }
-
-    /* Modal */
-    .modal { display: none; position: fixed; z-index: 999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.7); align-items: center; justify-content: center; backdrop-filter: blur(2px); }
-    .modal-content { background-color: var(--bg-card); padding: 24px; border-radius: 16px; width: 90%; max-width: 420px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); color: var(--text-main); }
-    .modal-content h2 { color: var(--text-heading); }
-
-    .hidden { display: none !important; }
-    
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-    @media (max-width: 600px) {
-      .header h1 { font-size: 20px; }
-      .card { padding: 16px; }
-      .tab-btn { padding: 10px 14px; font-size: 12px; }
-      .grid-2 { grid-template-columns: 1fr !important; }
+    .header { text-align: center; margin-bottom: 24px; padding-top: 10px; }
+    .header h1 { color: var(--text-heading); font-size: 24px; margin: 0 0 6px 0; font-weight: 700; }
+    .header p { font-size: 14px; color: var(--text-muted); margin: 0; font-weight: 500; }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      box-shadow: var(--shadow); border-radius: 16px; padding: 24px; margin-bottom: 16px;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .card h2 { 
+      font-size: 16px; color: var(--text-heading); margin-top: 0; margin-bottom: 20px; 
+      border-bottom: 1px solid var(--border-color); padding-bottom: 12px; font-weight: 600;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    input { 
+      width: 100%; padding: 14px 16px; margin-bottom: 16px; 
+      border: 1px solid var(--border-color); border-radius: 12px; font-size: 15px; 
+      background: var(--input-bg); color: var(--text-main); outline: none; transition: all 0.2s ease;
+    }
+    input:focus { border-color: #3b82f6; background: var(--input-focus-bg); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
+    
+    button { 
+      width: 100%; padding: 15px; font-size: 15px; font-weight: 600; 
+      border-radius: 12px; border: none; cursor: pointer; transition: all 0.2s ease; color: white;
+      display: flex; justify-content: center; align-items: center; gap: 8px;
+    }
+    button:active { transform: scale(0.98); }
+    
+    #btnLogin { background: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
+    #btnLogin:hover { background: #1d4ed8; }
+    .btn-in { background: #10b981; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); }
+    .btn-in:hover { background: #059669; }
+    .btn-out { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2); }
+    .btn-out:hover { background: #dc2626; }
+    
+    /* TOMBOL KELUAR (MERAH) */
+    .logout { 
+      background: #ef4444; color: #ffffff; 
+      width: auto; padding: 8px 12px; font-size: 13px; border-radius: 8px; font-weight: 500;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .logout:hover { background: #dc2626; }
+    
+    .user-info { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; }
+    .user-info strong { font-size: 18px; color: var(--text-heading); display: block; margin-bottom: 2px; }
+    .user-info small { display: block; font-size: 13px; color: var(--text-muted); }
+    
+    #locationStatus { margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: var(--text-heading); display: flex; align-items: center; gap: 6px; }
+    #coords, #distance { margin: 4px 0; font-size: 13px; color: var(--text-muted); font-family: monospace; }
+    
+    /* TOMBOL REFRESH (HIJAU) */
+    .btn-refresh-loc { 
+      width: auto; padding: 8px 16px; font-size: 13px; 
+      background: #10b981; color: #ffffff; margin: 0; border-radius: 8px; font-weight: 500;
+      display: flex; align-items: center; gap: 6px; border: none;
+    }
+    .btn-refresh-loc:hover { background: #059669; }
+
+    .history-item { 
+      padding: 16px; margin-bottom: 12px; font-size: 14px; border-radius: 12px; 
+      border: 1px solid var(--border-color); background: var(--bg-card);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .history-item.in { border-left: 4px solid #10b981; }
+    .history-item.out { border-left: 4px solid #f59e0b; }
+    .history-item strong { font-weight: 600; color: var(--text-heading); }
+    .history-item small { color: var(--text-muted); font-size: 12px; }
+
+    .error { 
+      color: #ef4444; font-size: 13px; margin-top: 12px; font-weight: 500; text-align: center; 
+      background: rgba(239, 68, 68, 0.1); padding: 10px; border-radius: 8px; display: none;
+    }
+    .error:not(:empty) { display: block; }
+
+    .panduan { 
+      background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); 
+      padding: 16px; margin-bottom: 20px; border-radius: 12px; color: var(--text-main);
+    }
+    .panduan h4 { margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: #3b82f6; display: flex; align-items: center; gap: 6px; }
+    .panduan ul { font-size: 13px; margin: 0; padding-left: 20px; line-height: 1.6; }
+    .panduan li { margin-bottom: 4px; }
+    .panduan li b { color: var(--text-heading); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 480px) {
+      .card { padding: 20px; }
+      .header h1 { font-size: 22px; }
+      body { padding: 16px 12px; }
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- TOMBOL TEMA -->
     <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
 
     <header class="header">
-      <h1>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="7" height="7"></rect>
-          <rect x="14" y="3" width="7" height="7"></rect>
-          <rect x="14" y="14" width="7" height="7"></rect>
-          <rect x="3" y="14" width="7" height="7"></rect>
+      <h1 style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+        <!-- LOGO SVG MAP PIN -->
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+          <circle cx="12" cy="10" r="3"></circle>
         </svg>
-        Dashboard Manajemen
+        Absensi Digital
       </h1>
-      <p id="infoRole">Memuat role...</p>
-      
-      <div class="header-actions">
-        <a href="index.html" class="btn-header btn-home">🏠 Halaman Utama</a>
-        <a href="kelola-shift.html" id="btnMenuShift" class="btn-header btn-shift">📅 Kelola Shift</a>
-        <button class="btn-header btn-logout" onclick="logout()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      <p id="clock">--:--:--</p>
+    </header>
+
+    <!-- LOGIN -->
+    <section id="loginSection" class="card">
+      <h2>Login Karyawan</h2>
+      <div class="panduan">
+        <h4>📢 Panduan Singkat</h4>
+        <ul>
+          <li><b>Login:</b> Masukkan NIP dan password.</li>
+          <li><b>Lokasi:</b> Pastikan GPS aktif di area kantor.</li>
+          <li><b>Keamanan:</b> 1 Akun hanya untuk 1 HP.</li>
+        </ul>
+      </div>
+      <input type="text" id="nipInput" placeholder="Masukkan NIP" inputmode="numeric" />
+      <input type="password" id="password" placeholder="Masukkan Password" />
+      <button id="btnLogin" onclick="login()">Masuk Sistem</button>
+      <p id="loginError" class="error"></p>
+    </section>
+
+    <!-- UTAMA -->
+    <section id="mainSection" class="hidden">
+      <div class="card user-info">
+        <div>
+          <strong id="userName">-</strong>
+          <small id="userNip">-</small>
+          <div id="shiftInfo" style="font-size:12px; color:#3b82f6; margin-top:6px; font-weight:600; background: rgba(59, 130, 246, 0.1); display: inline-block; padding: 2px 8px; border-radius: 4px;">-</div>
+        </div>
+        <!-- TOMBOL KELUAR DENGAN ICON -->
+        <button class="logout" onclick="logout()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
           Keluar
         </button>
       </div>
-    </header>
 
-    <!-- NAVIGASI TAB -->
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('tabRekap', this)">📋 Rekap</button>
-      <button class="tab-btn" id="tabMenuKaryawan" onclick="switchTab('tabKaryawan', this)">👥 Karyawan</button>
-      <button class="tab-btn" onclick="switchTab('tabManual', this)">✍️ Koreksi</button>
-      <button class="tab-btn" onclick="switchTab('tabLembur', this)">⏱️ Lembur</button>
-    </div>
-
-    <!-- TAB 1: REKAP -->
-    <div id="tabRekap" class="tab-content active">
-      <div class="card acc-blue">
-        <h2>Rekap Absensi</h2>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px;">
-          <input type="date" id="rekapDari" style="width:auto; margin:0; flex:1; min-width:130px;" />
-          <input type="date" id="rekapSampai" style="width:auto; margin:0; flex:1; min-width:130px;" />
-          <select id="filterStatusAbsen" style="width:auto; margin:0; flex:1; min-width:150px;">
-            <option value="all">Semua Status</option>
-            <option value="terlambat">Hanya Terlambat</option>
-            <option value="cepat">Hanya Pulang Cepat</option>
-          </select>
-          <button class="btn-export" style="margin:0;" onclick="loadRekapAbsensi()">🔍 Filter</button>
-          <button class="btn-export" style="margin:0; background:#0284c7;" onclick="exportCSV()">📥 CSV</button>
-        </div>
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>Waktu</th>
-                <th>Nama</th>
-                <th>Bagian</th>
-                <th>NIP</th>
-                <th>Tipe & Status</th>
-                <th>Jarak</th>
-              </tr>
-            </thead>
-            <tbody id="listAbsensi">
-              <tr><td colspan="6" style="text-align:center;">Memuat data...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 2: KARYAWAN -->
-    <div id="tabKaryawan" class="tab-content">
-      <div id="formTambahKaryawan" class="card acc-green">
-        <h2>Tambah Karyawan Baru</h2>
-        <div class="grid-2">
-          <div class="form-group">
-            <label>NIP</label>
-            <input type="text" id="newNip" placeholder="Contoh: 1002" />
+      <div class="card">
+        <h2>Status Lokasi</h2>
+        <p id="locationStatus">Mengambil lokasi...</p>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; background: var(--input-bg); padding: 12px; border-radius: 12px; border: 1px solid var(--border-color);">
+          <div>
+            <p id="coords">-</p>
+            <p id="distance">-</p>
           </div>
-          <div class="form-group">
-            <label>Nama Lengkap</label>
-            <input type="text" id="newNama" placeholder="Contoh: Budi" />
-          </div>
+          <!-- TOMBOL REFRESH HIJAU -->
+          <button onclick="getLocation()" class="btn-refresh-loc">🔄 Refresh</button>
         </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label>Bagian / Departemen</label>
-            <input type="text" id="newBagian" placeholder="Contoh: Produksi A / HRD" />
-          </div>
-          <div class="form-group">
-            <label>Level / Jabatan</label>
-            <select id="newRole">
-              <option value="staff">Staff</option>
-              <option value="karyawan produksi">Karyawan Produksi</option>
-              <option value="kepala produksi">Kepala Produksi</option>
-              <option value="manager">Manager</option>
-              <option value="hr">HRD</option>
-              <option value="admin">Admin IT</option>
-            </select>
-          </div>
-        </div>
-        <button onclick="tambahKaryawan()" id="btnSimpan" class="btn-primary">Simpan Karyawan</button>
-        <p id="statusMsg" style="margin-top:10px; font-size:13px; font-weight:600;"></p>
       </div>
 
-      <div class="card acc-green">
-        <h2>Daftar Karyawan & Status Perangkat</h2>
-        <div style="display:flex; gap:10px; margin-bottom:15px; align-items:center;">
-          <label style="font-size:13px; font-weight:600; white-space:nowrap;">Filter Bagian:</label>
-          <select id="filterBagian" onchange="loadDaftarKaryawan()" style="width:auto; margin:0; padding:8px; flex:1;">
-            <option value="all">-- Semua Bagian --</option>
-          </select>
-        </div>
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>NIP</th>
-                <th>Nama</th>
-                <th>Bagian</th>
-                <th>Jabatan</th>
-                <th>Status HP</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="listKaryawan">
-              <tr><td colspan="6" style="text-align:center;">Memuat...</td></tr>
-            </tbody>
-          </table>
-        </div>
+      <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+        <button id="btnCheckIn" class="btn-in" onclick="absen('in')">✅ Check-In</button>
+        <button id="btnCheckOut" class="btn-out" onclick="absen('out')">🚪 Check-Out</button>
+        <p id="statusAbsenHariIni" style="text-align: center; font-size: 13px; font-weight: 500; color: var(--text-muted); margin: 8px 0 0 0;">Memeriksa status absen...</p>
       </div>
-    </div>
 
-    <!-- TAB 3: KOREKSI MANUAL -->
-    <div id="tabManual" class="tab-content">
-      <div class="card acc-red">
-        <h2>Input Absen Manual</h2>
-        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">Gunakan ini jika karyawan lupa Check-In/Out.</p>
-        <div class="form-group">
-          <label>Pilih Karyawan</label>
-          <select id="manualUserId"><option value="">-- Pilih Karyawan --</option></select>
-        </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label>Tipe Absen</label>
-            <select id="manualType">
-              <option value="in">Check-In (Masuk)</option>
-              <option value="out">Check-Out (Pulang)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Waktu Absen</label>
-            <input type="datetime-local" id="manualTime" />
-          </div>
-        </div>
-        <button onclick="simpanAbsenManual()" id="btnManual" style="background: #8b5cf6; box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);">Simpan Data Manual</button>
-        <p id="msgManual" style="margin-top:10px; font-size:13px; font-weight:600;"></p>
-      </div>
-    </div>
-
-    <!-- TAB 4: LEMBUR -->
-    <div id="tabLembur" class="tab-content">
-      <div class="card acc-blue">
-        <div class="sub-tabs">
-          <button class="sub-tab-btn active" onclick="switchSubTab('subPengajuan', this)">📝 Pengajuan</button>
-          <button class="sub-tab-btn" onclick="switchSubTab('subApproval', this); loadApprovalLembur();">✅ Verifikasi & Approval</button>
-        </div>
-
-        <div id="subPengajuan" class="sub-tab-content active">
-          <h2>Form Pengajuan Lembur</h2>
-          <div class="grid-2">
-            <div class="form-group">
-              <label>Tanggal Lembur</label>
-              <input type="date" id="lemburTanggal" onchange="loadKaryawanLembur()" />
-            </div>
-            <div class="form-group">
-              <label>Durasi (Jam)</label>
-              <input type="number" id="lemburDurasi" placeholder="Contoh: 2" min="1" max="12" />
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Pilih Karyawan (Bisa pilih lebih dari 1)</label>
-            <div id="listKaryawanLembur" style="border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; max-height: 200px; overflow-y: auto; background: var(--input-bg);">
-              <p style="font-size: 13px; color: var(--text-muted); text-align:center;">Pilih tanggal terlebih dahulu...</p>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Keterangan Pekerjaan Lembur</label>
-            <input type="text" id="lemburKet" placeholder="Contoh: Kejar target order A" />
-          </div>
-          <button onclick="ajukanLembur()" id="btnLembur" class="btn-primary">Ajukan Lembur</button>
-          <p id="msgLembur" style="margin-top:10px; font-size:13px; font-weight:600;"></p>
-        </div>
-
-        <div id="subApproval" class="sub-tab-content">
-          <h2>Verifikasi & Persetujuan Lembur</h2>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px;">
-            <select id="filterStatusLembur" onchange="loadApprovalLembur()" style="width:auto; margin:0; flex:1;">
-              <option value="all">Semua Status</option>
-              <option value="pending_hr">Menunggu HRD</option>
-              <option value="pending_manager">Menunggu Manager</option>
-              <option value="approved">Disetujui</option>
-              <option value="rejected">Ditolak</option>
-            </select>
-            <button class="btn-export" style="margin:0; background:#0284c7;" onclick="exportCSVLembur()">📥 CSV Lembur</button>
-          </div>
-          
-          <div class="table-responsive">
-            <table>
-              <thead>
-                <tr>
-                  <th>Tanggal & Durasi</th>
-                  <th>Nama Karyawan</th>
-                  <th>Data Absensi (Verifikasi)</th>
-                  <th>Status</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="listApprovalLembur">
-                <tr><td colspan="5" style="text-align:center;">Memuat data...</td></tr>
-              </tbody>
-            </table>
-          </div>
+      <div class="card">
+        <h2>Riwayat Absensi</h2>
+        <div id="history" style="max-height: 240px; overflow-y: auto; padding-right: 4px;">
+          <p style="color:var(--text-muted);font-size:13px">Memuat...</p>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- MODAL EDIT KARYAWAN -->
-  <div id="modalEditKaryawan" class="modal">
-    <div class="modal-content">
-      <h2 style="margin-top:0; margin-bottom:20px;">Edit Data Karyawan</h2>
-      <input type="hidden" id="editUserId" />
-      <div class="form-group">
-        <label>NIP</label>
-        <input type="text" id="editNip" />
-      </div>
-      <div class="form-group">
-        <label>Nama Lengkap</label>
-        <input type="text" id="editNama" />
-      </div>
-      <div class="form-group">
-        <label>Bagian / Departemen</label>
-        <input type="text" id="editBagian" />
-      </div>
-      <div class="form-group">
-        <label>Level / Jabatan</label>
-        <select id="editRole">
-          <option value="staff">Staff</option>
-          <option value="karyawan produksi">Karyawan Produksi</option>
-          <option value="kepala produksi">Kepala Produksi</option>
-          <option value="manager">Manager</option>
-          <option value="hr">HRD</option>
-          <option value="admin">Admin IT</option>
-        </select>
-      </div>
-      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:25px;">
-        <button onclick="tutupModalEdit()" style="background:var(--btn-secondary-bg); color:var(--btn-secondary-text); width:auto;">Batal</button>
-        <button onclick="simpanEditKaryawan()" class="btn-primary" style="width:auto;" id="btnSimpanEdit">Simpan</button>
-      </div>
-    </div>
+    </section>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // Logika Dark Mode
     const themeBtn = document.getElementById('themeBtn');
     const currentTheme = localStorage.getItem('theme');
     if (currentTheme === 'dark') { document.body.classList.add('dark-mode'); themeBtn.textContent = '☀️'; }
@@ -472,489 +251,6 @@
       else { localStorage.setItem('theme', 'light'); themeBtn.textContent = '🌙'; }
     }
   </script>
-  
-  <script>
-    // ==========================================
-    // LOGIKA APLIKASI (TIDAK DIUBAH)
-    // ==========================================
-    const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB";
-    const NIP_DOMAIN = "agungtex.com";
-
-    const { createClient } = supabase;
-    const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
-    
-    let dataAbsensi = [];
-    let dataLembur = [];
-    let allKaryawan = [];
-    let currentAdminRole = "";
-    let currentAdminId = "";
-
-    (function initFilter() {
-      const today = new Date();
-      const weekAgo = new Date(); weekAgo.setDate(today.getDate() - 7);
-      document.getElementById("rekapDari").value = weekAgo.toISOString().split("T")[0];
-      document.getElementById("rekapSampai").value = today.toISOString().split("T")[0];
-    })();
-
-    db.auth.getSession().then(async ({ data: { session } }) => {
-      if (!session) return (location.href = "index.html");
-      
-      const { data: profile } = await db.from("users").select("role, nama").eq("id", session.user.id).single();
-      
-      const allowedRoles = ["admin", "hr", "manager", "kepala produksi"];
-      if (!profile || !allowedRoles.includes(profile.role)) {
-        alert("Akses Ditolak! Anda bukan Atasan/Admin/HRD."); 
-        return (location.href = "index.html");
-      }
-      
-      currentAdminRole = profile.role;
-      currentAdminId = session.user.id;
-      
-      let roleLabel = profile.role.toUpperCase();
-      if (roleLabel === "HR") roleLabel = "HRD";
-      document.getElementById("infoRole").textContent = `Login sebagai: ${profile.nama} (${roleLabel})`;
-
-      if (currentAdminRole === 'kepala produksi') {
-        document.getElementById("tabMenuKaryawan").style.display = "none";
-      }
-      
-      loadRekapAbsensi();
-      
-      if (currentAdminRole === 'admin' || currentAdminRole === 'hr') {
-        loadDaftarKaryawan(false); 
-      } else {
-        loadDaftarKaryawan(true); 
-      }
-      
-      loadDropdownKaryawan();
-    });
-
-    function switchTab(tabId, btnElement) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      btnElement.classList.add('active');
-    }
-
-    function switchSubTab(tabId, btnElement) {
-      document.querySelectorAll('.sub-tab-content').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.sub-tab-btn').forEach(el => el.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      btnElement.classList.add('active');
-    }
-
-    async function logout() { await db.auth.signOut(); location.href = "index.html"; }
-
-    // --- TAB 1: REKAP ABSENSI ---
-    async function loadRekapAbsensi() {
-      const dari = document.getElementById("rekapDari").value;
-      const sampai = document.getElementById("rekapSampai").value;
-      const filterStatus = document.getElementById("filterStatusAbsen").value;
-
-      let query = db.from("absensi").select("*, users(nama, nip, role, bagian)").order("waktu", { ascending: false }).limit(1000);
-      if (dari) query = query.gte("waktu", new Date(`${dari}T00:00:00+07:00`).toISOString());
-      if (sampai) query = query.lte("waktu", new Date(`${sampai}T23:59:59.999+07:00`).toISOString());
-
-      const { data, error } = await query;
-      if (error) { document.getElementById("listAbsensi").innerHTML = `<tr><td colspan="6" style="color:red">Error: ${error.message}</td></tr>`; return; }
-
-      let filteredData = data || [];
-      if (filterStatus === "terlambat") filteredData = filteredData.filter(h => h.status_masuk === 'Terlambat');
-      else if (filterStatus === "cepat") filteredData = filteredData.filter(h => h.status_pulang === 'Pulang Cepat');
-
-      dataAbsensi = filteredData; 
-      const tbody = document.getElementById("listAbsensi");
-      if (dataAbsensi.length === 0) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Tidak ada data.</td></tr>`; return; }
-
-      tbody.innerHTML = dataAbsensi.map(h => `
-        <tr>
-          <td>${new Date(h.waktu).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}</td>
-          <td><strong>${h.users?.nama || '-'}</strong></td>
-          <td><span class="badge-bagian">${h.users?.bagian || 'Umum'}</span></td>
-          <td>${h.users?.nip || '-'}</td>
-          <td>
-            <span class="${h.type === 'in' ? 'badge-in' : 'badge-out'}">${h.type === 'in' ? 'MASUK' : 'KELUAR'}</span>
-            ${h.status_masuk === 'Terlambat' ? `<br><span style="font-size:10px; background:#ef4444; color:white; padding:2px 6px; border-radius:4px; margin-top:4px; display:inline-block;">⚠️ Telat (${h.menit_terlambat || 0} mnt)</span>` : ''}
-            ${h.status_pulang === 'Pulang Cepat' ? `<br><span style="font-size:10px; background:#f59e0b; color:white; padding:2px 6px; border-radius:4px; margin-top:4px; display:inline-block;">⚠️ Cepat (${h.menit_pulang_cepat || 0} mnt)</span>` : ''}
-            ${h.input_by === 'Admin' ? '<br><span style="font-size:10px; background:#8b5cf6; color:white; padding:2px 6px; border-radius:4px; margin-top:4px; display:inline-block;">Manual</span>' : ''}
-          </td>
-          <td>${h.jarak} m</td>
-        </tr>
-      `).join("");
-    }
-
-    function escapeCSV(val) { return '"' + String(val ?? '').replace(/"/g, '""') + '"'; }
-
-    function exportCSV() {
-      if (dataAbsensi.length === 0) return alert("Tidak ada data");
-      let csv = "Waktu,Nama,Bagian,NIP,Jabatan,Tipe,Status Masuk,Menit Terlambat,Status Pulang,Menit Cepat,Jarak (m),Kantor\n";
-      dataAbsensi.forEach(h => {
-        const waktu = new Date(h.waktu).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }).replace(/,/g, "");
-        csv += [escapeCSV(waktu), escapeCSV(h.users?.nama), escapeCSV(h.users?.bagian || 'Umum'), escapeCSV(h.users?.nip), escapeCSV(h.users?.role), escapeCSV(h.type), escapeCSV(h.status_masuk || "-"), escapeCSV(h.menit_terlambat || 0), escapeCSV(h.status_pulang || "-"), escapeCSV(h.menit_pulang_cepat || 0), escapeCSV(h.jarak), escapeCSV(h.kantor)].join(",") + "\n";
-      });
-      const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement("a"); link.setAttribute("href", URL.createObjectURL(blob));
-      link.setAttribute("download", `rekap_absensi_${new Date().toISOString().split('T')[0]}.csv`); link.click();
-    }
-
-    // --- TAB 2: KARYAWAN ---
-    async function loadDaftarKaryawan(isReadOnly = false) {
-      const { data } = await db.from("users").select("*").order("bagian").order("nama");
-      const tbody = document.getElementById("listKaryawan");
-      
-      if (isReadOnly || (currentAdminRole !== 'admin' && currentAdminRole !== 'hr')) {
-        document.getElementById("formTambahKaryawan").style.display = "none";
-      }
-
-      if (!data || data.length === 0) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Belum ada karyawan.</td></tr>`; return; }
-
-      allKaryawan = data; 
-      const selectBagian = document.getElementById("filterBagian");
-      const currentVal = selectBagian.value;
-      const uniqueBagian = [...new Set(data.map(u => u.bagian || 'Umum'))];
-      
-      selectBagian.innerHTML = `<option value="all">-- Semua Bagian --</option>` + uniqueBagian.map(b => `<option value="${b}">${b}</option>`).join("");
-      if (currentVal !== "all" && uniqueBagian.includes(currentVal)) selectBagian.value = currentVal;
-      else selectBagian.value = "all";
-
-      renderTabelKaryawan(allKaryawan);
-    }
-
-    function renderTabelKaryawan(data) {
-      const filterBagian = document.getElementById("filterBagian").value;
-      let filtered = data;
-      if (filterBagian !== "all") filtered = data.filter(u => (u.bagian || 'Umum') === filterBagian);
-
-      const tbody = document.getElementById("listKaryawan");
-      if (filtered.length === 0) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Tidak ada karyawan di bagian ini.</td></tr>`; return; }
-
-      tbody.innerHTML = filtered.map(u => {
-        let aksi = "-";
-        // Hanya Admin & HR yang bisa edit/hapus
-        if (currentAdminRole === 'admin' || currentAdminRole === 'hr') {
-          aksi = `
-            <button class="btn-sm btn-edit" onclick="bukaModalEdit('${u.id}', '${u.nip}', '${u.nama}', '${u.role}', '${u.bagian || ''}')">Edit</button>
-            <button class="btn-sm btn-reset" onclick="resetDevice('${u.id}', '${u.nama}')">Reset HP</button>
-            <button class="btn-sm btn-delete" onclick="hapusKaryawan('${u.id}', '${u.nama}')">Hapus</button>
-          `;
-        }
-        return `
-          <tr>
-            <td><strong>${u.nip}</strong></td>
-            <td>${u.nama}</td>
-            <td><span class="badge-bagian">${u.bagian || 'Umum'}</span></td>
-            <td style="text-transform: capitalize;">${u.role}</td>
-            <td>${u.device_id ? `<span class="badge-active">🔒 Terkunci</span>` : `<span class="badge-reset">🔓 Belum Login</span>`}</td>
-            <td>${aksi}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    document.getElementById("filterBagian").addEventListener("change", () => { renderTabelKaryawan(allKaryawan); });
-
-    async function tambahKaryawan() {
-      if (currentAdminRole !== 'admin' && currentAdminRole !== 'hr') return alert("Hanya Admin/HRD yang bisa menambah karyawan.");
-      const nip = document.getElementById("newNip").value.trim();
-      const nama = document.getElementById("newNama").value.trim();
-      const bagian = document.getElementById("newBagian").value.trim() || "Umum";
-      const role = document.getElementById("newRole").value;
-      const btn = document.getElementById("btnSimpan"); const msg = document.getElementById("statusMsg");
-      if (!nip || !nama) return alert("NIP dan Nama wajib diisi!");
-      btn.disabled = true; btn.textContent = "Memproses..."; msg.textContent = "";
-
-      try {
-        const { data: adminSession } = await db.auth.getSession();
-        const { data: authData, error: authError } = await db.auth.signUp({ email: `${nip}@${NIP_DOMAIN}`, password: "123456" });
-        if (authError) throw new Error(authError.message);
-        await db.auth.setSession({ access_token: adminSession.session.access_token, refresh_token: adminSession.session.refresh_token });
-        const { error: dbError } = await db.from("users").insert({ id: authData.user.id, nip, nama, bagian, role, email: `${nip}@${NIP_DOMAIN}` });
-        if (dbError) throw new Error(dbError.message);
-
-        msg.style.color = "green"; msg.innerHTML = `✅ Berhasil! Password: <b>123456</b>`;
-        document.getElementById("newNip").value = ""; document.getElementById("newNama").value = ""; document.getElementById("newBagian").value = "";
-        loadDaftarKaryawan(); loadDropdownKaryawan();
-      } catch (error) {
-        msg.style.color = "red"; msg.textContent = "❌ " + error.message;
-      } finally { btn.disabled = false; btn.textContent = "Simpan Karyawan"; }
-    }
-
-    function bukaModalEdit(id, nip, nama, role, bagian) {
-      if (currentAdminRole !== 'admin' && currentAdminRole !== 'hr') return;
-      document.getElementById("editUserId").value = id;
-      document.getElementById("editNip").value = nip;
-      document.getElementById("editNama").value = nama;
-      document.getElementById("editRole").value = role;
-      document.getElementById("editBagian").value = bagian;
-      document.getElementById("modalEditKaryawan").style.display = "flex";
-    }
-
-    function tutupModalEdit() { document.getElementById("modalEditKaryawan").style.display = "none"; }
-
-    async function simpanEditKaryawan() {
-      if (currentAdminRole !== 'admin' && currentAdminRole !== 'hr') return alert("Hanya Admin/HRD yang bisa mengedit.");
-      const id = document.getElementById("editUserId").value;
-      const nip = document.getElementById("editNip").value.trim();
-      const nama = document.getElementById("editNama").value.trim();
-      const role = document.getElementById("editRole").value;
-      const bagian = document.getElementById("editBagian").value.trim() || "Umum";
-      const btn = document.getElementById("btnSimpanEdit");
-      if (!nip || !nama) return alert("NIP dan Nama tidak boleh kosong!");
-      btn.disabled = true; btn.textContent = "Menyimpan...";
-      
-      const { error } = await db.from("users").update({ nip, nama, role, bagian }).eq("id", id);
-      btn.disabled = false; btn.textContent = "Simpan Perubahan";
-      if (error) alert("Gagal menyimpan: " + error.message);
-      else {
-        alert("✅ Data karyawan berhasil diperbarui!");
-        tutupModalEdit(); loadDaftarKaryawan(); loadDropdownKaryawan();
-      }
-    }
-
-    async function resetDevice(userId, nama) {
-      if (currentAdminRole !== 'admin' && currentAdminRole !== 'hr') return;
-      if (!confirm(`Reset kuncian HP untuk ${nama}?`)) return;
-      const { error } = await db.from("users").update({ device_id: null }).eq("id", userId);
-      if (error) return alert("Gagal: " + error.message);
-      alert("✅ Berhasil di-reset!"); loadDaftarKaryawan();
-    }
-
-    async function hapusKaryawan(userId, nama) {
-      if (currentAdminRole !== 'admin' && currentAdminRole !== 'hr') return alert("Hanya Admin/HRD yang bisa menghapus.");
-      if (!confirm(`⚠️ Hapus permanen karyawan ${nama}?\n\nCatatan: akun login (auth) tidak otomatis terhapus.`)) return;
-      const { error } = await db.from("users").delete().eq("id", userId);
-      if (error) return alert("Gagal: " + error.message);
-      alert("🗑️ Berhasil dihapus."); loadDaftarKaryawan(); loadDropdownKaryawan();
-    }
-
-    // --- TAB 3: KOREKSI MANUAL ---
-    async function loadDropdownKaryawan() {
-      const { data } = await db.from("users").select("id, nama, nip, bagian").order("nama");
-      const select = document.getElementById("manualUserId");
-      if (data) {
-        select.innerHTML = `<option value="">-- Pilih Karyawan --</option>` + data.map(u => `<option value="${u.id}">${u.nama} - ${u.bagian || 'Umum'} (${u.nip})</option>`).join("");
-      }
-    }
-
-    async function simpanAbsenManual() {
-      const uid = document.getElementById("manualUserId").value;
-      const type = document.getElementById("manualType").value;
-      const waktu = document.getElementById("manualTime").value;
-      const btn = document.getElementById("btnManual"); const msg = document.getElementById("msgManual");
-      if (!uid || !waktu) return alert("Pilih karyawan dan waktu!");
-      btn.disabled = true; btn.textContent = "Menyimpan...";
-
-      const { data: kantor } = await db.from("kantor").select("nama").eq("id", 1).single();
-      const { error } = await db.from("absensi").insert({
-        uid, type, waktu: new Date(waktu).toISOString(), lat: 0, lng: 0, jarak: 0,
-        kantor: kantor?.nama || "Kantor", input_by: "Admin", 
-        status_masuk: type === "in" ? "Tepat Waktu" : null, menit_terlambat: 0,
-        status_pulang: type === "out" ? "Tepat Waktu" : null, menit_pulang_cepat: 0
-      });
-
-      btn.disabled = false; btn.textContent = "Simpan Data Manual";
-      if (error) { msg.style.color = "red"; msg.textContent = "❌ " + error.message; }
-      else { msg.style.color = "green"; msg.textContent = "✅ Tersimpan!"; document.getElementById("manualTime").value = ""; loadRekapAbsensi(); }
-    }
-
-    // --- TAB 4A: LEMBUR (PENGAJUAN) ---
-    async function loadKaryawanLembur() {
-      const tgl = document.getElementById("lemburTanggal").value;
-      const container = document.getElementById("listKaryawanLembur");
-      if (!tgl) return;
-      container.innerHTML = "<p style='font-size:13px;'>Mencari...</p>";
-
-      const { data: users } = await db.from("users").select("id, nama, nip, bagian").in("role", ["staff", "karyawan produksi", "kepala produksi"]);
-      const start = new Date(`${tgl}T00:00:00+07:00`).toISOString();
-      const end   = new Date(`${tgl}T23:59:59.999+07:00`).toISOString();
-      const { data: absensi } = await db.from("absensi").select("uid, waktu").eq("type", "out").gte("waktu", start).lte("waktu", end);
-
-      const map = {};
-      absensi?.forEach(a => { map[a.uid] = new Date(a.waktu).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit', timeZone: "Asia/Jakarta" }); });
-
-      users.sort((a, b) => (a.bagian || 'Umum').localeCompare(b.bagian || 'Umum'));
-
-      container.innerHTML = (users || []).map(u => `
-        <label style="display: flex; align-items: center; gap: 10px; padding: 8px; border-bottom: 1px solid #e2e8f0; cursor: pointer;">
-          <input type="checkbox" value="${u.id}" class="cb-lembur" style="width: auto; margin:0;">
-          <div style="flex: 1;">
-            <strong>${u.nama}</strong> <span class="badge-bagian" style="font-size:10px;">${u.bagian || 'Umum'}</span><br>
-            <small style="color: ${map[u.id] ? '#059669' : '#ef4444'};">${map[u.id] ? `✅ Out: ${map[u.id]}` : '❌ Belum Check-Out'}</small>
-          </div>
-        </label>
-      `).join("");
-    }
-
-    async function ajukanLembur() {
-      if (currentAdminRole !== 'kepala produksi' && currentAdminRole !== 'admin') {
-        return alert("Hanya Kepala Produksi atau Admin yang dapat mengajukan lembur.");
-      }
-
-      const tgl = document.getElementById("lemburTanggal").value;
-      const durasi = document.getElementById("lemburDurasi").value;
-      const ket = document.getElementById("lemburKet").value.trim();
-      const checkboxes = document.querySelectorAll(".cb-lembur:checked");
-      if (!tgl || !durasi || checkboxes.length === 0) return alert("Lengkapi tanggal, durasi, dan minimal pilih 1 karyawan!");
-      
-      const btn = document.getElementById("btnLembur"); 
-      btn.disabled = true; btn.textContent = "Memproses...";
-
-      // Status awal sekarang adalah pending_hr
-      const dataLemburInsert = Array.from(checkboxes).map(cb => ({
-        tanggal: tgl, uid: cb.value, durasi_jam: parseFloat(durasi), keterangan: ket, status: "pending_hr"
-      }));
-
-      const { error } = await db.from("lembur").insert(dataLemburInsert);
-      btn.disabled = false; btn.textContent = "Ajukan Lembur";
-      
-      if (error) alert("Gagal: " + error.message);
-      else { 
-        alert("✅ Pengajuan terkirim! Menunggu verifikasi HRD."); 
-        document.querySelectorAll(".cb-lembur:checked").forEach(cb => cb.checked = false);
-        document.getElementById("lemburKet").value = "";
-        document.getElementById("lemburDurasi").value = "";
-        loadKaryawanLembur(); 
-      }
-    }
-
-    // --- TAB 4B: LEMBUR (VERIFIKASI HRD & APPROVAL MANAGER) ---
-    async function loadApprovalLembur() {
-      const filter = document.getElementById("filterStatusLembur").value;
-      const tbody = document.getElementById("listApprovalLembur");
-      tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>Memuat...</td></tr>";
-
-      let query = db.from("lembur").select("*, users!uid(nama, nip, bagian)").order("tanggal", { ascending: false });
-      if (filter !== "all") query = query.eq("status", filter);
-
-      const { data, error } = await query;
-      if (error) { tbody.innerHTML = `<tr><td colspan='5' style='color:red; text-align:center;'>Error: ${error.message}</td></tr>`; return; }
-      
-      dataLembur = data || [];
-      if (dataLembur.length === 0) { tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>Tidak ada data lembur.</td></tr>"; return; }
-
-      // Loop data lembur, dan tarik data absensi untuk verifikasi HR
-      for (let i = 0; i < dataLembur.length; i++) {
-        let l = dataLembur[i];
-        
-        // Cari data absensi (Check-In & Check-Out) pada tanggal lembur
-        const tglStart = new Date(`${l.tanggal}T00:00:00+07:00`).toISOString();
-        const tglEnd   = new Date(`${l.tanggal}T23:59:59.999+07:00`).toISOString();
-        
-        const { data: absenHariItu } = await db.from("absensi")
-          .select("type, waktu")
-          .eq("uid", l.uid)
-          .gte("waktu", tglStart)
-          .lte("waktu", tglEnd);
-
-        let jamMasuk = "-";
-        let jamPulang = "-";
-
-        if (absenHariItu) {
-          const inRec = absenHariItu.find(a => a.type === "in");
-          const outRec = absenHariItu.find(a => a.type === "out");
-          if (inRec) jamMasuk = new Date(inRec.waktu).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit', timeZone: "Asia/Jakarta" });
-          if (outRec) jamPulang = new Date(outRec.waktu).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit', timeZone: "Asia/Jakarta" });
-        }
-
-        // Simpan info ini sementara untuk dirender
-        l.infoAbsen = { jamMasuk, jamPulang };
-      }
-
-      tbody.innerHTML = dataLembur.map(l => {
-        let badge = "";
-        if (l.status === "pending_hr") badge = `<span class="badge-pending_hr">⏳ Menunggu HRD</span>`;
-        else if (l.status === "pending_manager") badge = `<span class="badge-pending_manager">⏳ Menunggu Manager</span>`;
-        else if (l.status === "approved") badge = `<span class="badge-approved">✅ Disetujui</span>`;
-        else if (l.status === "rejected") badge = `<span class="badge-rejected">❌ Ditolak</span>`;
-
-        let aksi = "-";
-
-        // Logika Tombol Aksi berdasarkan Role dan Status
-        if (l.status === "pending_hr" && currentAdminRole === 'hr') {
-          aksi = `
-            <button class="btn-sm btn-verify" onclick="updateStatusLembur('${l.id}', 'pending_manager', 'verified_by_hr')">Verifikasi</button>
-            <button class="btn-sm btn-reject" onclick="updateStatusLembur('${l.id}', 'rejected', 'verified_by_hr')">Tolak</button>
-          `;
-        } 
-        else if (l.status === "pending_manager" && currentAdminRole === 'manager') {
-          aksi = `
-            <button class="btn-sm btn-approve" onclick="updateStatusLembur('${l.id}', 'approved', 'approved_by_manager')">Setujui</button>
-            <button class="btn-sm btn-reject" onclick="updateStatusLembur('${l.id}', 'rejected', 'approved_by_manager')">Tolak</button>
-          `;
-        }
-
-        return `
-          <tr>
-            <td>
-              <strong>${new Date(l.tanggal).toLocaleDateString("id-ID")}</strong><br>
-              <small style="color:#059669; font-weight:bold;">Durasi: ${l.durasi_jam} Jam</small>
-            </td>
-            <td>
-              <strong>${l.users?.nama}</strong><br>
-              <small>${l.users?.nip}</small><br>
-              <span class="badge-bagian" style="font-size:10px;">${l.users?.bagian || 'Umum'}</span>
-            </td>
-            <td>
-              <div class="info-absen">
-                <span>🟢 IN: <b>${l.infoAbsen.jamMasuk}</b></span><br>
-                <span>🔴 OUT: <b>${l.infoAbsen.jamPulang}</b></span>
-                <div style="font-size:10px; color:#94a3b8; margin-top:3px;">${l.keterangan || 'Tanpa keterangan'}</div>
-              </div>
-            </td>
-            <td>${badge}</td>
-            <td>${aksi}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    async function updateStatusLembur(id, status, kolomApprover) {
-      let ket = "memproses";
-      if (status === 'pending_manager') ket = "memverifikasi (teruskan ke Manager)";
-      else if (status === 'approved') ket = "menyetujui";
-      else if (status === 'rejected') ket = "menolak";
-
-      if (!confirm(`Yakin ingin ${ket} pengajuan lembur ini?`)) return;
-
-      const { data: session } = await db.auth.getSession();
-      
-      // Buat objek update secara dinamis
-      const updateData = { status: status };
-      if (kolomApprover === 'verified_by_hr') updateData.verified_by_hr = session.session.user.id;
-      else if (kolomApprover === 'approved_by_manager') updateData.approved_by_manager = session.session.user.id;
-
-      const { error } = await db.from("lembur").update(updateData).eq("id", id);
-
-      if (error) alert("Gagal update status: " + error.message);
-      else { 
-        alert(`✅ Pengajuan berhasil di-${ket}.`); 
-        loadApprovalLembur(); 
-      }
-    }
-
-    function exportCSVLembur() {
-      if (dataLembur.length === 0) return alert("Tidak ada data untuk didownload");
-      let csv = "Tanggal,Nama,Bagian,NIP,Durasi (Jam),Check-In,Check-Out,Keterangan,Status\n";
-      dataLembur.forEach(l => {
-        csv += [
-          escapeCSV(new Date(l.tanggal).toLocaleDateString("id-ID")),
-          escapeCSV(l.users?.nama),
-          escapeCSV(l.users?.bagian || 'Umum'),
-          escapeCSV(l.users?.nip),
-          escapeCSV(l.durasi_jam),
-          escapeCSV(l.infoAbsen.jamMasuk),
-          escapeCSV(l.infoAbsen.jamPulang),
-          escapeCSV(l.keterangan || "-"),
-          escapeCSV(l.status.toUpperCase())
-        ].join(",") + "\n";
-      });
-      const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement("a");
-      link.setAttribute("href", URL.createObjectURL(blob));
-      link.setAttribute("download", `rekap_lembur_${new Date().toISOString().split('T')[0]}.csv`);
-      link.click();
-    }
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
