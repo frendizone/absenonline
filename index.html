@@ -151,10 +151,19 @@
     .btn-out { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2); }
     .btn-out:hover { background: #dc2626; }
     
-    .logout { 
-      background: var(--btn-secondary-bg); color: var(--btn-secondary-text); 
-      width: auto; padding: 8px 16px; font-size: 13px; border-radius: 8px; font-weight: 500;
+        .logout { 
+      background: var(--btn-secondary-bg); 
+      color: var(--btn-secondary-text); 
+      width: auto; 
+      padding: 8px 12px; 
+      font-size: 13px; 
+      border-radius: 8px; 
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px; /* Jarak antara icon dan tulisan */
     }
+    .logout:hover { background: var(--border-color); }
     .logout:hover { background: var(--border-color); }
     
     .user-info { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; }
@@ -246,7 +255,14 @@
           <small id="userNip">-</small>
           <div id="shiftInfo" style="font-size:12px; color:#3b82f6; margin-top:6px; font-weight:600; background: rgba(59, 130, 246, 0.1); display: inline-block; padding: 2px 8px; border-radius: 4px;">-</div>
         </div>
-        <button class="logout" onclick="logout()">Keluar</button>
+        <button class="logout" onclick="logout()">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+    <polyline points="16 17 21 12 16 7"></polyline>
+    <line x1="21" y1="12" x2="9" y2="12"></line>
+  </svg>
+  Keluar
+</button>
       </div>
 
       <div class="card">
