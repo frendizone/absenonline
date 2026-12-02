@@ -12,15 +12,14 @@
     /* ========================================= */
     :root {
       --text-color: #1e293b;
-      --card-bg: rgba(255, 255, 255, 0.85); /* Kaca putih transparan */
-      --card-border: rgba(255, 255, 255, 0.5);
-      --input-bg: rgba(255, 255, 255, 0.9);
+      --card-bg: rgba(255, 255, 255, 0.95); /* Sedikit lebih solid agar teks tajam */
+      --card-border: rgba(200, 200, 200, 0.5);
+      --input-bg: rgba(255, 255, 255, 1);
       --input-border: #cbd5e1;
       --input-text: #1e293b;
       --heading-color: #1e3a8a;
       --subtext-color: #475569;
-      --history-bg: rgba(241, 245, 249, 0.8);
-      --bg-overlay: linear-gradient(135deg, rgba(241, 245, 249, 0.7), rgba(226, 232, 240, 0.8));
+      --history-bg: rgba(241, 245, 249, 0.9);
     }
 
     /* ========================================= */
@@ -28,19 +27,18 @@
     /* ========================================= */
     body.dark-mode {
       --text-color: #f1f5f9;
-      --card-bg: rgba(15, 23, 42, 0.75); /* Kaca gelap transparan */
+      --card-bg: rgba(15, 23, 42, 0.95);
       --card-border: rgba(71, 85, 105, 0.5);
-      --input-bg: rgba(30, 41, 59, 0.8);
+      --input-bg: rgba(30, 41, 59, 1);
       --input-border: #475569;
       --input-text: #f8fafc;
       --heading-color: #60a5fa;
       --subtext-color: #94a3b8;
-      --history-bg: rgba(30, 41, 59, 0.6);
-      --bg-overlay: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.9));
+      --history-bg: rgba(30, 41, 59, 0.8);
     }
 
     /* ========================================= */
-    /* LATAR BELAKANG GAMBAR TEKNOLOGI           */
+    /* OPTIMASI BACKGROUND & SCROLL              */
     /* ========================================= */
     body { 
       font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -49,24 +47,41 @@
       padding: 0;
       color: var(--text-color);
       min-height: 100vh;
-      /* Gambar Latar Teknologi/Absensi Digital (Data & Network) */
-      background-image: 
-        var(--bg-overlay), 
-        url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2070&auto=format&fit=crop');
+      
+      /* PENGATURAN GAMBAR: Dibuat fixed ke body tanpa overlay berlapis */
+      background-color: #0f172a;
+      /* Gunakan gambar berukuran lebih kecil (bukan resolusi 4K) agar ringan di HP */
+      background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=1000&auto=format&fit=crop');
       background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-      background-repeat: no-repeat;
-      transition: color 0.3s;
+      background-position: center center;
+      
+      /* KUNCI PERFORMA: Jangan gunakan fixed attachment untuk background di HP */
+      background-attachment: scroll; 
     }
 
-    /* Container Utama (Sangat Responsif) */
+    /* Lapisan overlay warna menggunakan pseudo-element (lebih ringan dari background-image gradient) */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(255, 255, 255, 0.4); /* Overlay terang default */
+      z-index: -1;
+      pointer-events: none;
+      transition: background 0.3s;
+    }
+    body.dark-mode::before {
+      background: rgba(15, 23, 42, 0.85); /* Overlay gelap */
+    }
+
+    /* Container Utama */
     .app { 
       width: 100%; 
       max-width: 480px; 
       margin: 0 auto; 
       padding: 20px 15px; 
       box-sizing: border-box;
+      position: relative;
+      z-index: 1;
     }
 
     /* HEADER */
@@ -76,8 +91,8 @@
       font-size: 24px; 
       margin: 0 0 5px 0; 
       font-weight: 800;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
+    body.dark-mode .header h1 { color: #60a5fa; }
     .header p { font-size: 15px; color: var(--subtext-color); margin: 0; font-weight: 600; letter-spacing: 1.5px; }
 
     /* TOMBOL TEMA */
@@ -86,22 +101,18 @@
       background: var(--card-bg); border: 1px solid var(--card-border);
       color: var(--text-color); font-size: 18px; padding: 6px 10px;
       border-radius: 50px; cursor: pointer; width: auto; 
-      backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-      box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: 0.2s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: 0.2s;
     }
-    .theme-toggle:active { transform: scale(0.9); }
 
-    /* CARD EFEK KACA (Glassmorphism) */
+    /* CARD: EFEK BAYANGAN SAJA (TANPA BACKDROP-FILTER) */
     .card {
       background: var(--card-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--card-border);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
       border-radius: 16px;
       padding: 20px;
       margin-bottom: 20px;
-      transition: background 0.3s;
+      /* Menghapus backdrop-filter agar scroll 60fps (mulus) */
     }
     .card h2 { 
       font-size: 16px; color: var(--heading-color); margin-top: 0; margin-bottom: 15px; 
@@ -113,9 +124,9 @@
       width: 100%; padding: 14px 16px; margin-bottom: 15px; 
       border: 1px solid var(--input-border); border-radius: 10px; font-size: 15px; 
       background: var(--input-bg); color: var(--input-text); 
-      box-sizing: border-box; outline: none; transition: 0.3s;
+      box-sizing: border-box; outline: none; transition: 0.2s;
     }
-    input:focus { border-color: #3b82f6; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2); }
+    input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
     
     /* TOMBOL */
     button { 
@@ -123,14 +134,11 @@
       border-radius: 10px; border: none; cursor: pointer; transition: 0.2s; color: white;
       display: flex; justify-content: center; align-items: center; gap: 8px;
     }
-    button:active { transform: scale(0.98); }
+    button:active { transform: scale(0.97); }
     
-    #btnLogin { background: #2563eb; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3); }
-    #btnLogin:hover { background: #1d4ed8; }
-    .btn-in { background: #10b981; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
-    .btn-in:hover { background: #059669; }
-    .btn-out { background: #ef4444; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3); }
-    .btn-out:hover { background: #dc2626; }
+    #btnLogin { background: #2563eb; }
+    .btn-in { background: #10b981; }
+    .btn-out { background: #ef4444; }
     .logout { background: #64748b; width: auto; padding: 8px 16px; font-size: 13px; border-radius: 8px; }
     
     /* INFO PROFIL & LOKASI */
@@ -245,7 +253,6 @@
 
   <!-- SCRIPT UNTUK TEMA -->
   <script>
-    // Cek tema saat halaman dimuat
     const currentTheme = localStorage.getItem('theme');
     if (currentTheme === 'dark') {
       document.body.classList.add('dark-mode');
@@ -253,7 +260,6 @@
       document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0f172a");
     }
 
-    // Fungsi Toggle
     function toggleTheme() {
       document.body.classList.toggle('dark-mode');
       
