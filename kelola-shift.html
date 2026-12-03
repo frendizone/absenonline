@@ -10,168 +10,105 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <style>
-    /* ========================================= */
-    /* VARIABEL WARNA (LIGHT & DARK MODE)        */
-    /* ========================================= */
     :root {
-      --bg-body: #f0f4f8;
-      --bg-gradient: radial-gradient(circle at 50% 0%, #e0e7ff 0%, transparent 70%);
+      --bg-body: #f4f7fb;
       --bg-card: #ffffff;
       --text-main: #334155;
       --text-heading: #0f172a;
       --text-muted: #64748b;
-      --border-color: #f1f5f9;
+      --border-color: #e2e8f0;
       --input-bg: #f8fafc;
-      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
-      --shadow-card-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-      --btn-secondary-bg: #f1f5f9;
-      --btn-secondary-text: #475569;
-      --table-hover: #f8fafc;
-      --table-header-bg: #f8fafc;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+      --primary: #2563eb;
     }
 
     body.dark-mode {
       --bg-body: #0f172a;
-      --bg-gradient: radial-gradient(circle at 50% 0%, #1e293b 0%, transparent 70%);
       --bg-card: #1e293b;
       --text-main: #cbd5e1;
       --text-heading: #f8fafc;
       --text-muted: #94a3b8;
       --border-color: #334155;
       --input-bg: #0f172a;
-      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
-      --shadow-card-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
-      --btn-secondary-bg: #334155;
-      --btn-secondary-text: #cbd5e1;
-      --table-hover: #334155;
-      --table-header-bg: #0f172a;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-    body, html { min-height: 100%; }
+    body { font-size: 13px; color: var(--text-main); background: var(--bg-body); min-height: 100vh; padding: 20px 16px; display: flex; justify-content: center; transition: 0.3s; }
+    .app { width: 100%; max-width: 900px; position: relative; }
 
-    body { 
-      font-size: 13px; color: var(--text-main);
-      background-color: var(--bg-body); background-image: var(--bg-gradient);
-      background-attachment: fixed; padding: 20px 16px;
-      display: flex; justify-content: center; transition: background 0.3s ease, color 0.3s ease;
-    }
-
-    .app { width: 100%; max-width: 900px; margin: 0 auto; position: relative; }
-
-    /* Header */
-    .header { text-align: center; margin-bottom: 25px; padding-top: 10px; position: relative; }
-    .header h1 { color: var(--text-heading); font-size: 24px; margin: 0 0 6px 0; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
-    .header p { font-size: 13px; color: var(--text-muted); margin: 0; font-weight: 500; }
+    /* HEADER */
+    .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+    .header-left h1 { color: var(--text-heading); font-size: 22px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
     
-    .header-actions { display: flex; justify-content: center; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
-    .btn-header { text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; transition: 0.2s; border: none; cursor: pointer; }
-    .btn-home { background: var(--btn-secondary-bg); color: var(--btn-secondary-text); }
-    .btn-home:hover { background: var(--border-color); }
+    .btn-header { text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main); box-shadow: var(--shadow-sm); cursor: pointer; }
+    .btn-header:hover { background: var(--input-bg); }
+    .theme-toggle { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: var(--shadow-sm); transition: 0.3s; }
+    .theme-toggle:hover { transform: rotate(15deg); }
 
-    /* Tombol Tema */
-    .theme-toggle {
-      position: absolute; top: 0; right: 0;
-      background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
-      width: 34px; height: 34px; border-radius: 50%;
-      display: flex; justify-content: center; align-items: center;
-      cursor: pointer; box-shadow: var(--shadow-card); transition: 0.3s; z-index: 10;
-    }
-    .theme-toggle:hover { transform: rotate(15deg) scale(1.1); }
-
-    /* ========================================= */
-    /* DESAIN CARD                               */
-    /* ========================================= */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      box-shadow: var(--shadow-card);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 20px;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    @media (hover: hover) {
-      .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card-hover); }
-    }
-
-    /* Aksen Garis Atas Card */
-    .card::before {
-      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
-      background: linear-gradient(90deg, #3b82f6, #8b5cf6); opacity: 0.8;
-    }
+    /* CARDS & TABLES */
+    .card { background: var(--bg-card); border: 1px solid var(--border-color); box-shadow: var(--shadow-md); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
     
-    .card h2 { 
-      font-size: 15px; color: var(--text-heading); margin-top: 0; margin-bottom: 15px; 
-      font-weight: 700; display: flex; align-items: center; gap: 8px;
-      border-bottom: 1px solid var(--border-color); padding-bottom: 10px;
-    }
-
-    /* ========================================= */
-    /* FORM INPUT & BUTTON                       */
-    /* ========================================= */
-    .form-group { margin-bottom: 15px; }
-    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-main); }
-    input, select { width: 100%; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; background: var(--input-bg); color: var(--text-main); outline: none; transition: 0.2s; box-sizing: border-box; }
-    input:focus, select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); background: var(--bg-card); }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; background: var(--input-bg); padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 20px; }
+    .toolbar label { font-weight: 600; font-size: 12px; color: var(--text-heading); }
+    input, select { padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: var(--bg-card); color: var(--text-main); outline: none; transition: 0.2s; }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
     
-    button { padding: 12px 18px; font-size: 14px; font-weight: 600; border-radius: 10px; border: none; cursor: pointer; transition: 0.2s; color: white; display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; }
-    button:active { transform: scale(0.98); }
-    
-    .btn-primary { background: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
-    .btn-primary:hover { background: #1d4ed8; }
-    .btn-copy { background: #8b5cf6; box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2); width: auto; padding: 10px 16px; font-size: 13px; border-radius: 8px; }
-    .btn-copy:hover { background: #7c3aed; }
+    button { padding: 10px 16px; font-size: 13px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; transition: 0.2s; color: white; display: inline-flex; justify-content: center; align-items: center; gap: 6px; }
+    button:hover { opacity: 0.9; }
+    .btn-primary { background: var(--primary); }
+    .btn-copy { background: #8b5cf6; box-shadow: 0 2px 4px rgba(139,92,246,0.3); }
+    .btn-copy-today { background: #0ea5e9; box-shadow: 0 2px 4px rgba(14,165,233,0.3); }
 
-    /* ========================================= */
-    /* TABEL DATA                                */
-    /* ========================================= */
-    .table-responsive { overflow-x: auto; margin-top: 15px; border-radius: 12px; border: 1px solid var(--border-color); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 600px; }
-    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
-    th { background: var(--table-header-bg); color: var(--text-main); font-weight: 600; white-space: nowrap; }
+    .table-responsive { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+    th { background: var(--input-bg); color: var(--text-heading); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
     tr:last-child td { border-bottom: none; }
-    tr:hover { background: var(--table-hover); }
-    
-    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 15px; }
-    .badge-libur { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; display: inline-block; }
+    tbody tr:hover { background: var(--input-bg); }
 
-    .info-text { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.5; }
+    .bg-bagian { background: #e0e7ff; color: #3730a3; border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
+    .bg-libur { background: #fee2e2; color: #991b1b; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+
+    .info-text { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5; background: #eff6ff; padding: 12px; border-radius: 8px; border: 1px solid #bfdbfe; }
+    body.dark-mode .info-text { background: #1e3a8a; border-color: #1e40af; color: #bfdbfe; }
+
+    @media (max-width: 600px) {
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .toolbar > * { width: 100%; }
+      th, td { padding: 10px 12px; }
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- TOMBOL TEMA -->
-    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
-
     <header class="header">
-      <h1>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-          <line x1="16" y1="2" x2="16" y2="6"></line>
-          <line x1="8" y1="2" x2="8" y2="6"></line>
-          <line x1="3" y1="10" x2="21" y2="10"></line>
-        </svg>
-        Penjadwalan Shift
-      </h1>
-      
+      <div class="header-left">
+        <h1>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          Penjadwalan Shift
+        </h1>
+      </div>
       <div class="header-actions">
-        <a href="admin.html" class="btn-header btn-home">⬅️ Kembali ke Dashboard</a>
+        <a href="admin.html" class="btn-header">⬅️ Dashboard</a>
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
       </div>
     </header>
 
     <div class="card">
       <div class="toolbar">
-        <label style="font-size:13px; font-weight:600;">Pilih Tanggal:</label>
-        <input type="date" id="filterTanggal" onchange="loadRoster()" style="margin-bottom: 0; width: auto; flex: 1;" />
-        <button class="btn-copy" onclick="salinShiftKemarin()">📋 Salin dari Hari Kemarin</button>
+        <label>Tanggal:</label>
+        <input type="date" id="filterTanggal" onchange="loadRoster()" style="flex:1;" />
+        <select id="filterDivisi" onchange="loadRoster()" style="flex:1;">
+          <option value="all">-- Semua Divisi --</option>
+        </select>
+        <button class="btn-copy" onclick="salinShiftKemarin()">📋 Salin Kemarin</button>
+        <button class="btn-copy-today" onclick="salinKeBesok()">📋 Salin ke Besok</button>
       </div>
 
       <p class="info-text">
-        ℹ️ <b>Normal</b> = tidak dijadwalkan, otomatis jam kerja <b>08:00–16:00</b>.
-        Pilih <b>Libur</b> jika karyawan tidak masuk.
+        ℹ️ <b>Normal</b> = otomatis jam kerja <b>08:00–16:00</b>. Pilih <b>Libur</b> jika tidak masuk.
       </p>
 
       <div class="table-responsive">
@@ -180,11 +117,12 @@
             <tr>
               <th>Nama Karyawan</th>
               <th>Jabatan</th>
+              <th>Divisi</th>
               <th>Shift Hari Ini</th>
             </tr>
           </thead>
           <tbody id="listRoster">
-            <tr><td colspan="3" style="text-align:center;">Pilih tanggal...</td></tr>
+            <tr><td colspan="4" style="text-align:center;">Memuat...</td></tr>
           </tbody>
         </table>
       </div>
@@ -193,18 +131,15 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // Logika Dark Mode
+    // Logika Tema
     const themeBtn = document.getElementById('themeBtn');
-    const currentTheme = localStorage.getItem('theme');
-    if (currentTheme === 'dark') { document.body.classList.add('dark-mode'); themeBtn.textContent = '☀️'; }
+    if (localStorage.getItem('theme') === 'dark') { document.body.classList.add('dark-mode'); themeBtn.textContent = '☀️'; }
     function toggleTheme() {
       document.body.classList.toggle('dark-mode');
       if (document.body.classList.contains('dark-mode')) { localStorage.setItem('theme', 'dark'); themeBtn.textContent = '☀️'; }
       else { localStorage.setItem('theme', 'light'); themeBtn.textContent = '🌙'; }
     }
-  </script>
-  
-  <script>
+
     const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB";
     const { createClient } = supabase;
@@ -212,7 +147,8 @@
 
     let masterShifts = [];
 
-    document.getElementById("filterTanggal").value = new Date().toISOString().split("T")[0];
+    // Set Tanggal Default ke Hari Ini
+    document.getElementById("filterTanggal").value = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 
     db.auth.getSession().then(async ({ data: { session } }) => {
       if (!session) return (location.href = "index.html");
@@ -221,48 +157,40 @@
         alert("Akses Ditolak!"); return (location.href = "index.html");
       }
 
-      const { data: shifts, error: errShift } = await db.from("shift").select("*").order("jam_masuk");
-      if (errShift) {
-        console.error("Gagal load master shift:", errShift);
-        alert("Gagal mengambil data Master Shift: " + errShift.message);
-      } else {
-        masterShifts = shifts || [];
-      }
+      const { data: shifts } = await db.from("shift").select("*").order("jam_masuk");
+      masterShifts = shifts || [];
+      
       loadRoster();
     });
 
     async function loadRoster() {
       const tanggal = document.getElementById("filterTanggal").value;
+      const filterDivisi = document.getElementById("filterDivisi").value;
       const tbody = document.getElementById("listRoster");
       if (!tanggal) return;
-      tbody.innerHTML = "<tr><td colspan='3' style='text-align:center;'>Memuat...</td></tr>";
+      
+      tbody.innerHTML = "<tr><td colspan='4' style='text-align:center;'>Memuat data...</td></tr>";
 
-      const { data: users, error: errUsers } = await db.from("users").select("id, nama, role").neq("role", "admin").order("nama");
-      if (errUsers) {
-        tbody.innerHTML = `<tr><td colspan='3' style='color:red; text-align:center;'>Gagal load karyawan: ${errUsers.message}</td></tr>`;
-        return;
+      const { data: users, error: errUsers } = await db.from("users").select("id, nama, role, bagian").neq("role", "admin").order("nama");
+      if (errUsers) { tbody.innerHTML = `<tr><td colspan='4' style='color:red; text-align:center;'>Error: ${errUsers.message}</td></tr>`; return; }
+
+      // Populate filter divisi
+      const uniqueBagian = [...new Set(users.map(u => u.bagian || 'Umum'))];
+      const selDivisi = document.getElementById("filterDivisi");
+      if(selDivisi.options.length <= 1) {
+        selDivisi.innerHTML = `<option value="all">-- Semua Divisi --</option>` + uniqueBagian.map(b => `<option value="${b}">${b}</option>`).join("");
       }
+
+      let filteredUsers = users;
+      if(filterDivisi !== "all") filteredUsers = users.filter(u => (u.bagian || 'Umum') === filterDivisi);
 
       const { data: jadwal, error: errJadwal } = await db.from("jadwal_shift").select("uid, shift_id, is_libur").eq("tanggal", tanggal);
-      if (errJadwal) {
-        tbody.innerHTML = `<tr><td colspan='3' style='color:red; text-align:center;'>Gagal load jadwal: ${errJadwal.message}</td></tr>`;
-        return;
-      }
+      if (errJadwal) { tbody.innerHTML = `<tr><td colspan='4' style='color:red; text-align:center;'>Error: ${errJadwal.message}</td></tr>`; return; }
 
-      const jadwalMap = {};
-      jadwal?.forEach(j => jadwalMap[j.uid] = j);
+      const jadwalMap = {}; jadwal?.forEach(j => jadwalMap[j.uid] = j);
+      if (masterShifts.length === 0) { tbody.innerHTML = "<tr><td colspan='4' style='color:red; text-align:center;'>Master Shift kosong. Isi tabel 'shift' di database.</td></tr>"; return; }
 
-      if (!users || users.length === 0) {
-        tbody.innerHTML = "<tr><td colspan='3' style='text-align:center;'>Belum ada data karyawan.</td></tr>";
-        return;
-      }
-
-      if (masterShifts.length === 0) {
-        tbody.innerHTML = "<tr><td colspan='3' style='color:red; text-align:center;'>Master Shift kosong. Tambahkan data ke tabel 'shift'.</td></tr>";
-        return;
-      }
-
-      tbody.innerHTML = users.map(u => {
+      tbody.innerHTML = filteredUsers.map(u => {
         const row = jadwalMap[u.id];
         const currentShiftId = row?.shift_id ? String(row.shift_id) : "";
         const isLibur = row?.is_libur === true;
@@ -274,9 +202,10 @@
         return `
           <tr>
             <td><strong>${u.nama}</strong></td>
-            <td style="text-transform: capitalize;">${u.role}</td>
+            <td style="text-transform: capitalize; font-size:12px; color:var(--text-muted);">${u.role}</td>
+            <td><span class="bg-bagian">${u.bagian || 'Umum'}</span></td>
             <td>
-              <select onchange="simpanJadwal('${u.id}', '${tanggal}', this.value)" style="padding: 8px 12px; font-size: 13px;">
+              <select onchange="simpanJadwal('${u.id}', '${tanggal}', this.value)" style="padding: 8px 12px; font-size: 13px; width: 100%; max-width: 250px; border-color: ${isLibur ? '#ef4444' : currentShiftId ? '#3b82f6' : 'var(--border-color)'};">
                 <option value="" ${!currentShiftId && !isLibur ? 'selected' : ''}>-- Normal (08:00–16:00) --</option>
                 <option value="LIBUR" ${isLibur ? 'selected' : ''}>-- Libur --</option>
                 ${options}
@@ -288,56 +217,51 @@
     }
 
     async function simpanJadwal(uid, tanggal, shiftId) {
-      // Normal → hapus row (sistem fallback ke 08:00-16:00)
       if (shiftId === "") {
-        const { error } = await db.from("jadwal_shift").delete().eq("uid", uid).eq("tanggal", tanggal);
-        if (error) alert("Gagal hapus jadwal: " + error.message);
+        await db.from("jadwal_shift").delete().eq("uid", uid).eq("tanggal", tanggal);
         return;
       }
-
-      // Libur → set is_libur = true, shift_id = null
       if (shiftId === "LIBUR") {
-        const { error } = await db.from("jadwal_shift").upsert({
-          uid, tanggal, shift_id: null, is_libur: true
-        }, { onConflict: 'tanggal,uid' });
-        if (error) alert("Gagal simpan libur: " + error.message + "\n\nPastikan kolom 'is_libur' ada di tabel jadwal_shift.");
+        await db.from("jadwal_shift").upsert({ uid, tanggal, shift_id: null, is_libur: true }, { onConflict: 'tanggal,uid' });
         return;
       }
-
-      // Shift normal
-      const { error } = await db.from("jadwal_shift").upsert({
-        uid, tanggal, shift_id: parseInt(shiftId), is_libur: false
-      }, { onConflict: 'tanggal,uid' });
-      if (error) alert("Gagal simpan jadwal: " + error.message);
+      await db.from("jadwal_shift").upsert({ uid, tanggal, shift_id: parseInt(shiftId), is_libur: false }, { onConflict: 'tanggal,uid' });
     }
 
     async function salinShiftKemarin() {
       const tgl = document.getElementById("filterTanggal").value;
       if (!tgl) return alert("Pilih tanggal dulu");
 
-      const kemarin = new Date(tgl + "T00:00:00+07:00");
-      kemarin.setDate(kemarin.getDate() - 1);
+      const kemarin = new Date(tgl + "T00:00:00+07:00"); kemarin.setDate(kemarin.getDate() - 1);
       const tglKemarin = kemarin.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 
-      const { data: jadwalKemarin, error: errFetch } = await db.from("jadwal_shift")
-        .select("uid, shift_id, is_libur").eq("tanggal", tglKemarin);
+      const { data: jadwalKemarin } = await db.from("jadwal_shift").select("uid, shift_id, is_libur").eq("tanggal", tglKemarin);
+      if (!jadwalKemarin || jadwalKemarin.length === 0) return alert("Tidak ada jadwal di hari kemarin (" + tglKemarin + ").");
+      if (!confirm(`Salin ${jadwalKemarin.length} jadwal dari ${tglKemarin} ke ${tgl}?`)) return;
 
-      if (errFetch) return alert("Gagal ambil data: " + errFetch.message);
-      if (!jadwalKemarin || jadwalKemarin.length === 0) {
-        return alert("Tidak ada jadwal di hari kemarin (" + tglKemarin + ").");
-      }
-
-      if (!confirm(`Salin ${jadwalKemarin.length} jadwal dari ${tglKemarin} ke ${tgl}?\nData yang sudah ada akan ditimpa.`)) return;
-
-      const payload = jadwalKemarin.map(j => ({
-        uid: j.uid, tanggal: tgl, shift_id: j.shift_id, is_libur: j.is_libur || false
-      }));
-
+      const payload = jadwalKemarin.map(j => ({ uid: j.uid, tanggal: tgl, shift_id: j.shift_id, is_libur: j.is_libur || false }));
       const { error } = await db.from("jadwal_shift").upsert(payload, { onConflict: 'tanggal,uid' });
-      if (error) return alert("Gagal: " + error.message);
+      
+      if (error) alert("Gagal: " + error.message);
+      else { alert(`✅ ${payload.length} jadwal disalin.`); loadRoster(); }
+    }
 
-      alert(`✅ ${payload.length} jadwal berhasil disalin.`);
-      loadRoster();
+    async function salinKeBesok() {
+      const tgl = document.getElementById("filterTanggal").value;
+      if (!tgl) return alert("Pilih tanggal dulu");
+
+      const besok = new Date(tgl + "T00:00:00+07:00"); besok.setDate(besok.getDate() + 1);
+      const tglBesok = besok.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+
+      const { data: jadwalHariIni } = await db.from("jadwal_shift").select("uid, shift_id, is_libur").eq("tanggal", tgl);
+      if (!jadwalHariIni || jadwalHariIni.length === 0) return alert("Tidak ada jadwal di tanggal ini untuk disalin.");
+      if (!confirm(`Salin ${jadwalHariIni.length} jadwal dari ${tgl} ke ${tglBesok}?`)) return;
+
+      const payload = jadwalHariIni.map(j => ({ uid: j.uid, tanggal: tglBesok, shift_id: j.shift_id, is_libur: j.is_libur || false }));
+      const { error } = await db.from("jadwal_shift").upsert(payload, { onConflict: 'tanggal,uid' });
+      
+      if (error) alert("Gagal: " + error.message);
+      else { alert(`✅ ${payload.length} jadwal disalin ke besok (${tglBesok}).`); }
     }
   </script>
 </body>
