@@ -311,7 +311,7 @@ async function loadShiftHariIni() {
 }
 
 // ============================================
-// ABSEN (LOGIKA SHIFT, TERLAMBAT, CEK-OUT & CEK-IN BERANTAI)
+// ABSEN (LOGIKA SHIFT, TERLAMBAT, PULANG CEPAT, CEK-IN BERANTAI)
 // ============================================
 async function absen(type) {
   if (!currentUser) return alert("Silakan login dulu!");
@@ -396,34 +396,8 @@ async function absen(type) {
     return alert("📅 Hari ini Anda Libur. Tidak perlu absen.");
   }
 
-  // ====== 2. VALIDASI: CEGAH CHECK-OUT SEBELUM JAM PULANG ======
+  // ====== 2. DETEKSI TERLAMBAT & PULANG CEPAT ======
   const currentTimeWIB = getCurrentTimeWIB();
-  if (type === "out") {
-    const jamPulang = jadwalShift.jam_pulang;
-    let belumWaktunya = false;
-
-    if (!jadwalShift.lintas_hari) {
-      if (currentTimeWIB < jamPulang) belumWaktunya = true;
-    }
-
-    if (belumWaktunya) {
-      const [jamC, menitC] = currentTimeWIB.split(':').map(Number);
-      const [jamP, menitP] = jamPulang.split(':').map(Number);
-      const sisaMenit = ((jamP * 60) + menitP) - ((jamC * 60) + menitC);
-      const sisaJam = Math.floor(sisaMenit / 60);
-      const sisaMnt = sisaMenit % 60;
-
-      return alert(
-        `⛔ CHECK-OUT DITOLAK\n\n` +
-        `Shift Anda: ${jadwalShift.nama_shift || "Normal"} (${jadwalShift.jam_masuk.slice(0,5)}–${jadwalShift.jam_pulang.slice(0,5)})\n` +
-        `Waktu sekarang: ${currentTimeWIB.slice(0,5)}\n\n` +
-        `Anda belum bisa Check-Out. Sisa waktu: ${sisaJam > 0 ? sisaJam + " jam " : ""}${sisaMnt} menit lagi.\n\n` +
-        `Silakan tunggu hingga jam pulang shift Anda.`
-      );
-    }
-  }
-
-  // ====== 3. DETEKSI TERLAMBAT ======
   let statusMasuk = "Tepat Waktu";
   let menitTerlambat = 0;
   let statusPulang = null;
@@ -439,7 +413,54 @@ async function absen(type) {
     }
   }
 
-  // ====== 4. SIMPAN ======
+  if (type === "out") {
+    const jamPulang = jadwalShift.jam_pulang;
+    let isPulangCepat = false;
+
+    if (jadwalShift.lintas_hari) {
+      // Shift lintas hari: checkout dianggap pulang cepat hanya jika masih sore/malam (sebelum jam masuk berikutnya)
+      // Logika sederhana: jika jam sekarang < jam_pulang DAN jam sekarang > jam_masuk (masih hari yang sama) → pulang cepat
+      const [jamC, menitC] = currentTimeWIB.split(':').map(Number);
+      const [jamM, menitM] = jadwalShift.jam_masuk.split(':').map(Number);
+      const [jamP, menitP] = jamPulang.split(':').map(Number);
+      const totalCurrent = (jamC * 60) + menitC;
+      const totalMasuk = (jamM * 60) + menitM;
+      const totalPulang = (jamP * 60) + menitP;
+      // Jika checkout terjadi sebelum jam pulang tapi setelah jam masuk (masih di hari yang sama) → pulang cepat
+      if (totalCurrent >= totalMasuk && totalCurrent < totalPulang) isPulangCepat = true;
+    } else {
+      if (currentTimeWIB < jamPulang) isPulangCepat = true;
+    }
+
+    if (isPulangCepat) {
+      // Hitung menit pulang cepat
+      const [jamC, menitC] = currentTimeWIB.split(':').map(Number);
+      const [jamP, menitP] = jamPulang.split(':').map(Number);
+      let totalMenitCurrent = (jamC * 60) + menitC;
+      let totalMenitPulang = (jamP * 60) + menitP;
+      if (jadwalShift.lintas_hari && totalMenitCurrent < totalMenitPulang) totalMenitCurrent += 24 * 60;
+      menitPulangCepat = totalMenitPulang - totalMenitCurrent;
+      statusPulang = "Pulang Cepat";
+
+      // ✅ NOTIFIKASI KONFIRMASI (TETAP BOLEH CHECKOUT)
+      const sisaJam = Math.floor(menitPulangCepat / 60);
+      const sisaMnt = menitPulangCepat % 60;
+      const konfirmasi = confirm(
+        `⚠️ PERINGATAN: PULANG CEPAT\n\n` +
+        `Shift Anda: ${jadwalShift.nama_shift || "Normal"} (${jadwalShift.jam_masuk.slice(0,5)}–${jadwalShift.jam_pulang.slice(0,5)})\n` +
+        `Waktu sekarang: ${currentTimeWIB.slice(0,5)}\n\n` +
+        `Anda akan Check-Out ${sisaJam > 0 ? sisaJam + " jam " : ""}${sisaMnt} menit LEBIH AWAL dari jam pulang shift.\n\n` +
+        `Absen akan tetap dicatat dengan status "PULANG CEPAT".\n\n` +
+        `Lanjutkan Check-Out?`
+      );
+
+      if (!konfirmasi) {
+        return; // Batalkan checkout
+      }
+    }
+  }
+
+  // ====== 3. SIMPAN ======
   const { error } = await db.from("absensi").insert({
     uid: currentUser.id, type,
     lat: currentPos.lat, lng: currentPos.lng,
@@ -455,6 +476,7 @@ async function absen(type) {
   let pesan = `✅ ${type === "in" ? "Check-In" : "Check-Out"} berhasil!`;
   pesan += `\n🕐 Shift: ${jadwalShift.nama_shift || "Normal"} (${jadwalShift.jam_masuk.slice(0,5)}–${jadwalShift.jam_pulang.slice(0,5)})`;
   if (statusMasuk === "Terlambat") pesan += `\n⚠️ Status: TERLAMBAT (${menitTerlambat} menit)`;
+  if (statusPulang === "Pulang Cepat") pesan += `\n⚠️ Status: PULANG CEPAT (${menitPulangCepat} menit lebih awal)`;
   
   alert(pesan);
   loadHistory();
