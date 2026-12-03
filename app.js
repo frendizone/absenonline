@@ -49,12 +49,12 @@ function getDeviceId() {
 // HELPER: TANGGAL & WAKTU WIB
 // ============================================
 function getTodayWIB() {
-  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }); // YYYY-MM-DD
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 }
 function getCurrentTimeWIB() {
   return new Date().toLocaleTimeString("en-GB", {
     hour12: false, timeZone: "Asia/Jakarta"
-  }); // HH:MM:SS
+  });
 }
 function getStartOfDayWIB(tgl) {
   return new Date(`${tgl}T00:00:00+07:00`).toISOString();
@@ -270,7 +270,6 @@ function renderLocation() {
   const dalam = jarak <= kantor.radius;
 
   document.getElementById("locationStatus").style.color = "inherit";
-  // ✅ Koordinat disembunyikan
   const coordsEl = document.getElementById("coords");
   if (coordsEl) { coordsEl.textContent = ""; coordsEl.style.display = "none"; }
   document.getElementById("distance").textContent =
@@ -418,22 +417,18 @@ async function absen(type) {
     let isPulangCepat = false;
 
     if (jadwalShift.lintas_hari) {
-      // Shift lintas hari: checkout dianggap pulang cepat hanya jika masih sore/malam (sebelum jam masuk berikutnya)
-      // Logika sederhana: jika jam sekarang < jam_pulang DAN jam sekarang > jam_masuk (masih hari yang sama) → pulang cepat
       const [jamC, menitC] = currentTimeWIB.split(':').map(Number);
       const [jamM, menitM] = jadwalShift.jam_masuk.split(':').map(Number);
       const [jamP, menitP] = jamPulang.split(':').map(Number);
       const totalCurrent = (jamC * 60) + menitC;
       const totalMasuk = (jamM * 60) + menitM;
       const totalPulang = (jamP * 60) + menitP;
-      // Jika checkout terjadi sebelum jam pulang tapi setelah jam masuk (masih di hari yang sama) → pulang cepat
       if (totalCurrent >= totalMasuk && totalCurrent < totalPulang) isPulangCepat = true;
     } else {
       if (currentTimeWIB < jamPulang) isPulangCepat = true;
     }
 
     if (isPulangCepat) {
-      // Hitung menit pulang cepat
       const [jamC, menitC] = currentTimeWIB.split(':').map(Number);
       const [jamP, menitP] = jamPulang.split(':').map(Number);
       let totalMenitCurrent = (jamC * 60) + menitC;
@@ -442,7 +437,6 @@ async function absen(type) {
       menitPulangCepat = totalMenitPulang - totalMenitCurrent;
       statusPulang = "Pulang Cepat";
 
-      // ✅ NOTIFIKASI KONFIRMASI (TETAP BOLEH CHECKOUT)
       const sisaJam = Math.floor(menitPulangCepat / 60);
       const sisaMnt = menitPulangCepat % 60;
       const konfirmasi = confirm(
@@ -454,9 +448,7 @@ async function absen(type) {
         `Lanjutkan Check-Out?`
       );
 
-      if (!konfirmasi) {
-        return; // Batalkan checkout
-      }
+      if (!konfirmasi) return;
     }
   }
 
@@ -484,7 +476,7 @@ async function absen(type) {
 }
 
 // ============================================
-// RIWAYAT (TANPA KOORDINAT)
+// RIWAYAT — SATU BARIS (HEMAT TEMPAT)
 // ============================================
 async function loadHistory() {
   if (!currentUser) return;
@@ -497,7 +489,6 @@ async function loadHistory() {
   if (!data || data.length === 0) { container.innerHTML = "<p style='color:#94a3b8;font-size:13px'>Belum ada riwayat</p>"; return; }
 
   container.innerHTML = data.map(h => {
-    // Badge status (telat / pulang cepat) — tampil di tengah jika ada
     let badge = "";
     if (h.status_masuk === 'Terlambat') badge = `<span class="badge-warn">⚠ ${h.menit_terlambat || 0}m</span>`;
     else if (h.status_pulang === 'Pulang Cepat') badge = `<span class="badge-warn-out">⚠ ${h.menit_pulang_cepat || 0}m</span>`;
@@ -518,4 +509,62 @@ async function loadHistory() {
     `;
   }).join("");
 }
+
+// ============================================
+// GANTI PASSWORD
+// ============================================
+function bukaModalPassword() {
+  document.getElementById("modalPassword").style.display = "flex";
+  document.getElementById("oldPass").value = "";
+  document.getElementById("newPass").value = "";
+  document.getElementById("confirmPass").value = "";
+  document.getElementById("passMsg").textContent = "";
+}
+
+function tutupModalPassword() {
+  document.getElementById("modalPassword").style.display = "none";
+}
+
+async function gantiPassword() {
+  const oldPass = document.getElementById("oldPass").value;
+  const newPass = document.getElementById("newPass").value;
+  const confirmPass = document.getElementById("confirmPass").value;
+  const msg = document.getElementById("passMsg");
+  const btn = document.getElementById("btnGantiPass");
+
+  if (!oldPass || !newPass || !confirmPass) {
+    msg.style.color = "#ef4444"; msg.textContent = "Semua field wajib diisi!"; return;
+  }
+  if (newPass.length < 6) {
+    msg.style.color = "#ef4444"; msg.textContent = "Password baru minimal 6 karakter!"; return;
+  }
+  if (newPass !== confirmPass) {
+    msg.style.color = "#ef4444"; msg.textContent = "Konfirmasi password tidak cocok!"; return;
+  }
+  if (oldPass === newPass) {
+    msg.style.color = "#ef4444"; msg.textContent = "Password baru harus berbeda dari password lama!"; return;
+  }
+
+  btn.disabled = true; btn.textContent = "Memproses..."; msg.textContent = "";
+
+  try {
+    const email = `${currentUser.nip}@${NIP_DOMAIN}`;
+    const { error: verifyErr } = await db.auth.signInWithPassword({ email, password: oldPass });
+    if (verifyErr) {
+      msg.style.color = "#ef4444"; msg.textContent = "Password lama salah!";
+      btn.disabled = false; btn.textContent = "Simpan"; return;
+    }
+
+    const { error: updateErr } = await db.auth.updateUser({ password: newPass });
+    if (updateErr) {
+      msg.style.color = "#ef4444"; msg.textContent = "Gagal: " + updateErr.message;
+    } else {
+      msg.style.color = "#10b981"; msg.textContent = "✅ Password berhasil diubah!";
+      setTimeout(() => tutupModalPassword(), 1500);
+    }
+  } catch (e) {
+    msg.style.color = "#ef4444"; msg.textContent = "Terjadi kesalahan: " + e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = "Simpan";
+  }
 }
