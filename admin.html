@@ -10,9 +10,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <style>
-    /* ========================================= */
-    /* VARIABEL WARNA (LIGHT & DARK MODE)        */
-    /* ========================================= */
     :root {
       --bg-body: #f0f4f8;
       --bg-gradient: radial-gradient(circle at 50% 0%, #e0e7ff 0%, transparent 70%);
@@ -59,7 +56,6 @@
 
     .app { width: 100%; max-width: 950px; margin: 0 auto; position: relative; }
 
-    /* Header */
     .header { text-align: center; margin-bottom: 25px; padding-top: 10px; position: relative; }
     .header h1 { color: var(--text-heading); font-size: 24px; margin: 0 0 6px 0; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
     .header p { font-size: 13px; color: var(--text-muted); margin: 0; font-weight: 500; }
@@ -72,7 +68,6 @@
     .btn-logout { background: #ef4444; color: white; display: flex; align-items: center; gap: 6px; }
     .btn-logout:hover { background: #dc2626; }
 
-    /* Tombol Tema */
     .theme-toggle {
       position: absolute; top: 0; right: 0;
       background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
@@ -82,9 +77,6 @@
     }
     .theme-toggle:hover { transform: rotate(15deg) scale(1.1); }
 
-    /* ========================================= */
-    /* DESAIN CARD                               */
-    /* ========================================= */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
@@ -100,7 +92,6 @@
       .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card-hover); }
     }
 
-    /* Aksen Garis Atas Card */
     .card::before {
       content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
       background: linear-gradient(90deg, #3b82f6, #8b5cf6); opacity: 0.8;
@@ -115,9 +106,6 @@
       border-bottom: 1px solid var(--border-color); padding-bottom: 10px;
     }
 
-    /* ========================================= */
-    /* TAB & SUB-TAB                             */
-    /* ========================================= */
     .tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
     .tabs::-webkit-scrollbar { display: none; }
     .tab-btn { padding: 12px 20px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-card); color: var(--text-muted); font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
@@ -132,9 +120,6 @@
     .sub-tab-content { display: none; }
     .sub-tab-content.active { display: block; }
 
-    /* ========================================= */
-    /* FORM INPUT & BUTTON                       */
-    /* ========================================= */
     .form-group { margin-bottom: 15px; }
     .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-main); }
     input, select { width: 100%; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; background: var(--input-bg); color: var(--text-main); outline: none; transition: 0.2s; box-sizing: border-box; }
@@ -147,9 +132,6 @@
     .btn-export { background: #10b981; width: auto; padding: 10px 16px; font-size: 13px; border-radius: 8px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); margin-bottom: 10px; }
     .btn-export:hover { background: #059669; }
 
-    /* ========================================= */
-    /* TABEL DATA                                */
-    /* ========================================= */
     .table-responsive { overflow-x: auto; margin-top: 15px; border-radius: 12px; border: 1px solid var(--border-color); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 700px; }
     th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
@@ -157,7 +139,6 @@
     tr:last-child td { border-bottom: none; }
     tr:hover { background: var(--table-hover); }
 
-    /* Badges */
     .badge-in { background: #d1fae5; color: #065f46; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
     .badge-out { background: #fef3c7; color: #92400e; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
     .badge-active { background: #dbeafe; color: #1e40af; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; display: inline-block; }
@@ -179,7 +160,6 @@
     .info-absen { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
     .info-absen span { display: inline-block; margin-right: 5px; }
 
-    /* Modal */
     .modal { display: none; position: fixed; z-index: 999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.7); align-items: center; justify-content: center; backdrop-filter: blur(2px); }
     .modal-content { background-color: var(--bg-card); padding: 24px; border-radius: 16px; width: 90%; max-width: 420px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); color: var(--text-main); }
     .modal-content h2 { color: var(--text-heading); }
@@ -199,7 +179,6 @@
 </head>
 <body>
   <div class="app">
-    <!-- TOMBOL TEMA -->
     <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
 
     <header class="header">
@@ -224,7 +203,6 @@
       </div>
     </header>
 
-    <!-- NAVIGASI TAB -->
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('tabRekap', this)">📋 Rekap</button>
       <button class="tab-btn" id="tabMenuKaryawan" onclick="switchTab('tabKaryawan', this)">👥 Karyawan</button>
@@ -361,12 +339,15 @@
     <div id="tabLembur" class="tab-content">
       <div class="card acc-blue">
         <div class="sub-tabs">
-          <button class="sub-tab-btn active" onclick="switchSubTab('subPengajuan', this)">📝 Pengajuan</button>
-          <button class="sub-tab-btn" onclick="switchSubTab('subApproval', this); loadApprovalLembur();">✅ Verifikasi & Approval</button>
+          <button class="sub-tab-btn active" onclick="switchSubTab('subPengajuan', this)">📝 Pengajuan SPL</button>
+          <button class="sub-tab-btn" onclick="switchSubTab('subApproval', this); loadApprovalLembur();">✅ Persetujuan & Verifikasi</button>
         </div>
 
         <div id="subPengajuan" class="sub-tab-content active">
-          <h2>Form Pengajuan Lembur</h2>
+          <h2>Form Pengajuan SPL (Surat Perintah Lembur)</h2>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px;">
+            Alur: <b>Kepala Pabrik</b> → <b>Manager</b> (approve) → <b>HRD</b> (verifikasi).
+          </p>
           <div class="grid-2">
             <div class="form-group">
               <label>Tanggal Lembur</label>
@@ -387,17 +368,17 @@
             <label>Keterangan Pekerjaan Lembur</label>
             <input type="text" id="lemburKet" placeholder="Contoh: Kejar target order A" />
           </div>
-          <button onclick="ajukanLembur()" id="btnLembur" class="btn-primary">Ajukan Lembur</button>
+          <button onclick="ajukanLembur()" id="btnLembur" class="btn-primary">Ajukan SPL</button>
           <p id="msgLembur" style="margin-top:10px; font-size:13px; font-weight:600;"></p>
         </div>
 
         <div id="subApproval" class="sub-tab-content">
-          <h2>Verifikasi & Persetujuan Lembur</h2>
+          <h2>Persetujuan Manager & Verifikasi HRD</h2>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px;">
             <select id="filterStatusLembur" onchange="loadApprovalLembur()" style="width:auto; margin:0; flex:1;">
               <option value="all">Semua Status</option>
-              <option value="pending_hr">Menunggu HRD</option>
               <option value="pending_manager">Menunggu Manager</option>
+              <option value="pending_hr">Menunggu HRD</option>
               <option value="approved">Disetujui</option>
               <option value="rejected">Ditolak</option>
             </select>
@@ -462,7 +443,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // Logika Dark Mode
     const themeBtn = document.getElementById('themeBtn');
     const currentTheme = localStorage.getItem('theme');
     if (currentTheme === 'dark') { document.body.classList.add('dark-mode'); themeBtn.textContent = '☀️'; }
@@ -474,9 +454,6 @@
   </script>
   
   <script>
-    // ==========================================
-    // LOGIKA APLIKASI
-    // ==========================================
     const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB";
     const NIP_DOMAIN = "agungtex.com";
@@ -631,7 +608,6 @@
 
       tbody.innerHTML = filtered.map(u => {
         let aksi = "-";
-        // Hanya Admin & HR yang bisa edit/hapus
         if (currentAdminRole === 'admin' || currentAdminRole === 'hr') {
           aksi = `
             <button class="btn-sm btn-edit" onclick="bukaModalEdit('${u.id}', '${u.nip}', '${u.nama}', '${u.role}', '${u.bagian || ''}')">Edit</button>
@@ -758,7 +734,7 @@
       else { msg.style.color = "green"; msg.textContent = "✅ Tersimpan!"; document.getElementById("manualTime").value = ""; loadRekapAbsensi(); }
     }
 
-    // --- TAB 4A: LEMBUR (PENGAJUAN) ---
+    // --- TAB 4A: LEMBUR (PENGAJUAN SPL OLEH KEPALA PABRIK) ---
     async function loadKaryawanLembur() {
       const tgl = document.getElementById("lemburTanggal").value;
       const container = document.getElementById("listKaryawanLembur");
@@ -788,7 +764,7 @@
 
     async function ajukanLembur() {
       if (currentAdminRole !== 'kepala produksi' && currentAdminRole !== 'admin') {
-        return alert("Hanya Kepala Produksi atau Admin yang dapat mengajukan lembur.");
+        return alert("Hanya Kepala Pabrik atau Admin yang dapat mengajukan SPL.");
       }
 
       const tgl = document.getElementById("lemburTanggal").value;
@@ -800,17 +776,22 @@
       const btn = document.getElementById("btnLembur"); 
       btn.disabled = true; btn.textContent = "Memproses...";
 
-      // Status awal sekarang adalah pending_hr
+      // ✅ Alur baru: Kepala Pabrik → pending_manager
       const dataLemburInsert = Array.from(checkboxes).map(cb => ({
-        tanggal: tgl, uid: cb.value, durasi_jam: parseFloat(durasi), keterangan: ket, status: "pending_hr"
+        tanggal: tgl,
+        uid: cb.value,
+        durasi_jam: parseFloat(durasi),
+        keterangan: ket,
+        status: "pending_manager",
+        requested_by: currentAdminId
       }));
 
       const { error } = await db.from("lembur").insert(dataLemburInsert);
-      btn.disabled = false; btn.textContent = "Ajukan Lembur";
+      btn.disabled = false; btn.textContent = "Ajukan SPL";
       
       if (error) alert("Gagal: " + error.message);
       else { 
-        alert("✅ Pengajuan terkirim! Menunggu verifikasi HRD."); 
+        alert("✅ Pengajuan SPL terkirim!\n\nAlur: Menunggu persetujuan Manager → Verifikasi HRD."); 
         document.querySelectorAll(".cb-lembur:checked").forEach(cb => cb.checked = false);
         document.getElementById("lemburKet").value = "";
         document.getElementById("lemburDurasi").value = "";
@@ -818,7 +799,7 @@
       }
     }
 
-    // --- TAB 4B: LEMBUR (VERIFIKASI HRD & APPROVAL MANAGER) ---
+    // --- TAB 4B: LEMBUR (MANAGER APPROVE → HRD VERIFIKASI) ---
     async function loadApprovalLembur() {
       const filter = document.getElementById("filterStatusLembur").value;
       const tbody = document.getElementById("listApprovalLembur");
@@ -833,11 +814,9 @@
       dataLembur = data || [];
       if (dataLembur.length === 0) { tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>Tidak ada data lembur.</td></tr>"; return; }
 
-      // Loop data lembur, dan tarik data absensi untuk verifikasi HR
       for (let i = 0; i < dataLembur.length; i++) {
         let l = dataLembur[i];
         
-        // Cari data absensi (Check-In & Check-Out) pada tanggal lembur
         const tglStart = new Date(`${l.tanggal}T00:00:00+07:00`).toISOString();
         const tglEnd   = new Date(`${l.tanggal}T23:59:59.999+07:00`).toISOString();
         
@@ -857,30 +836,29 @@
           if (outRec) jamPulang = new Date(outRec.waktu).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit', timeZone: "Asia/Jakarta" });
         }
 
-        // Simpan info ini sementara untuk dirender
         l.infoAbsen = { jamMasuk, jamPulang };
       }
 
       tbody.innerHTML = dataLembur.map(l => {
         let badge = "";
-        if (l.status === "pending_hr") badge = `<span class="badge-pending_hr">⏳ Menunggu HRD</span>`;
-        else if (l.status === "pending_manager") badge = `<span class="badge-pending_manager">⏳ Menunggu Manager</span>`;
+        if (l.status === "pending_manager") badge = `<span class="badge-pending_manager">⏳ Menunggu Manager</span>`;
+        else if (l.status === "pending_hr") badge = `<span class="badge-pending_hr">⏳ Menunggu HRD</span>`;
         else if (l.status === "approved") badge = `<span class="badge-approved">✅ Disetujui</span>`;
         else if (l.status === "rejected") badge = `<span class="badge-rejected">❌ Ditolak</span>`;
 
         let aksi = "-";
 
-        // Logika Tombol Aksi berdasarkan Role dan Status
-        if (l.status === "pending_hr" && currentAdminRole === 'hr') {
+        // ✅ Alur baru: Manager dulu approve, lalu HRD verifikasi
+        if (l.status === "pending_manager" && currentAdminRole === 'manager') {
           aksi = `
-            <button class="btn-sm btn-verify" onclick="updateStatusLembur('${l.id}', 'pending_manager', 'verified_by_hr')">Verifikasi</button>
-            <button class="btn-sm btn-reject" onclick="updateStatusLembur('${l.id}', 'rejected', 'verified_by_hr')">Tolak</button>
+            <button class="btn-sm btn-approve" onclick="updateStatusLembur('${l.id}', 'pending_hr', 'approved_by_manager')">Setujui</button>
+            <button class="btn-sm btn-reject" onclick="updateStatusLembur('${l.id}', 'rejected', 'approved_by_manager')">Tolak</button>
           `;
         } 
-        else if (l.status === "pending_manager" && currentAdminRole === 'manager') {
+        else if (l.status === "pending_hr" && currentAdminRole === 'hr') {
           aksi = `
-            <button class="btn-sm btn-approve" onclick="updateStatusLembur('${l.id}', 'approved', 'approved_by_manager')">Setujui</button>
-            <button class="btn-sm btn-reject" onclick="updateStatusLembur('${l.id}', 'rejected', 'approved_by_manager')">Tolak</button>
+            <button class="btn-sm btn-verify" onclick="updateStatusLembur('${l.id}', 'approved', 'verified_by_hr')">Verifikasi & Setujui</button>
+            <button class="btn-sm btn-reject" onclick="updateStatusLembur('${l.id}', 'rejected', 'verified_by_hr')">Tolak</button>
           `;
         }
 
@@ -911,49 +889,45 @@
 
     async function updateStatusLembur(id, status, kolomApprover) {
       let ket = "memproses";
-      if (status === 'pending_manager') ket = "memverifikasi (teruskan ke Manager)";
-      else if (status === 'approved') ket = "menyetujui";
+      if (status === 'pending_hr') ket = "menyetujui dan meneruskan ke HRD";
+      else if (status === 'approved') ket = "memverifikasi & menyetujui";
       else if (status === 'rejected') ket = "menolak";
 
       if (!confirm(`Yakin ingin ${ket} pengajuan lembur ini?`)) return;
 
       const { data: session } = await db.auth.getSession();
       
-      // Buat objek update secara dinamis
       const updateData = { status: status };
-      if (kolomApprover === 'verified_by_hr') updateData.verified_by_hr = session.session.user.id;
-      else if (kolomApprover === 'approved_by_manager') updateData.approved_by_manager = session.session.user.id;
+      if (kolomApprover === 'approved_by_manager') updateData.approved_by_manager = session.session.user.id;
+      else if (kolomApprover === 'verified_by_hr') updateData.verified_by_hr = session.session.user.id;
 
       const { error } = await db.from("lembur").update(updateData).eq("id", id);
 
       if (error) alert("Gagal update status: " + error.message);
       else { 
-        alert(`✅ Pengajuan berhasil di-${ket}.`); 
-        loadApprovalLembur(); 
+        alert(`✅ Pengajuan berhasil di-${ket}.`);
+        loadApprovalLembur();
       }
     }
 
     function exportCSVLembur() {
-      if (dataLembur.length === 0) return alert("Tidak ada data untuk didownload");
-      let csv = "Tanggal,Nama,Bagian,NIP,Durasi (Jam),Check-In,Check-Out,Keterangan,Status\n";
+      if (!dataLembur || dataLembur.length === 0) return alert("Tidak ada data lembur");
+      let csv = "Tanggal,Nama,NIP,Bagian,Durasi (Jam),Keterangan,Status,Jam Masuk,Jam Pulang\n";
       dataLembur.forEach(l => {
         csv += [
           escapeCSV(new Date(l.tanggal).toLocaleDateString("id-ID")),
-          escapeCSV(l.users?.nama),
+          escapeCSV(l.users?.nama), escapeCSV(l.users?.nip),
           escapeCSV(l.users?.bagian || 'Umum'),
-          escapeCSV(l.users?.nip),
           escapeCSV(l.durasi_jam),
-          escapeCSV(l.infoAbsen.jamMasuk),
-          escapeCSV(l.infoAbsen.jamPulang),
           escapeCSV(l.keterangan || "-"),
-          escapeCSV(l.status.toUpperCase())
+          escapeCSV(l.status),
+          escapeCSV(l.infoAbsen?.jamMasuk || "-"),
+          escapeCSV(l.infoAbsen?.jamPulang || "-")
         ].join(",") + "\n";
       });
       const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement("a");
-      link.setAttribute("href", URL.createObjectURL(blob));
-      link.setAttribute("download", `rekap_lembur_${new Date().toISOString().split('T')[0]}.csv`);
-      link.click();
+      const link = document.createElement("a"); link.setAttribute("href", URL.createObjectURL(blob));
+      link.setAttribute("download", `data_lembur_${new Date().toISOString().split('T')[0]}.csv`); link.click();
     }
   </script>
 </body>
