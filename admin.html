@@ -556,13 +556,28 @@
       else { tutupModalEdit(); loadDaftarKaryawan(); loadDropdownKaryawan(); }
     }
 
-    async function resetDevice(userId, nama) {
-      if (!confirm(`Reset kuncian HP untuk ${nama}?`)) return;
-      const { error } = await db.from("users").update({ device_id: null }).eq("id", userId);
-      if (error) return alert("Gagal: " + error.message);
-      alert("✅ Berhasil di-reset!"); loadDaftarKaryawan();
-    }
+        async function resetDevice(userId, nama) {
+      if (currentAdminRole !== 'admin' && currentAdminRole !== 'hr') {
+        return alert("Akses Ditolak! Hanya Admin/HRD yang bisa mereset perangkat.");
+      }
+      
+      const yakin = confirm(`⚠️ RESET PERANGKAT HP\n\nApakah Anda yakin ingin membuka kuncian HP untuk karyawan: ${nama}?\n\nSetelah di-reset, karyawan tersebut harus login kembali menggunakan HP-nya.`);
+      if (!yakin) return;
 
+      const btn = event.target;
+      btn.disabled = true; btn.textContent = "Memproses...";
+
+      // 🛡️ MENGGUNAKAN RPC YANG AMAN (BUKAN UPDATE LANGSUNG)
+      const { data, error } = await db.rpc('reset_user_device', { target_user_id: userId });
+      
+      if (error) {
+        btn.disabled = false; btn.textContent = "🔓 Reset HP";
+        alert("Gagal mereset perangkat: " + error.message);
+      } else {
+        alert(`✅ Berhasil! Kuncian HP untuk ${nama} telah dibuka.\n\nKaryawan sekarang bisa login menggunakan HP baru atau HP yang sama.`);
+        loadDaftarKaryawan(); // Refresh tabel
+      }
+    }
     async function hapusKaryawan(userId, nama) {
       if (!confirm(`⚠️ Hapus permanen karyawan ${nama}?`)) return;
       const { error } = await db.from("users").delete().eq("id", userId);
