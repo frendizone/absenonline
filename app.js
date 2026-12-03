@@ -64,7 +64,7 @@ function getEndOfDayWIB(tgl) {
 }
 
 // ============================================
-// LOGIN & KEAMANAN DEVICE
+// LOGIN & KEAMANAN DEVICE (ANTI MULTI-USER 1 HP)
 // ============================================
 async function login() {
   const nip = document.getElementById("nipInput").value.trim();
@@ -82,7 +82,7 @@ async function login() {
   btn.textContent = "Memproses...";
   err.textContent = "";
 
-  // 1. Proses Autentikasi ke Supabase
+  // 1. Autentikasi ke Supabase
   const { data, error } = await db.auth.signInWithPassword({ email, password });
 
   if (error) {
@@ -92,63 +92,113 @@ async function login() {
     return;
   }
 
-  // 2. Ambil Device ID HP yang sedang dipakai saat ini
   const deviceId = getDeviceId();
 
-  // 3. CEK 1: Apakah HP INI sudah dipakai oleh USER LAIN di database?
-  // Kita cari apakah ada user dengan device_id ini, tapi ID-nya BUKAN user yang sedang login sekarang
-  const { data: existingDevice } = await db
+  // 2. CEK 1: Apakah HP INI sudah dipakai oleh USER LAIN di database?
+  const { data: existingDevice, error: errDevice } = await db
     .from("users")
     .select("id, nama")
     .eq("device_id", deviceId)
     .neq("id", data.user.id)
-    .limit(1); // Gunakan limit(1) agar lebih aman dari error
+    .limit(1);
 
-  if (existingDevice && existingDevice.length > 0) {
-    // Jika ada user lain yang memakai HP ini, TOLAK!
-    alert(`🚫 AKSES DITOLAK!\n\nHP ini sudah terdaftar dan dikunci oleh karyawan lain (${existingDevice[0].nama}).\n\n1 HP hanya boleh digunakan untuk 1 akun. Jika Anda ingin login, silakan gunakan HP lain.`);
-    await db.auth.signOut();
-    btn.disabled = false; 
-    btn.textContent = "Masuk"; 
-    return;
-  }
-
-  // 4. Ambil Profil User yang sedang login
-  const { data: profile, error: profError } = await db.from("users").select("*").eq("id", data.user.id).single();
-
-  if (profError || !profile) {
-    alert("Profil belum terdaftar. Hubungi admin.");
+  if (errDevice) {
+    alert("Error cek perangkat: " + errDevice.message);
     await db.auth.signOut();
     btn.disabled = false; btn.textContent = "Masuk"; return;
   }
 
-  // 5. CEK 2: Apakah akun ini sudah terkunci di HP LAIN sebelumnya?
+  if (existingDevice && existingDevice.length > 0) {
+    alert(`🚫 AKSES DITOLAK!\n\nHP ini sudah terdaftar dan dikunci oleh karyawan lain (${existingDevice[0].nama}).\n\n1 HP hanya boleh digunakan untuk 1 akun. Jika Anda ingin login, silakan gunakan HP lain.`);
+    await db.auth.signOut();
+    btn.disabled = false; btn.textContent = "Masuk"; return;
+  }
+
+  // 3. Ambil Profil User yang sedang login
+  const { data: profile, error: profError } = await db.from("users").select("*").eq("id", data.user.id).maybeSingle();
+
+  if (profError) {
+    alert("Error Database: " + profError.message + "\n\nKemungkinan tabel users terblokir RLS (Row Level Security) atau koneksi bermasalah.");
+    await db.auth.signOut();
+    btn.disabled = false; btn.textContent = "Masuk"; return;
+  }
+
+  if (!profile) {
+    alert("Profil belum terdaftar di sistem (Tabel 'users' kosong).\n\nHubungi Admin untuk memastikan data Anda sudah masuk ke tabel users dengan benar.");
+    await db.auth.signOut();
+    btn.disabled = false; btn.textContent = "Masuk"; return;
+  }
+
+  // 4. CEK 2: Apakah akun ini sudah terkunci di HP LAIN sebelumnya?
   if (profile.device_id && profile.device_id !== deviceId) {
     alert("🚫 AKSES DITOLAK!\n\nAkun Anda terdeteksi digunakan di perangkat lain. Sistem kami melarang keras praktik titip absen.\n\nJika ini adalah HP baru Anda, silakan hubungi Admin untuk mereset perangkat.");
     await db.auth.signOut();
     btn.disabled = false; btn.textContent = "Masuk"; return;
   }
 
-  // 6. KUNCI HP KE AKUN (Jika user ini belum punya device_id)
+  // 5. Kunci HP ini ke akun user (jika belum terkunci)
   if (!profile.device_id) {
-    await db.from("users").update({ device_id: deviceId }).eq("id", data.user.id);
-    // Update profile di memori agar langsung sinkron
-    profile.device_id = deviceId;
+    const { error: errUpdate } = await db.from("users").update({ device_id: deviceId }).eq("id", data.user.id);
+    if (errUpdate) {
+      alert("Gagal mengunci perangkat: " + errUpdate.message);
+      await db.auth.signOut();
+      btn.disabled = false; btn.textContent = "Masuk"; return;
+    }
+    profile.device_id = deviceId; // Update memory lokal
   }
 
-  // 7. Sukses Login
+  // 6. Sukses Login
   currentUser = profile;
   showApp();
   await loadKantor();
   await loadShiftHariIni();
   getLocation();
   loadHistory();
-  
   await cekStatusTombolAbsen();
 
   btn.disabled = false;
   btn.textContent = "Masuk";
 }
+
+// ============================================
+// FUNGSI PROFIL & UI
+// ============================================
+function showApp() {
+  document.getElementById("userName").textContent = currentUser.nama;
+  document.getElementById("userNip").textContent = `NIP: ${currentUser.nip} | ${currentUser.role.toUpperCase()}`;
+  document.getElementById("loginSection").classList.add("hidden");
+  document.getElementById("mainSection").classList.remove("hidden");
+}
+
+function hideApp() {
+  document.getElementById("loginSection").classList.remove("hidden");
+  document.getElementById("mainSection").classList.add("hidden");
+}
+
+async function logout() {
+  if (!confirm("Yakin ingin keluar?")) return;
+  await db.auth.signOut();
+  currentUser = null;
+  currentPos = null;
+  hideApp();
+}
+
+// Cek sesi berjalan (jika user refresh halaman)
+db.auth.getSession().then(async ({ data: { session } }) => {
+  if (session?.user) {
+    const { data: profile } = await db.from("users").select("*").eq("id", session.user.id).maybeSingle();
+    if (profile) {
+      currentUser = profile;
+      showApp();
+      await loadKantor();
+      await loadShiftHariIni();
+      getLocation();
+      loadHistory();
+      await cekStatusTombolAbsen();
+    }
+  }
+});
+
 // ============================================
 // CEK STATUS TOMBOL ABSEN (UX)
 // ============================================
@@ -210,6 +260,7 @@ async function loadKantor() {
 
 function getLocation() {
   const status = document.getElementById("locationStatus");
+  if(!status) return;
   status.textContent = "Mengambil lokasi...";
   status.style.color = "inherit";
 
@@ -296,7 +347,7 @@ async function loadShiftHariIni() {
 }
 
 // ============================================
-// ABSEN (LOGIKA SHIFT, TERLAMBAT, PULANG CEPAT, CEK-IN BERANTAI)
+// ABSEN (LOGIKA SHIFT, TERLAMBAT, PULANG CEPAT)
 // ============================================
 async function absen(type) {
   if (!currentUser) return alert("Silakan login dulu!");
@@ -309,7 +360,7 @@ async function absen(type) {
 
   const todayStr = getTodayWIB();
 
-  // ====== 0. VALIDASI: CEGAH CHECK-IN JIKA BELUM CHECK-OUT KEMARIN ======
+  // 0. VALIDASI: CEGAH CHECK-IN JIKA BELUM CHECK-OUT KEMARIN
   if (type === "in") {
     const yesterday = new Date(todayStr + "T00:00:00+07:00");
     yesterday.setDate(yesterday.getDate() - 1);
@@ -340,7 +391,7 @@ async function absen(type) {
     }
   }
 
-  // ====== 1. TENTUKAN SHIFT ======
+  // 1. TENTUKAN SHIFT
   let shiftId = null;
   let jadwalShift = null;
   let isLibur = false;
@@ -381,7 +432,7 @@ async function absen(type) {
     return alert("📅 Hari ini Anda Libur. Tidak perlu absen.");
   }
 
-  // ====== 2. DETEKSI TERLAMBAT & PULANG CEPAT ======
+  // 2. DETEKSI TERLAMBAT & PULANG CEPAT
   const currentTimeWIB = getCurrentTimeWIB();
   let statusMasuk = "Tepat Waktu";
   let menitTerlambat = 0;
@@ -438,7 +489,7 @@ async function absen(type) {
     }
   }
 
-  // ====== 3. SIMPAN ======
+  // 3. SIMPAN ABSEN
   const { error } = await db.from("absensi").insert({
     uid: currentUser.id, type,
     lat: currentPos.lat, lng: currentPos.lng,
@@ -467,6 +518,8 @@ async function absen(type) {
 async function loadHistory() {
   if (!currentUser) return;
   const container = document.getElementById("history");
+  if(!container) return;
+  
   container.innerHTML = "<p style='color:#94a3b8;font-size:13px'>Memuat...</p>";
 
   const { data, error } = await db.from("absensi").select("*").eq("uid", currentUser.id).order("waktu", { ascending: false }).limit(10);
@@ -500,7 +553,8 @@ async function loadHistory() {
 // GANTI PASSWORD
 // ============================================
 function bukaModalPassword() {
-  document.getElementById("modalPassword").style.display = "flex";
+  const modal = document.getElementById("modalPassword");
+  if(modal) modal.style.display = "flex";
   document.getElementById("oldPass").value = "";
   document.getElementById("newPass").value = "";
   document.getElementById("confirmPass").value = "";
@@ -508,7 +562,8 @@ function bukaModalPassword() {
 }
 
 function tutupModalPassword() {
-  document.getElementById("modalPassword").style.display = "none";
+  const modal = document.getElementById("modalPassword");
+  if(modal) modal.style.display = "none";
 }
 
 async function gantiPassword() {
