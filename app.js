@@ -49,12 +49,12 @@ function getDeviceId() {
 // HELPER: TANGGAL & WAKTU WIB
 // ============================================
 function getTodayWIB() {
-  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }); // YYYY-MM-DD
 }
 function getCurrentTimeWIB() {
   return new Date().toLocaleTimeString("en-GB", {
     hour12: false, timeZone: "Asia/Jakarta"
-  });
+  }); // HH:MM:SS
 }
 function getStartOfDayWIB(tgl) {
   return new Date(`${tgl}T00:00:00+07:00`).toISOString();
@@ -82,7 +82,6 @@ async function login() {
   btn.textContent = "Memproses...";
   err.textContent = "";
 
-  // 1. Proses Autentikasi ke Supabase
   const { data, error } = await db.auth.signInWithPassword({ email, password });
 
   if (error) {
@@ -92,28 +91,6 @@ async function login() {
     return;
   }
 
-  // 2. Ambil Device ID HP yang sedang dipakai saat ini
-  const deviceId = getDeviceId();
-
-  // 3. CEK 1: Apakah HP INI sudah dipakai oleh USER LAIN di database?
-  // Kita cari apakah ada user dengan device_id ini, tapi ID-nya BUKAN user yang sedang login sekarang
-  const { data: existingDevice } = await db
-    .from("users")
-    .select("id, nama")
-    .eq("device_id", deviceId)
-    .neq("id", data.user.id)
-    .limit(1); // Gunakan limit(1) agar lebih aman dari error
-
-  if (existingDevice && existingDevice.length > 0) {
-    // Jika ada user lain yang memakai HP ini, TOLAK!
-    alert(`🚫 AKSES DITOLAK!\n\nHP ini sudah terdaftar dan dikunci oleh karyawan lain (${existingDevice[0].nama}).\n\n1 HP hanya boleh digunakan untuk 1 akun. Jika Anda ingin login, silakan gunakan HP lain.`);
-    await db.auth.signOut();
-    btn.disabled = false; 
-    btn.textContent = "Masuk"; 
-    return;
-  }
-
-  // 4. Ambil Profil User yang sedang login
   const { data: profile, error: profError } = await db.from("users").select("*").eq("id", data.user.id).single();
 
   if (profError || !profile) {
@@ -122,21 +99,18 @@ async function login() {
     btn.disabled = false; btn.textContent = "Masuk"; return;
   }
 
-  // 5. CEK 2: Apakah akun ini sudah terkunci di HP LAIN sebelumnya?
+  const deviceId = getDeviceId();
+
   if (profile.device_id && profile.device_id !== deviceId) {
     alert("🚫 AKSES DITOLAK!\n\nAkun Anda terdeteksi digunakan di perangkat lain. Sistem kami melarang keras praktik titip absen.\n\nJika ini adalah HP baru Anda, silakan hubungi Admin untuk mereset perangkat.");
     await db.auth.signOut();
     btn.disabled = false; btn.textContent = "Masuk"; return;
   }
 
-  // 6. KUNCI HP KE AKUN (Jika user ini belum punya device_id)
   if (!profile.device_id) {
     await db.from("users").update({ device_id: deviceId }).eq("id", data.user.id);
-    // Update profile di memori agar langsung sinkron
-    profile.device_id = deviceId;
   }
 
-  // 7. Sukses Login
   currentUser = profile;
   showApp();
   await loadKantor();
@@ -144,13 +118,55 @@ async function login() {
   getLocation();
   loadHistory();
   
+  // Panggil status tombol setelah login
   await cekStatusTombolAbsen();
 
   btn.disabled = false;
   btn.textContent = "Masuk";
 }
+
 // ============================================
-// CEK STATUS TOMBOL ABSEN (UX)
+// FUNGSI PROFIL & UI
+// ============================================
+function showApp() {
+  document.getElementById("userName").textContent = currentUser.nama;
+  document.getElementById("userNip").textContent = `NIP: ${currentUser.nip} | ${currentUser.role.toUpperCase()}`;
+  document.getElementById("loginSection").classList.add("hidden");
+  document.getElementById("mainSection").classList.remove("hidden");
+}
+
+function hideApp() {
+  document.getElementById("loginSection").classList.remove("hidden");
+  document.getElementById("mainSection").classList.add("hidden");
+}
+
+async function logout() {
+  if (!confirm("Yakin ingin keluar?")) return;
+  await db.auth.signOut();
+  currentUser = null;
+  currentPos = null;
+  hideApp();
+}
+
+db.auth.getSession().then(async ({ data: { session } }) => {
+  if (session?.user) {
+    const { data: profile } = await db.from("users").select("*").eq("id", session.user.id).single();
+    if (profile) {
+      currentUser = profile;
+      showApp();
+      await loadKantor();
+      await loadShiftHariIni();
+      getLocation();
+      loadHistory();
+      
+      // Panggil status tombol saat aplikasi dibuka kembali
+      await cekStatusTombolAbsen();
+    }
+  }
+});
+
+// ============================================
+// FUNGSI BARU: CEK STATUS TOMBOL ABSEN (UX)
 // ============================================
 async function cekStatusTombolAbsen() {
   if (!currentUser) return;
@@ -165,6 +181,7 @@ async function cekStatusTombolAbsen() {
   const startOfDay = getStartOfDayWIB(todayStr);
   const endOfDay   = getEndOfDayWIB(todayStr);
 
+  // Ambil data absen hari ini
   const { data: absensiHariIni } = await db.from("absensi")
     .select("type")
     .eq("uid", currentUser.id)
@@ -174,25 +191,30 @@ async function cekStatusTombolAbsen() {
   const sudahCheckIn = absensiHariIni?.some(a => a.type === "in");
   const sudahCheckOut = absensiHariIni?.some(a => a.type === "out");
 
+  // Atur Tampilan Tombol
   if (sudahCheckIn && sudahCheckOut) {
+    // Sudah selesai absen hari ini
     btnIn.style.display = "none";
     btnOut.style.display = "none";
     statusText.textContent = "✅ Absensi hari ini sudah selesai (Masuk & Pulang).";
     statusText.style.color = "#059669";
   } 
   else if (sudahCheckIn && !sudahCheckOut) {
+    // Sudah masuk, belum pulang (Sembunyikan Check-In, Munculkan Check-Out)
     btnIn.style.display = "none";
     btnOut.style.display = "block";
     statusText.textContent = "🕐 Anda sedang bekerja. Jangan lupa Check-Out nanti.";
     statusText.style.color = "#475569";
   } 
   else if (!sudahCheckIn && sudahCheckOut) {
+    // Aneh: Belum masuk tapi sudah pulang
     btnIn.style.display = "none";
     btnOut.style.display = "none";
     statusText.textContent = "⚠️ Data absen tidak sinkron. Hubungi Admin.";
     statusText.style.color = "#ef4444";
   } 
   else {
+    // Belum absen sama sekali (Sembunyikan Check-Out, Munculkan Check-In)
     btnIn.style.display = "block";
     btnOut.style.display = "none";
     statusText.textContent = "Silakan lakukan Check-In untuk memulai shift.";
@@ -245,8 +267,7 @@ function renderLocation() {
   if (currentPos.acc > 50 || currentPos.acc === 0) {
     document.getElementById("locationStatus").innerHTML = "❌ <b>Sinyal GPS Lemah / Terdeteksi Fake GPS.</b><br>Matikan aplikasi Fake GPS dan cari tempat terbuka.";
     document.getElementById("locationStatus").style.color = "red";
-    const coordsEl = document.getElementById("coords");
-    if (coordsEl) { coordsEl.textContent = ""; coordsEl.style.display = "none"; }
+    document.getElementById("coords").textContent = "-";
     document.getElementById("distance").textContent = "-";
     currentPos = null;
     return;
@@ -256,8 +277,9 @@ function renderLocation() {
   const dalam = jarak <= kantor.radius;
 
   document.getElementById("locationStatus").style.color = "inherit";
-  const coordsEl = document.getElementById("coords");
-  if (coordsEl) { coordsEl.textContent = ""; coordsEl.style.display = "none"; }
+  // ✅ Koordinat TIDAK ditampilkan lagi
+  document.getElementById("coords").textContent = "";
+  document.getElementById("coords").style.display = "none";
   document.getElementById("distance").textContent =
     `Jarak dari ${kantor.nama}: ${jarak.toFixed(0)}m ${dalam ? "✅" : "❌"}`;
   document.getElementById("locationStatus").textContent =
@@ -296,7 +318,7 @@ async function loadShiftHariIni() {
 }
 
 // ============================================
-// ABSEN (LOGIKA SHIFT, TERLAMBAT, PULANG CEPAT, CEK-IN BERANTAI)
+// ABSEN (LOGIKA SHIFT, TERLAMBAT & PULANG CEPAT)
 // ============================================
 async function absen(type) {
   if (!currentUser) return alert("Silakan login dulu!");
@@ -308,37 +330,6 @@ async function absen(type) {
   }
 
   const todayStr = getTodayWIB();
-
-  // ====== 0. VALIDASI: CEGAH CHECK-IN JIKA BELUM CHECK-OUT KEMARIN ======
-  if (type === "in") {
-    const yesterday = new Date(todayStr + "T00:00:00+07:00");
-    yesterday.setDate(yesterday.getDate() - 1);
-    const tglKemarin = yesterday.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-
-    const startKemarin = getStartOfDayWIB(tglKemarin);
-    const endKemarin   = getEndOfDayWIB(tglKemarin);
-
-    const { data: absenKemarin } = await db.from("absensi")
-      .select("type, waktu")
-      .eq("uid", currentUser.id)
-      .gte("waktu", startKemarin)
-      .lte("waktu", endKemarin)
-      .order("waktu", { ascending: true });
-
-    if (absenKemarin && absenKemarin.length > 0) {
-      const adaIn = absenKemarin.some(a => a.type === "in");
-      const adaOut = absenKemarin.some(a => a.type === "out");
-
-      if (adaIn && !adaOut) {
-        return alert(
-          `⛔ CHECK-IN DITOLAK\n\n` +
-          `Anda belum melakukan Check-Out pada tanggal ${tglKemarin}.\n\n` +
-          `Sistem tidak mengizinkan Check-In baru sebelum absen hari sebelumnya diselesaikan.\n\n` +
-          `Silakan hubungi HRD/Admin untuk melakukan koreksi manual pada absen hari kemarin.`
-        );
-      }
-    }
-  }
 
   // ====== 1. TENTUKAN SHIFT ======
   let shiftId = null;
@@ -359,8 +350,7 @@ async function absen(type) {
   }
 
   if (!jadwalShift && type === "out") {
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
     const tglKemarin = yesterday.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
     const { data: rowKemarin } = await db.from("jadwal_shift")
       .select("shift_id").eq("uid", currentUser.id).eq("tanggal", tglKemarin).maybeSingle();
@@ -382,11 +372,11 @@ async function absen(type) {
   }
 
   // ====== 2. DETEKSI TERLAMBAT & PULANG CEPAT ======
-  const currentTimeWIB = getCurrentTimeWIB();
   let statusMasuk = "Tepat Waktu";
   let menitTerlambat = 0;
   let statusPulang = null;
   let menitPulangCepat = 0;
+  const currentTimeWIB = getCurrentTimeWIB();
 
   if (type === "in") {
     const jamMasuk = jadwalShift.jam_masuk;
@@ -400,41 +390,56 @@ async function absen(type) {
 
   if (type === "out") {
     const jamPulang = jadwalShift.jam_pulang;
-    let isPulangCepat = false;
+    if (currentTimeWIB < jamPulang) {
+      let isPulangCepat = true;
+      if (jadwalShift.lintas_hari) {
+         if (currentTimeWIB > jadwalShift.jam_masuk) isPulangCepat = false; 
+      }
+      if (isPulangCepat) {
+        statusPulang = "Pulang Cepat";
+        const [jamC, menitC] = currentTimeWIB.split(':').map(Number);
+        const [jamP, menitP] = jamPulang.split(':').map(Number);
+        let totalMenitCurrent = (jamC * 60) + menitC;
+        let totalMenitPulang = (jamP * 60) + menitP;
+        if (jadwalShift.lintas_hari && totalMenitCurrent < totalMenitPulang) totalMenitCurrent += 24 * 60; 
+        menitPulangCepat = totalMenitPulang - totalMenitCurrent;
+      }
+    }
+  }
+
+  // ====== VALIDASI: CEGAH CHECKOUT SEBELUM JAM PULANG ======
+  if (type === "out") {
+    const jamPulang = jadwalShift.jam_pulang;
+    const currentTimeWIBCheck = getCurrentTimeWIB();
+
+    let belumWaktunya = false;
 
     if (jadwalShift.lintas_hari) {
-      const [jamC, menitC] = currentTimeWIB.split(':').map(Number);
-      const [jamM, menitM] = jadwalShift.jam_masuk.split(':').map(Number);
-      const [jamP, menitP] = jamPulang.split(':').map(Number);
-      const totalCurrent = (jamC * 60) + menitC;
-      const totalMasuk = (jamM * 60) + menitM;
-      const totalPulang = (jamP * 60) + menitP;
-      if (totalCurrent >= totalMasuk && totalCurrent < totalPulang) isPulangCepat = true;
+      // Shift lintas hari: checkout valid jika sudah lewat jam pulang ATAU masih di dini hari (sebelum jam masuk)
+      const [jamM] = jadwalShift.jam_masuk.split(':').map(Number);
+      const [jamC] = currentTimeWIBCheck.split(':').map(Number);
+      // Jika jam sekarang masih pagi (sebelum jam masuk) dan shift lintas hari, berarti sudah waktunya pulang
+      belumWaktunya = false; // izinkan (karena sudah melewati tengah malam)
     } else {
-      if (currentTimeWIB < jamPulang) isPulangCepat = true;
+      if (currentTimeWIBCheck < jamPulang) {
+        belumWaktunya = true;
+      }
     }
 
-    if (isPulangCepat) {
-      const [jamC, menitC] = currentTimeWIB.split(':').map(Number);
+    if (belumWaktunya) {
+      const [jamC, menitC] = currentTimeWIBCheck.split(':').map(Number);
       const [jamP, menitP] = jamPulang.split(':').map(Number);
-      let totalMenitCurrent = (jamC * 60) + menitC;
-      let totalMenitPulang = (jamP * 60) + menitP;
-      if (jadwalShift.lintas_hari && totalMenitCurrent < totalMenitPulang) totalMenitCurrent += 24 * 60;
-      menitPulangCepat = totalMenitPulang - totalMenitCurrent;
-      statusPulang = "Pulang Cepat";
+      const sisaMenit = ((jamP * 60) + menitP) - ((jamC * 60) + menitC);
+      const sisaJam = Math.floor(sisaMenit / 60);
+      const sisaMnt = sisaMenit % 60;
 
-      const sisaJam = Math.floor(menitPulangCepat / 60);
-      const sisaMnt = menitPulangCepat % 60;
-      const konfirmasi = confirm(
-        `⚠️ PERINGATAN: PULANG CEPAT\n\n` +
+      return alert(
+        `⛔ CHECK-OUT DITOLAK\n\n` +
         `Shift Anda: ${jadwalShift.nama_shift || "Normal"} (${jadwalShift.jam_masuk.slice(0,5)}–${jadwalShift.jam_pulang.slice(0,5)})\n` +
-        `Waktu sekarang: ${currentTimeWIB.slice(0,5)}\n\n` +
-        `Anda akan Check-Out ${sisaJam > 0 ? sisaJam + " jam " : ""}${sisaMnt} menit LEBIH AWAL dari jam pulang shift.\n\n` +
-        `Absen akan tetap dicatat dengan status "PULANG CEPAT".\n\n` +
-        `Lanjutkan Check-Out?`
+        `Sekarang: ${currentTimeWIBCheck}\n\n` +
+        `Anda belum bisa Check-Out. Sisa waktu: ${sisaJam > 0 ? sisaJam + " jam " : ""}${sisaMnt} menit lagi.\n\n` +
+        `Silakan tunggu hingga jam pulang shift Anda.`
       );
-
-      if (!konfirmasi) return;
     }
   }
 
@@ -458,11 +463,11 @@ async function absen(type) {
   
   alert(pesan);
   loadHistory();
-  cekStatusTombolAbsen();
+  cekStatusTombolAbsen(); // Panggil ulang agar tombol update
 }
 
 // ============================================
-// RIWAYAT — SATU BARIS (HEMAT TEMPAT)
+// RIWAYAT
 // ============================================
 async function loadHistory() {
   if (!currentUser) return;
@@ -474,83 +479,13 @@ async function loadHistory() {
   if (error) { container.innerHTML = `<p class="error">Gagal memuat: ${error.message}</p>`; return; }
   if (!data || data.length === 0) { container.innerHTML = "<p style='color:#94a3b8;font-size:13px'>Belum ada riwayat</p>"; return; }
 
-  container.innerHTML = data.map(h => {
-    let badge = "";
-    if (h.status_masuk === 'Terlambat') badge = `<span class="badge-warn">⚠ ${h.menit_terlambat || 0}m</span>`;
-    else if (h.status_pulang === 'Pulang Cepat') badge = `<span class="badge-warn-out">⚠ ${h.menit_pulang_cepat || 0}m</span>`;
-
-    const tgl = new Date(h.waktu).toLocaleDateString("id-ID", { 
-      day: '2-digit', month: 'short', timeZone: "Asia/Jakarta" 
-    });
-    const jam = new Date(h.waktu).toLocaleTimeString("id-ID", { 
-      hour: '2-digit', minute: '2-digit', timeZone: "Asia/Jakarta" 
-    });
-
-    return `
-      <div class="history-item ${h.type}">
-        <div class="history-left">${h.type === "in" ? "✅ In" : "🚪 Out"}</div>
-        <div class="history-center">${badge}</div>
-        <div class="history-right">${tgl} • ${jam}</div>
-      </div>
-    `;
-  }).join("");
-}
-
-// ============================================
-// GANTI PASSWORD
-// ============================================
-function bukaModalPassword() {
-  document.getElementById("modalPassword").style.display = "flex";
-  document.getElementById("oldPass").value = "";
-  document.getElementById("newPass").value = "";
-  document.getElementById("confirmPass").value = "";
-  document.getElementById("passMsg").textContent = "";
-}
-
-function tutupModalPassword() {
-  document.getElementById("modalPassword").style.display = "none";
-}
-
-async function gantiPassword() {
-  const oldPass = document.getElementById("oldPass").value;
-  const newPass = document.getElementById("newPass").value;
-  const confirmPass = document.getElementById("confirmPass").value;
-  const msg = document.getElementById("passMsg");
-  const btn = document.getElementById("btnGantiPass");
-
-  if (!oldPass || !newPass || !confirmPass) {
-    msg.style.color = "#ef4444"; msg.textContent = "Semua field wajib diisi!"; return;
-  }
-  if (newPass.length < 6) {
-    msg.style.color = "#ef4444"; msg.textContent = "Password baru minimal 6 karakter!"; return;
-  }
-  if (newPass !== confirmPass) {
-    msg.style.color = "#ef4444"; msg.textContent = "Konfirmasi password tidak cocok!"; return;
-  }
-  if (oldPass === newPass) {
-    msg.style.color = "#ef4444"; msg.textContent = "Password baru harus berbeda dari password lama!"; return;
-  }
-
-  btn.disabled = true; btn.textContent = "Memproses..."; msg.textContent = "";
-
-  try {
-    const email = `${currentUser.nip}@${NIP_DOMAIN}`;
-    const { error: verifyErr } = await db.auth.signInWithPassword({ email, password: oldPass });
-    if (verifyErr) {
-      msg.style.color = "#ef4444"; msg.textContent = "Password lama salah!";
-      btn.disabled = false; btn.textContent = "Simpan"; return;
-    }
-
-    const { error: updateErr } = await db.auth.updateUser({ password: newPass });
-    if (updateErr) {
-      msg.style.color = "#ef4444"; msg.textContent = "Gagal: " + updateErr.message;
-    } else {
-      msg.style.color = "#10b981"; msg.textContent = "✅ Password berhasil diubah!";
-      setTimeout(() => tutupModalPassword(), 1500);
-    }
-  } catch (e) {
-    msg.style.color = "#ef4444"; msg.textContent = "Terjadi kesalahan: " + e.message;
-  } finally {
-    btn.disabled = false; btn.textContent = "Simpan";
-  }
+    container.innerHTML = data.map(h => `
+    <div class="history-item ${h.type}">
+      <strong>${h.type === "in" ? "✅ Check-In" : "🚪 Check-Out"}</strong>
+      ${h.status_masuk === 'Terlambat' ? `<span style="color:#ef4444; font-size:11px; font-weight:bold;">(Terlambat ${h.menit_terlambat || 0} mnt)</span>` : ''}
+      ${h.status_pulang === 'Pulang Cepat' ? `<span style="color:#f59e0b; font-size:11px; font-weight:bold;">(Cepat ${h.menit_pulang_cepat || 0} mnt)</span>` : ''}
+      <br>
+      ${new Date(h.waktu).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}
+    </div>
+  `).join("");
 }
