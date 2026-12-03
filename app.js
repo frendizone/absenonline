@@ -496,13 +496,26 @@ async function loadHistory() {
   if (error) { container.innerHTML = `<p class="error">Gagal memuat: ${error.message}</p>`; return; }
   if (!data || data.length === 0) { container.innerHTML = "<p style='color:#94a3b8;font-size:13px'>Belum ada riwayat</p>"; return; }
 
-  container.innerHTML = data.map(h => `
-    <div class="history-item ${h.type}">
-      <strong>${h.type === "in" ? "✅ Check-In" : "🚪 Check-Out"}</strong>
-      ${h.status_masuk === 'Terlambat' ? `<span style="color:#ef4444; font-size:11px; font-weight:bold;">(Terlambat ${h.menit_terlambat || 0} mnt)</span>` : ''}
-      ${h.status_pulang === 'Pulang Cepat' ? `<span style="color:#f59e0b; font-size:11px; font-weight:bold;">(Cepat ${h.menit_pulang_cepat || 0} mnt)</span>` : ''}
-      <br>
-      ${new Date(h.waktu).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}
-    </div>
-  `).join("");
+  container.innerHTML = data.map(h => {
+    // Badge status (telat / pulang cepat) — tampil di tengah jika ada
+    let badge = "";
+    if (h.status_masuk === 'Terlambat') badge = `<span class="badge-warn">⚠ ${h.menit_terlambat || 0}m</span>`;
+    else if (h.status_pulang === 'Pulang Cepat') badge = `<span class="badge-warn-out">⚠ ${h.menit_pulang_cepat || 0}m</span>`;
+
+    const tgl = new Date(h.waktu).toLocaleDateString("id-ID", { 
+      day: '2-digit', month: 'short', timeZone: "Asia/Jakarta" 
+    });
+    const jam = new Date(h.waktu).toLocaleTimeString("id-ID", { 
+      hour: '2-digit', minute: '2-digit', timeZone: "Asia/Jakarta" 
+    });
+
+    return `
+      <div class="history-item ${h.type}">
+        <div class="history-left">${h.type === "in" ? "✅ In" : "🚪 Out"}</div>
+        <div class="history-center">${badge}</div>
+        <div class="history-right">${tgl} • ${jam}</div>
+      </div>
+    `;
+  }).join("");
+}
 }
