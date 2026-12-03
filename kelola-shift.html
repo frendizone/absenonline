@@ -4,35 +4,172 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin - Kelola Shift</title>
-  <link rel="stylesheet" href="style.css" />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
   <style>
-    .table-responsive { overflow-x: auto; margin-top: 15px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
-    th { background: #f1f5f9; color: #475569; }
-    select { padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1; width: 100%; margin-bottom: 0; font-size: 12px; }
-    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
-    .btn-copy { background: #8b5cf6; width: auto; padding: 8px 14px; font-size: 12px; }
-    .badge-libur { background: #fee2e2; color: #991b1b; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+    /* ========================================= */
+    /* VARIABEL WARNA (LIGHT & DARK MODE)        */
+    /* ========================================= */
+    :root {
+      --bg-body: #f0f4f8;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #e0e7ff 0%, transparent 70%);
+      --bg-card: #ffffff;
+      --text-main: #334155;
+      --text-heading: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #f1f5f9;
+      --input-bg: #f8fafc;
+      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+      --shadow-card-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      --btn-secondary-bg: #f1f5f9;
+      --btn-secondary-text: #475569;
+      --table-hover: #f8fafc;
+      --table-header-bg: #f8fafc;
+    }
+
+    body.dark-mode {
+      --bg-body: #0f172a;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #1e293b 0%, transparent 70%);
+      --bg-card: #1e293b;
+      --text-main: #cbd5e1;
+      --text-heading: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --input-bg: #0f172a;
+      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+      --shadow-card-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+      --btn-secondary-bg: #334155;
+      --btn-secondary-text: #cbd5e1;
+      --table-hover: #334155;
+      --table-header-bg: #0f172a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    body, html { min-height: 100%; }
+
+    body { 
+      font-size: 13px; color: var(--text-main);
+      background-color: var(--bg-body); background-image: var(--bg-gradient);
+      background-attachment: fixed; padding: 20px 16px;
+      display: flex; justify-content: center; transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .app { width: 100%; max-width: 900px; margin: 0 auto; position: relative; }
+
+    /* Header */
+    .header { text-align: center; margin-bottom: 25px; padding-top: 10px; position: relative; }
+    .header h1 { color: var(--text-heading); font-size: 24px; margin: 0 0 6px 0; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .header p { font-size: 13px; color: var(--text-muted); margin: 0; font-weight: 500; }
+    
+    .header-actions { display: flex; justify-content: center; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+    .btn-header { text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; transition: 0.2s; border: none; cursor: pointer; }
+    .btn-home { background: var(--btn-secondary-bg); color: var(--btn-secondary-text); }
+    .btn-home:hover { background: var(--border-color); }
+
+    /* Tombol Tema */
+    .theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; justify-content: center; align-items: center;
+      cursor: pointer; box-shadow: var(--shadow-card); transition: 0.3s; z-index: 10;
+    }
+    .theme-toggle:hover { transform: rotate(15deg) scale(1.1); }
+
+    /* ========================================= */
+    /* DESAIN CARD                               */
+    /* ========================================= */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-card);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    @media (hover: hover) {
+      .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card-hover); }
+    }
+
+    /* Aksen Garis Atas Card */
+    .card::before {
+      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6); opacity: 0.8;
+    }
+    
+    .card h2 { 
+      font-size: 15px; color: var(--text-heading); margin-top: 0; margin-bottom: 15px; 
+      font-weight: 700; display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--border-color); padding-bottom: 10px;
+    }
+
+    /* ========================================= */
+    /* FORM INPUT & BUTTON                       */
+    /* ========================================= */
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-main); }
+    input, select { width: 100%; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; background: var(--input-bg); color: var(--text-main); outline: none; transition: 0.2s; box-sizing: border-box; }
+    input:focus, select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); background: var(--bg-card); }
+    
+    button { padding: 12px 18px; font-size: 14px; font-weight: 600; border-radius: 10px; border: none; cursor: pointer; transition: 0.2s; color: white; display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; }
+    button:active { transform: scale(0.98); }
+    
+    .btn-primary { background: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-copy { background: #8b5cf6; box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2); width: auto; padding: 10px 16px; font-size: 13px; border-radius: 8px; }
+    .btn-copy:hover { background: #7c3aed; }
+
+    /* ========================================= */
+    /* TABEL DATA                                */
+    /* ========================================= */
+    .table-responsive { overflow-x: auto; margin-top: 15px; border-radius: 12px; border: 1px solid var(--border-color); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 600px; }
+    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+    th { background: var(--table-header-bg); color: var(--text-main); font-weight: 600; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover { background: var(--table-hover); }
+    
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 15px; }
+    .badge-libur { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; display: inline-block; }
+
+    .info-text { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.5; }
   </style>
 </head>
 <body>
-  <div class="app" style="max-width: 900px;">
+  <div class="app">
+    <!-- TOMBOL TEMA -->
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+
     <header class="header">
-      <h1>📅 Penjadwalan Shift</h1>
-      <div style="display:flex; gap:10px; justify-content:center; margin-top:10px; flex-wrap:wrap;">
-        <a href="admin.html" class="logout" style="text-decoration:none; background:#3b82f6; width:auto; padding:8px 14px; border-radius:8px;">⬅️ Dashboard</a>
+      <h1>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        Penjadwalan Shift
+      </h1>
+      
+      <div class="header-actions">
+        <a href="admin.html" class="btn-header btn-home">⬅️ Kembali ke Dashboard</a>
       </div>
     </header>
 
     <div class="card">
       <div class="toolbar">
-        <label style="font-size:13px; font-weight:bold;">Pilih Tanggal:</label>
-        <input type="date" id="filterTanggal" onchange="loadRoster()" style="margin-bottom: 0; width: auto;" />
+        <label style="font-size:13px; font-weight:600;">Pilih Tanggal:</label>
+        <input type="date" id="filterTanggal" onchange="loadRoster()" style="margin-bottom: 0; width: auto; flex: 1;" />
         <button class="btn-copy" onclick="salinShiftKemarin()">📋 Salin dari Hari Kemarin</button>
       </div>
 
-      <p style="font-size:12px; color:#64748b; margin-bottom:10px;">
+      <p class="info-text">
         ℹ️ <b>Normal</b> = tidak dijadwalkan, otomatis jam kerja <b>08:00–16:00</b>.
         Pilih <b>Libur</b> jika karyawan tidak masuk.
       </p>
@@ -55,6 +192,18 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Logika Dark Mode
+    const themeBtn = document.getElementById('themeBtn');
+    const currentTheme = localStorage.getItem('theme');
+    if (currentTheme === 'dark') { document.body.classList.add('dark-mode'); themeBtn.textContent = '☀️'; }
+    function toggleTheme() {
+      document.body.classList.toggle('dark-mode');
+      if (document.body.classList.contains('dark-mode')) { localStorage.setItem('theme', 'dark'); themeBtn.textContent = '☀️'; }
+      else { localStorage.setItem('theme', 'light'); themeBtn.textContent = '🌙'; }
+    }
+  </script>
+  
   <script>
     const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB";
@@ -127,7 +276,7 @@
             <td><strong>${u.nama}</strong></td>
             <td style="text-transform: capitalize;">${u.role}</td>
             <td>
-              <select onchange="simpanJadwal('${u.id}', '${tanggal}', this.value)">
+              <select onchange="simpanJadwal('${u.id}', '${tanggal}', this.value)" style="padding: 8px 12px; font-size: 13px;">
                 <option value="" ${!currentShiftId && !isLibur ? 'selected' : ''}>-- Normal (08:00–16:00) --</option>
                 <option value="LIBUR" ${isLibur ? 'selected' : ''}>-- Libur --</option>
                 ${options}
