@@ -82,6 +82,7 @@ async function login() {
   btn.textContent = "Memproses...";
   err.textContent = "";
 
+  // 1. Proses Autentikasi ke Supabase
   const { data, error } = await db.auth.signInWithPassword({ email, password });
 
   if (error) {
@@ -91,6 +92,27 @@ async function login() {
     return;
   }
 
+  const deviceId = getDeviceId();
+
+  // 2. CEK: Apakah HP ini sudah dipakai oleh USER LAIN?
+  // Kita cari apakah ada user di database yang device_id-nya sama dengan deviceId HP ini
+  const { data: existingDevice } = await db
+    .from("users")
+    .select("id, nama")
+    .eq("device_id", deviceId)
+    .neq("id", data.user.id) // Kecualikan user yang sedang login ini
+    .maybeSingle();
+
+  if (existingDevice) {
+    // Jika ditemukan user lain dengan device_id yang sama, TOLAK login!
+    alert(`🚫 AKSES DITOLAK!\n\nHP ini sudah terdaftar dan dikunci oleh karyawan lain (${existingDevice.nama}).\n\n1 HP hanya boleh digunakan untuk 1 akun. Jika Anda ingin login, silakan gunakan HP lain.`);
+    await db.auth.signOut();
+    btn.disabled = false; 
+    btn.textContent = "Masuk"; 
+    return;
+  }
+
+  // 3. Ambil Profil User yang sedang login
   const { data: profile, error: profError } = await db.from("users").select("*").eq("id", data.user.id).single();
 
   if (profError || !profile) {
@@ -99,18 +121,19 @@ async function login() {
     btn.disabled = false; btn.textContent = "Masuk"; return;
   }
 
-  const deviceId = getDeviceId();
-
+  // 4. Cek apakah akun ini sudah terkunci di HP LAIN sebelumnya
   if (profile.device_id && profile.device_id !== deviceId) {
     alert("🚫 AKSES DITOLAK!\n\nAkun Anda terdeteksi digunakan di perangkat lain. Sistem kami melarang keras praktik titip absen.\n\nJika ini adalah HP baru Anda, silakan hubungi Admin untuk mereset perangkat.");
     await db.auth.signOut();
     btn.disabled = false; btn.textContent = "Masuk"; return;
   }
 
+  // 5. Kunci HP ini ke akun user (jika belum terkunci)
   if (!profile.device_id) {
     await db.from("users").update({ device_id: deviceId }).eq("id", data.user.id);
   }
 
+  // 6. Sukses Login
   currentUser = profile;
   showApp();
   await loadKantor();
@@ -123,7 +146,6 @@ async function login() {
   btn.disabled = false;
   btn.textContent = "Masuk";
 }
-
 // ============================================
 // FUNGSI PROFIL & UI
 // ============================================
