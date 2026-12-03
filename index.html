@@ -405,5 +405,22 @@ body.dark-mode .btn-out:hover {
     }
   </script>
   <script src="app.js"></script>
+    <script>
+    // Tarik background dari database dan pasang di body
+    db.auth.getSession().then(async () => {
+        const { data } = await db.from("kantor").select("bg_url").eq("id", 1).maybeSingle();
+        if (data && data.bg_url) {
+            document.body.style.backgroundImage = `url('${data.bg_url}')`;
+            document.body.style.backgroundSize = "cover";
+            document.body.style.backgroundPosition = "center";
+            document.body.style.backgroundAttachment = "fixed";
+            // Buat kartu login agak transparan agar tulisan tetap terbaca di atas gambar
+            document.querySelectorAll('.card').forEach(c => {
+                c.style.backgroundColor = "rgba(255, 255, 255, 0.95)";
+                c.style.backdropFilter = "blur(10px)";
+            });
+        }
+    });
+  </script>
 </body>
 </html>
