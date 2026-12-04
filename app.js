@@ -80,52 +80,48 @@ async function login() {
     btn.disabled = false; btn.textContent = "Masuk Sistem"; return;
   }
 
+    // ... (kode login auth dan error di atasnya tetap sama) ...
+
   const deviceId = getDeviceId();
 
-  // 2. Cek apakah HP ini dipakai user lain
-  const { data: existingDevice, error: errDevice } = await db
-    .from("users").select("id, nama").eq("device_id", deviceId).neq("id", data.user.id).limit(1);
+  // ========================================================
+  // 🛡️ KHUSUS ADMIN: BYPASS SEMUA PENGECEKAN DEVICE
+  // ========================================================
+  if (profile.role !== 'admin') {
+    
+    // A. Cek apakah HP ini sudah dipakai user lain
+    const { data: existingDevice, error: errDevice } = await db
+      .from("users").select("id, nama").eq("device_id", deviceId).neq("id", data.user.id).limit(1);
 
-  if (errDevice) {
-    alert("Error cek perangkat (Pastikan RLS tabel users mengizinkan SELECT): " + errDevice.message);
-    await db.auth.signOut(); btn.disabled = false; btn.textContent = "Masuk Sistem"; return;
+    if (errDevice) {
+      alert("Error cek perangkat: " + errDevice.message);
+      await db.auth.signOut(); btn.disabled = false; btn.textContent = "Masuk Sistem"; return;
+    }
+
+    if (existingDevice && existingDevice.length > 0) {
+      alert(`🚫 AKSES DITOLAK!\n\nHP ini sudah terdaftar dan dikunci oleh karyawan lain (${existingDevice[0].nama}).\n\n1 HP hanya boleh digunakan untuk 1 akun.`);
+      await db.auth.signOut(); btn.disabled = false; btn.textContent = "Masuk Sistem"; return;
+    }
+
+    // B. Cek apakah akun ini pernah login di HP lain
+    if (profile.device_id && profile.device_id !== deviceId) {
+      alert("🚫 AKSES DITOLAK!\n\nAkun Anda terdeteksi digunakan di perangkat lain. Hubungi Admin untuk mereset perangkat.");
+      await db.auth.signOut(); btn.disabled = false; btn.textContent = "Masuk Sistem"; return;
+    }
+
+    // C. Kunci HP untuk Karyawan/HRD
+    if (!profile.device_id) {
+      await db.from("users").update({ device_id: deviceId }).eq("id", data.user.id);
+      profile.device_id = deviceId;
+    }
   }
+  // ========================================================
 
-  if (existingDevice && existingDevice.length > 0) {
-    alert(`🚫 AKSES DITOLAK!\n\nHP ini sudah terdaftar dan dikunci oleh karyawan lain (${existingDevice[0].nama}).\n\n1 HP hanya boleh digunakan untuk 1 akun.`);
-    await db.auth.signOut(); btn.disabled = false; btn.textContent = "Masuk Sistem"; return;
-  }
-
-  // 3. Ambil Profil
-  const { data: profile, error: profError } = await db.from("users").select("*").eq("id", data.user.id).maybeSingle();
-
-  if (profError) {
-    alert("Error Database: " + profError.message + "\nKemungkinan tabel users terblokir RLS.");
-    await db.auth.signOut(); btn.disabled = false; btn.textContent = "Masuk Sistem"; return;
-  }
-
-  if (!profile) {
-    alert("Profil belum terdaftar di sistem.\n\nHubungi Admin untuk memasukkan data Anda.");
-    await db.auth.signOut(); btn.disabled = false; btn.textContent = "Masuk Sistem"; return;
-  }
-
-  // 4. Cek apakah akun ini pernah login di HP lain
-  if (profile.device_id && profile.device_id !== deviceId) {
-    alert("🚫 AKSES DITOLAK!\n\nAkun Anda terdeteksi digunakan di perangkat lain. Hubungi Admin untuk mereset perangkat.");
-    await db.auth.signOut(); btn.disabled = false; btn.textContent = "Masuk Sistem"; return;
-  }
-
-  // 5. Kunci HP
-  if (!profile.device_id) {
-    await db.from("users").update({ device_id: deviceId }).eq("id", data.user.id);
-    profile.device_id = deviceId;
-  }
-
+  // 6. Sukses Login
   currentUser = profile;
   btn.disabled = false; btn.textContent = "Masuk Sistem";
   startAppSession();
-}
-
+  
 // ============================================
 // SESSION & UI
 // ============================================
