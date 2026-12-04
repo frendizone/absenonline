@@ -332,14 +332,18 @@ body.dark-mode .btn-out:hover {
       <small id="userNip">-</small>
       <div id="shiftInfo" style="font-size:12px; color:#3b82f6; margin-top:6px; font-weight:600; background: rgba(59, 130, 246, 0.1); display: inline-block; padding: 2px 8px; border-radius: 4px;">-</div>
     </div>
-            <div class="user-info-actions">
-          <!-- TOMBOL IKON DASHBOARD (Khusus Admin/HR/Manager) -->
-          <a href="admin.html" id="btnMenuAdmin" class="btn-icon" style="display: none; background: #2563eb; color: white; text-decoration: none; padding: 8px 10px; border-radius: 8px;" title="Dashboard Admin">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                  <div class="user-info-actions">
+          <!-- TOMBOL SHORTCUT ADMIN (Akan muncul hanya untuk Admin/HR/Manager) -->
+          <a href="admin.html" id="btnShortcutAdmin" class="btn-pass" style="display: none; background: #2563eb; text-decoration: none;" title="Buka Dashboard Admin">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            Admin
           </a>
-          
-          <button class="btn-pass" onclick="bukaModalPassword()">🔑 Pass</button>
-          <button class="logout" onclick="logout()">Keluar</button>
+
+          <button class="btn-pass" onclick="bukaModalPassword()">🔑 Password</button>
+          <button class="logout" onclick="logout()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            Keluar
+          </button>
         </div>
   </div>
 
