@@ -10,10 +10,9 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true }
 });
 
-let lastPosition = null;
-let lastTimestamp = null;
 let currentUser = null;
 let currentPos = null;
+let watchId = null; // ID untuk pelacakan GPS realtime
 let kantor = { lat: -7.544, lng: 110.891, radius: 50, nama: "Kantor" };
 
 const SHIFT_NORMAL = {
@@ -83,7 +82,7 @@ async function login() {
 
   const deviceId = getDeviceId();
 
-  // 2. Cek apakah HP ini dipakai user lain (Fix RLS Error Detection)
+  // 2. Cek apakah HP ini dipakai user lain
   const { data: existingDevice, error: errDevice } = await db
     .from("users").select("id, nama").eq("device_id", deviceId).neq("id", data.user.id).limit(1);
 
@@ -106,7 +105,7 @@ async function login() {
   }
 
   if (!profile) {
-    alert("Profil belum terdaftar di sistem.\n\nHubungi Admin untuk memasukkan data Anda (ID Auth dan ID Users harus sama persis).");
+    alert("Profil belum terdaftar di sistem.\n\nHubungi Admin untuk memasukkan data Anda.");
     await db.auth.signOut(); btn.disabled = false; btn.textContent = "Masuk Sistem"; return;
   }
 
@@ -138,22 +137,31 @@ async function startAppSession() {
   
   await loadKantor();
   await loadShiftHariIni();
-  getLocation();
+  startWatchLocation(); // Memulai pelacakan lokasi secara realtime
   loadHistory();
   await cekStatusTombolAbsen();
 }
 
 async function logout() {
   if (!confirm("Yakin ingin keluar?")) return;
+  
+  // Hentikan pelacakan GPS untuk menghemat baterai
+  if (watchId) {
+    navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+  }
+  
   await db.auth.signOut();
-  currentUser = null; currentPos = null;
+  currentUser = null; 
+  currentPos = null;
+  
   document.getElementById("loginSection").classList.remove("hidden");
   document.getElementById("mainSection").classList.add("hidden");
   document.getElementById("nipInput").value = "";
   document.getElementById("password").value = "";
 }
 
-// Auto-login jika sesi masih ada (Refresh halaman)
+// Auto-login jika sesi masih ada
 db.auth.getSession().then(async ({ data: { session } }) => {
   if (session?.user) {
     const { data: profile } = await db.from("users").select("*").eq("id", session.user.id).maybeSingle();
@@ -201,18 +209,21 @@ async function loadKantor() {
 }
 
 // ============================================
-// GPS
+// GPS (REALTIME WATCH & ANTI-FAKE)
 // ============================================
-function getLocation() {
+function startWatchLocation() {
   const status = document.getElementById("locationStatus");
-  status.textContent = "Mengambil lokasi...";
-
   if (!navigator.geolocation) {
-    status.textContent = "❌ Browser tidak mendukung GPS";
+    if(status) status.textContent = "❌ Browser tidak mendukung GPS";
     return;
   }
 
-  navigator.geolocation.getCurrentPosition(
+  if (status) status.innerHTML = `<span style="display:inline-block; width:12px; height:12px; border:2px solid rgba(0,0,0,0.2); border-top-color:#3b82f6; border-radius:50%; animation:spin 0.8s linear infinite; margin-right:6px;"></span> Mencari sinyal...`;
+
+  // Jika sebelumnya ada watch, hapus dulu
+  if (watchId) navigator.geolocation.clearWatch(watchId);
+
+  watchId = navigator.geolocation.watchPosition(
     (pos) => {
       currentPos = {
         lat: pos.coords.latitude,
@@ -221,8 +232,13 @@ function getLocation() {
       };
       renderLocation();
     },
-    (err) => { status.textContent = `❌ Gagal: ${err.message}`; },
-    { enableHighAccuracy: true, timeout: 10000 }
+    (err) => { 
+      if(status) {
+        status.textContent = `❌ Gagal: ${err.message}`; 
+        status.style.color = "red";
+      }
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
   );
 }
 
@@ -235,15 +251,33 @@ function haversine(lat1, lon1, lat2, lon2) {
 
 function renderLocation() {
   if (!currentPos) return;
+  const statusEl = document.getElementById("locationStatus");
+  
+  // Anti Fake GPS Tingkat Dasar (Akurasi terlalu sempurna)
+  if (currentPos.acc <= 3 && currentPos.acc !== null) {
+    statusEl.innerHTML = "❌ <b>Terdeteksi Fake GPS (Akurasi Palsu).</b>";
+    statusEl.style.color = "red";
+    document.getElementById("coords").textContent = "";
+    document.getElementById("distance").textContent = "-";
+    currentPos = null;
+    return;
+  }
+
+  // Tolak jika sinyal terlalu buruk (>30m)
+  if (currentPos.acc > 30) {
+    statusEl.innerHTML = "⚠️ <b>Sinyal GPS Lemah.</b><br>Cari area terbuka.";
+    statusEl.style.color = "#f59e0b";
+    currentPos = null;
+    return;
+  }
+
   const jarak = haversine(kantor.lat, kantor.lng, currentPos.lat, currentPos.lng);
   const dalam = jarak <= kantor.radius;
 
-  document.getElementById("coords").textContent =
-    `Lat: ${currentPos.lat.toFixed(6)}, Lng: ${currentPos.lng.toFixed(6)} (±${Math.round(currentPos.acc)}m)`;
-  document.getElementById("distance").textContent =
-    `Jarak dari ${kantor.nama}: ${jarak.toFixed(0)}m ${dalam ? "✅" : "❌"}`;
-  document.getElementById("locationStatus").textContent =
-    dalam ? "✅ Anda berada di area kantor" : "⚠️ Anda di luar area kantor";
+  statusEl.style.color = "inherit";
+  document.getElementById("coords").textContent = `Lat: ${currentPos.lat.toFixed(6)}, Lng: ${currentPos.lng.toFixed(6)} (±${Math.round(currentPos.acc)}m)`;
+  document.getElementById("distance").textContent = `Jarak dari ${kantor.nama}: ${jarak.toFixed(0)}m ${dalam ? "✅" : "❌"}`;
+  statusEl.textContent = dalam ? "✅ Anda berada di area kantor" : "⚠️ Anda di luar area kantor";
 }
 
 async function loadShiftHariIni() {
@@ -262,7 +296,7 @@ async function loadShiftHariIni() {
 
 async function absen(type) {
   if (!currentUser) return alert("Silakan login dulu!");
-  if (!currentPos) return alert("Lokasi belum terdeteksi.");
+  if (!currentPos) return alert("Lokasi belum valid. Pastikan GPS menyala dan akurasi baik.");
 
   const jarak = haversine(kantor.lat, kantor.lng, currentPos.lat, currentPos.lng);
   if (jarak > kantor.radius) return alert(`📍 DI LUAR AREA KANTOR (${jarak.toFixed(0)}m)`);
@@ -322,12 +356,17 @@ async function absen(type) {
     }
   }
 
-  await db.from("absensi").insert({
+  const { error: errInsert } = await db.from("absensi").insert({
     uid: currentUser.id, type, lat: currentPos.lat, lng: currentPos.lng,
     jarak: Math.round(jarak), kantor: kantor.nama, shift_id: shiftId, 
     status_masuk: statusMasuk, menit_terlambat: menitTerlambat,
     status_pulang: statusPulang, menit_pulang_cepat: menitPulangCepat
   });
+
+  if (errInsert) {
+    alert("Gagal menyimpan absen: " + errInsert.message);
+    return;
+  }
 
   alert(`✅ ${type === "in" ? "Check-In" : "Check-Out"} Berhasil!`);
   loadHistory(); cekStatusTombolAbsen();
