@@ -200,11 +200,12 @@ async function loadKantor() {
   if (data) kantor = data;
 }
 
+// ============================================
+// GPS
+// ============================================
 function getLocation() {
   const status = document.getElementById("locationStatus");
-  if(!status) return;
   status.textContent = "Mengambil lokasi...";
-  status.style.color = "inherit";
 
   if (!navigator.geolocation) {
     status.textContent = "❌ Browser tidak mendukung GPS";
@@ -216,81 +217,35 @@ function getLocation() {
       currentPos = {
         lat: pos.coords.latitude,
         lng: pos.coords.longitude,
-        acc: pos.coords.accuracy,
-        speed: pos.coords.speed,
-        timestamp: pos.timestamp
+        acc: pos.coords.accuracy
       };
-      renderLocation(pos); // Kirim objek 'pos' utuh untuk analisis
+      renderLocation();
     },
-    (err) => { status.textContent = `❌ Gagal: ${err.message}`; status.style.color = "red"; },
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    (err) => { status.textContent = `❌ Gagal: ${err.message}`; },
+    { enableHighAccuracy: true, timeout: 10000 }
   );
 }
 
-function renderLocation(pos) {
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371000, toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function renderLocation() {
   if (!currentPos) return;
-  const statusEl = document.getElementById("locationStatus");
-
-  // =========================================================
-  // 🚨 SISTEM ANTI-FAKE GPS (FORENSIK)
-  // =========================================================
-  let isFake = false;
-  let pesanError = "";
-
-  // 1. Akurasi Terlalu Sempurna (Fake GPS sering memberi angka 0 atau < 3)
-  if (currentPos.acc <= 3 || currentPos.acc === 0) {
-    isFake = true;
-    pesanError = "Terdeteksi manipulasi lokasi (Akurasi terlalu sempurna).";
-  }
-  // 2. Akurasi Terlalu Buruk (Bukan fake, tapi sinyal jelek)
-  else if (currentPos.acc > 30) {
-    isFake = true;
-    pesanError = "Sinyal GPS lemah. Cari area terbuka.";
-  }
-  
-  // 3. Deteksi Kecepatan Palsu (Lompatan Koordinat)
-  if (!isFake && lastPosition && lastTimestamp) {
-    const timeDiff = (currentPos.timestamp - lastTimestamp) / 1000; // dalam detik
-    // Jika waktu lebih dari 1 detik, hitung kecepatan
-    if (timeDiff > 1) {
-      const dist = haversine(lastPosition.lat, lastPosition.lng, currentPos.lat, currentPos.lng);
-      const speedMps = dist / timeDiff; // meter per detik
-      
-      // Jika kecepatan > 120 km/jam (33 m/s) padahal baru refresh
-      if (speedMps > 33) {
-        isFake = true;
-        pesanError = "Terdeteksi lompatan lokasi tidak wajar (Fake GPS).";
-      }
-    }
-  }
-
-  // 4. Cek Informasi Kecepatan dari Sensor HP
-  // Aplikasi Fake GPS biasanya tidak mengirimkan data kecepatan (null)
-  // Jika user asli diam, speed = 0. Jika jalan, speed > 0. Jika fake, seringkali null.
-  // (Catatan: Beberapa browser memang tidak mendukung, jadi ini tidak 100% akurat)
-  
-  if (isFake) {
-    statusEl.innerHTML = `❌ <b>${pesanError}</b><br>Matikan aplikasi Fake GPS dan coba lagi.`;
-    statusEl.style.color = "red";
-    document.getElementById("distance").textContent = "-";
-    currentPos = null;
-    return;
-  }
-
-  // Simpan lokasi terakhir untuk pengecekan berikutnya
-  lastPosition = { lat: currentPos.lat, lng: currentPos.lng };
-  lastTimestamp = currentPos.timestamp;
-
-  // =========================================================
-  // JIKA LOLOS, LANJUT HITUNG JARAK KE KANTOR
-  // =========================================================
   const jarak = haversine(kantor.lat, kantor.lng, currentPos.lat, currentPos.lng);
   const dalam = jarak <= kantor.radius;
 
-  statusEl.style.color = "inherit";
-  document.getElementById("distance").textContent = `Jarak dari ${kantor.nama}: ${jarak.toFixed(0)}m ${dalam ? "✅" : "❌"}`;
-  statusEl.textContent = dalam ? "✅ Anda berada di area kantor" : "⚠️ Anda di luar area kantor";
+  document.getElementById("coords").textContent =
+    `Lat: ${currentPos.lat.toFixed(6)}, Lng: ${currentPos.lng.toFixed(6)} (±${Math.round(currentPos.acc)}m)`;
+  document.getElementById("distance").textContent =
+    `Jarak dari ${kantor.nama}: ${jarak.toFixed(0)}m ${dalam ? "✅" : "❌"}`;
+  document.getElementById("locationStatus").textContent =
+    dalam ? "✅ Anda berada di area kantor" : "⚠️ Anda di luar area kantor";
 }
+
 async function loadShiftHariIni() {
   if (!currentUser) return;
   const { data: row } = await db.from("jadwal_shift").select("shift_id, is_libur").eq("uid", currentUser.id).eq("tanggal", getTodayWIB()).maybeSingle();
