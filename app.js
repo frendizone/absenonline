@@ -223,7 +223,7 @@ function haversine(lat1, lon1, lat2, lon2) {
 
 function renderLocation() {
   if (!currentPos) return;
-  if (currentPos.acc > 20 || currentPos.acc === 0) {
+  if (currentPos.acc > 30 || currentPos.acc === 0) {
     document.getElementById("locationStatus").innerHTML = "❌ <b>Sinyal GPS Lemah / Fake GPS.</b>";
     document.getElementById("locationStatus").style.color = "red";
     document.getElementById("distance").textContent = "-";
