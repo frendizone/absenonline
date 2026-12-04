@@ -80,15 +80,27 @@ async function login() {
     btn.disabled = false; btn.textContent = "Masuk Sistem"; return;
   }
 
-    // ... (kode login auth dan error di atasnya tetap sama) ...
+  // 2. Ambil Profil Terlebih Dahulu
+  const { data: profile, error: profError } = await db.from("users").select("*").eq("id", data.user.id).maybeSingle();
+
+  if (profError) {
+    alert("Error Database: " + profError.message + "\nKemungkinan tabel users terblokir RLS.");
+    await db.auth.signOut(); btn.disabled = false; btn.textContent = "Masuk Sistem"; return;
+  }
+
+  if (!profile) {
+    alert("Profil belum terdaftar di sistem.\n\nHubungi Admin untuk memasukkan data Anda.");
+    await db.auth.signOut(); btn.disabled = false; btn.textContent = "Masuk Sistem"; return;
+  }
 
   const deviceId = getDeviceId();
 
   // ========================================================
-  // 🛡️ KHUSUS ADMIN: BYPASS SEMUA PENGECEKAN DEVICE
+  // 🛡️ PENGECEKAN DEVICE (Bypass untuk Admin, HR, Manager)
   // ========================================================
-  if (profile.role !== 'admin') {
-    
+  const bypassRoles = ['admin', 'hr', 'manager']; // Role yang bebas login dari mana saja
+  
+  if (!bypassRoles.includes(profile.role)) {
     // A. Cek apakah HP ini sudah dipakai user lain
     const { data: existingDevice, error: errDevice } = await db
       .from("users").select("id, nama").eq("device_id", deviceId).neq("id", data.user.id).limit(1);
@@ -109,7 +121,7 @@ async function login() {
       await db.auth.signOut(); btn.disabled = false; btn.textContent = "Masuk Sistem"; return;
     }
 
-    // C. Kunci HP untuk Karyawan/HRD
+    // C. Kunci HP untuk Karyawan
     if (!profile.device_id) {
       await db.from("users").update({ device_id: deviceId }).eq("id", data.user.id);
       profile.device_id = deviceId;
@@ -117,11 +129,12 @@ async function login() {
   }
   // ========================================================
 
-  // 6. Sukses Login
+  // 3. Sukses Login
   currentUser = profile;
   btn.disabled = false; btn.textContent = "Masuk Sistem";
   startAppSession();
-  
+}
+
 // ============================================
 // SESSION & UI
 // ============================================
@@ -157,7 +170,7 @@ async function logout() {
   document.getElementById("password").value = "";
 }
 
-// Auto-login jika sesi masih ada
+// Auto-login jika sesi masih ada (Refresh halaman)
 db.auth.getSession().then(async ({ data: { session } }) => {
   if (session?.user) {
     const { data: profile } = await db.from("users").select("*").eq("id", session.user.id).maybeSingle();
@@ -169,7 +182,7 @@ db.auth.getSession().then(async ({ data: { session } }) => {
 });
 
 // ============================================
-// FITUR ABSENSI & GPS
+// FITUR ABSENSI & UI
 // ============================================
 async function cekStatusTombolAbsen() {
   if (!currentUser) return;
@@ -214,9 +227,9 @@ function startWatchLocation() {
     return;
   }
 
+  // Tampilkan loading berputar
   if (status) status.innerHTML = `<span style="display:inline-block; width:12px; height:12px; border:2px solid rgba(0,0,0,0.2); border-top-color:#3b82f6; border-radius:50%; animation:spin 0.8s linear infinite; margin-right:6px;"></span> Mencari sinyal...`;
 
-  // Jika sebelumnya ada watch, hapus dulu
   if (watchId) navigator.geolocation.clearWatch(watchId);
 
   watchId = navigator.geolocation.watchPosition(
@@ -249,7 +262,7 @@ function renderLocation() {
   if (!currentPos) return;
   const statusEl = document.getElementById("locationStatus");
   
-  // Anti Fake GPS Tingkat Dasar (Akurasi terlalu sempurna)
+  // Anti Fake GPS: Tolak jika akurasi terlalu sempurna (0-3 meter)
   if (currentPos.acc <= 3 && currentPos.acc !== null) {
     statusEl.innerHTML = "❌ <b>Terdeteksi Fake GPS (Akurasi Palsu).</b>";
     statusEl.style.color = "red";
@@ -368,6 +381,9 @@ async function absen(type) {
   loadHistory(); cekStatusTombolAbsen();
 }
 
+// ============================================
+// RIWAYAT
+// ============================================
 async function loadHistory() {
   if (!currentUser) return;
   const container = document.getElementById("history");
