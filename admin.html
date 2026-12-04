@@ -569,9 +569,10 @@
       else { tutupModalEdit(); loadDaftarKaryawan(); loadDropdownKaryawan(); }
     }
 
-        async function resetDevice(userId, nama) {
-      if (currentAdminRole !== 'admin' && currentAdminRole !== 'hr') {
-        return alert("Akses Ditolak! Hanya Admin/HRD yang bisa mereset perangkat.");
+            async function resetDevice(userId, nama) {
+      // Pastikan hanya role 'admin' yang bisa lanjut
+      if (currentAdminRole !== 'admin') {
+        return alert("Akses Ditolak! Hanya Admin IT yang bisa mereset perangkat.");
       }
       
       const yakin = confirm(`⚠️ RESET PERANGKAT HP\n\nApakah Anda yakin ingin membuka kuncian HP untuk karyawan: ${nama}?\n\nSetelah di-reset, karyawan tersebut harus login kembali menggunakan HP-nya.`);
@@ -580,15 +581,14 @@
       const btn = event.target;
       btn.disabled = true; btn.textContent = "Memproses...";
 
-      // 🛡️ MENGGUNAKAN RPC YANG AMAN (BUKAN UPDATE LANGSUNG)
       const { data, error } = await db.rpc('reset_user_device', { target_user_id: userId });
       
       if (error) {
         btn.disabled = false; btn.textContent = "🔓 Reset HP";
-        alert("Gagal mereset perangkat: " + error.message);
+        alert("❌ Gagal mereset perangkat:\n" + error.message);
       } else {
-        alert(`✅ Berhasil! Kuncian HP untuk ${nama} telah dibuka.\n\nKaryawan sekarang bisa login menggunakan HP baru atau HP yang sama.`);
-        loadDaftarKaryawan(); // Refresh tabel
+        alert(`✅ Berhasil! Kuncian HP untuk ${nama} telah dibuka.`);
+        loadDaftarKaryawan(false); 
       }
     }
     async function hapusKaryawan(userId, nama) {
