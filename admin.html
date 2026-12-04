@@ -461,20 +461,38 @@
     }
 
     // --- KARYAWAN ---
-    async function loadDaftarKaryawan(isReadOnly = false) {
-      const { data } = await db.from("users").select("*").order("nama");
-      if (isReadOnly) document.getElementById("formTambahKaryawan").style.display = "none";
-      if (!data) return;
+        async function loadDaftarKaryawan(isReadOnly = false) {
+      // Ambil data terbaru langsung dari database
+      const { data, error } = await db.from("users").select("*").order("nama");
+      
+      if (error) {
+        console.error(error);
+        return alert("Gagal memuat data karyawan: " + error.message);
+      }
 
+      if (isReadOnly || (currentAdminRole !== 'admin' && currentAdminRole !== 'hr')) {
+        document.getElementById("formTambahKaryawan").style.display = "none";
+      } else {
+        document.getElementById("formTambahKaryawan").style.display = "block";
+      }
+
+      if (!data) return;
       allKaryawan = data; 
+
+      // Update Dropdown Filter Bagian
       const uniqueBagian = [...new Set(data.map(u => u.bagian || 'Umum'))];
-      document.getElementById("filterBagian").innerHTML = `<option value="all">Semua Bagian</option>` + uniqueBagian.map(b => `<option value="${b}">${b}</option>`).join("");
+      const selBagian = document.getElementById("filterBagian");
+      const currentVal = selBagian.value;
+      selBagian.innerHTML = `<option value="all">Semua Bagian</option>` + uniqueBagian.map(b => `<option value="${b}">${b}</option>`).join("");
+      if (currentVal !== "all" && uniqueBagian.includes(currentVal)) selBagian.value = currentVal;
+      
+      // Render ke tabel
       renderTabelKaryawan(allKaryawan);
     }
 
-        function renderTabelKaryawan(data) {
+    function renderTabelKaryawan(data) {
       const filterBagian = document.getElementById("filterBagian").value;
-      const keyword = document.getElementById("searchKaryawan").value.toLowerCase();
+      const keyword = document.getElementById("searchKaryawan") ? document.getElementById("searchKaryawan").value.toLowerCase() : "";
       
       let filtered = data;
       if (filterBagian !== "all") filtered = filtered.filter(u => (u.bagian || 'Umum') === filterBagian);
@@ -486,13 +504,9 @@
       tbody.innerHTML = filtered.map(u => {
         let aksi = "-";
         
-        // HANYA ADMIN yang bisa melihat tombol aksi (Edit, Reset, Hapus)
-        // HR hanya bisa melihat tombol Edit dan Hapus (atau sesuaikan selera Anda)
         if (currentAdminRole === 'admin' || currentAdminRole === 'hr') {
-          
           let btnReset = "";
-          
-          // Tombol Reset HANYA muncul jika login sebagai 'admin' DAN HP sedang terkunci
+          // HANYA Admin yang bisa reset, dan tombol muncul jika device_id terisi
           if (currentAdminRole === 'admin' && u.device_id) {
             btnReset = `<button class="btn-action-sm btn-reset" onclick="resetDevice('${u.id}', '${u.nama}')" title="Buka kuncian HP">🔓 Reset HP</button>`;
           }
@@ -517,7 +531,6 @@
           </tr>`;
       }).join("");
     }
-
     async function tambahKaryawan() {
       if (currentAdminRole !== 'admin' && currentAdminRole !== 'hr') return alert("Hanya Admin/HRD yang bisa menambah.");
       const nip = document.getElementById("newNip").value.trim(), nama = document.getElementById("newNama").value.trim();
