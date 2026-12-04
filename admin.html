@@ -472,7 +472,7 @@
       renderTabelKaryawan(allKaryawan);
     }
 
-    function renderTabelKaryawan(data) {
+        function renderTabelKaryawan(data) {
       const filterBagian = document.getElementById("filterBagian").value;
       const keyword = document.getElementById("searchKaryawan").value.toLowerCase();
       
@@ -485,15 +485,27 @@
 
       tbody.innerHTML = filtered.map(u => {
         let aksi = "-";
+        
+        // HANYA ADMIN yang bisa melihat tombol aksi (Edit, Reset, Hapus)
+        // HR hanya bisa melihat tombol Edit dan Hapus (atau sesuaikan selera Anda)
         if (currentAdminRole === 'admin' || currentAdminRole === 'hr') {
+          
+          let btnReset = "";
+          
+          // Tombol Reset HANYA muncul jika login sebagai 'admin' DAN HP sedang terkunci
+          if (currentAdminRole === 'admin' && u.device_id) {
+            btnReset = `<button class="btn-action-sm btn-reset" onclick="resetDevice('${u.id}', '${u.nama}')" title="Buka kuncian HP">🔓 Reset HP</button>`;
+          }
+
           aksi = `
-            <div style="display:flex; gap:4px;">
-              <button class="btn-action-sm btn-edit" onclick="bukaModalEdit('${u.id}', '${u.nip}', '${u.nama}', '${u.role}', '${u.bagian || ''}')">Edit</button>
-              <button class="btn-action-sm btn-reset" onclick="resetDevice('${u.id}', '${u.nama}')">Reset</button>
-              <button class="btn-action-sm btn-delete" onclick="hapusKaryawan('${u.id}', '${u.nama}')">Hapus</button>
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              <button class="btn-action-sm btn-edit" onclick="bukaModalEdit('${u.id}', '${u.nip}', '${u.nama}', '${u.role}', '${u.bagian || ''}')">✏️ Edit</button>
+              ${btnReset}
+              <button class="btn-action-sm btn-delete" onclick="hapusKaryawan('${u.id}', '${u.nama}')">🗑️ Hapus</button>
             </div>
           `;
         }
+        
         return `
           <tr>
             <td><strong>${u.nip}</strong></td>
