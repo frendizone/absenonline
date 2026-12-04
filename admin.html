@@ -556,11 +556,18 @@
       else { tutupModalEdit(); loadDaftarKaryawan(); loadDropdownKaryawan(); }
     }
 
-    async function resetDevice(userId, nama) {
+        async function resetDevice(userId, nama) {
       if (!confirm(`Reset kuncian HP untuk ${nama}?`)) return;
-      const { error } = await db.from("users").update({ device_id: null }).eq("id", userId);
-      if (error) return alert("Gagal: " + error.message);
-      alert("✅ Berhasil di-reset!"); loadDaftarKaryawan();
+      
+      // ✅ MENGGUNAKAN RPC AGAR BISA MENEMBUS TRIGGER KEAMANAN DATABASE
+      const { error } = await db.rpc('reset_user_device', { target_user_id: userId });
+      
+      if (error) {
+        alert("Gagal mereset: " + error.message);
+      } else {
+        alert("✅ Berhasil di-reset!");
+        loadDaftarKaryawan(false);
+      }
     }
 
     async function hapusKaryawan(userId, nama) {
