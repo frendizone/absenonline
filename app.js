@@ -12,7 +12,7 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 
 let currentUser = null;
 let currentPos = null;
-let kantor = { lat: -6.2, lng: 106.816, radius: 100, nama: "Kantor" };
+let kantor = { lat: -7.544, lng: 110.891, radius: 50, nama: "Kantor" };
 
 const SHIFT_NORMAL = {
   id: null,
@@ -223,7 +223,7 @@ function haversine(lat1, lon1, lat2, lon2) {
 
 function renderLocation() {
   if (!currentPos) return;
-  if (currentPos.acc > 50 || currentPos.acc === 0) {
+  if (currentPos.acc > 20 || currentPos.acc === 0) {
     document.getElementById("locationStatus").innerHTML = "❌ <b>Sinyal GPS Lemah / Fake GPS.</b>";
     document.getElementById("locationStatus").style.color = "red";
     document.getElementById("distance").textContent = "-";
