@@ -3,42 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Absensi GPS Karyawan</title>
+  <title>Absensi Online</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <style>
-    /* ========================================= */
-    /* VARIABEL WARNA (LIGHT & DARK MODE)        */
-    /* ========================================= */
     :root {
-      --bg-body: #f3f4f6;
-      --bg-gradient: radial-gradient(at 0% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%);
-      --bg-card: #ffffff;
-      --text-main: #1e293b;
+      --bg-body: #f0f4f8;
+      --bg-gradient: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+      --bg-card: rgba(255, 255, 255, 0.95);
+      --text-main: #334155;
       --text-heading: #0f172a;
       --text-muted: #64748b;
       --border-color: #e2e8f0;
       --input-bg: #f8fafc;
-      --input-focus-bg: #ffffff;
-      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      --shadow: 0 8px 32px rgba(31, 38, 135, 0.07);
       --btn-secondary-bg: #f1f5f9;
       --btn-secondary-text: #475569;
     }
 
     body.dark-mode {
       --bg-body: #0f172a;
-      --bg-gradient: radial-gradient(at 0% 0%, hsla(220, 50%, 15%, 1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(220, 50%, 15%, 1) 0, transparent 50%);
-      --bg-card: #1e293b;
+      --bg-gradient: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      --bg-card: rgba(30, 41, 59, 0.95);
       --text-main: #cbd5e1;
       --text-heading: #f8fafc;
       --text-muted: #94a3b8;
       --border-color: #334155;
       --input-bg: #0f172a;
-      --input-focus-bg: #0f172a;
-      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
       --btn-secondary-bg: #334155;
       --btn-secondary-text: #cbd5e1;
     }
@@ -48,14 +43,19 @@
 
     body { 
       font-size: 14px; color: var(--text-main);
-      background-color: var(--bg-body); background-image: var(--bg-gradient);
+      background: var(--bg-gradient);
       background-attachment: fixed; min-height: 100vh;
       display: flex; justify-content: center; align-items: flex-start;
-      padding: 20px 16px; transition: background-color 0.3s ease, color 0.3s ease;
+      padding: 24px 16px; transition: background 0.3s ease, color 0.3s ease;
     }
 
     .app { width: 100%; max-width: 420px; margin: 0 auto; animation: fadeIn 0.4s ease-out; position: relative; }
 
+    /* HEADER */
+    .header { text-align: center; margin-bottom: 24px; padding-top: 10px; position: relative; }
+    .header h1 { color: var(--text-heading); font-size: 24px; margin: 0 0 6px 0; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .header p { font-size: 14px; color: var(--text-muted); margin: 0; font-weight: 500; letter-spacing: 1px; }
+    
     .theme-toggle {
       position: absolute; top: 0; right: 0;
       background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
@@ -65,29 +65,21 @@
     }
     .theme-toggle:hover { transform: scale(1.1); }
 
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-    .header { text-align: center; margin-bottom: 24px; padding-top: 10px; }
-    .header h1 { color: var(--text-heading); font-size: 24px; margin: 0 0 6px 0; font-weight: 700; }
-    .header p { font-size: 14px; color: var(--text-muted); margin: 0; font-weight: 500; }
-
+    /* CARDS */
     .card {
       background: var(--bg-card); border: 1px solid var(--border-color);
-      box-shadow: var(--shadow); border-radius: 16px; padding: 24px; margin-bottom: 16px;
-      transition: background-color 0.3s ease, border-color 0.3s ease;
+      box-shadow: var(--shadow); border-radius: 20px; padding: 20px; margin-bottom: 16px;
+      backdrop-filter: blur(10px); transition: 0.3s;
     }
-    .card h2 { 
-      font-size: 16px; color: var(--text-heading); margin-top: 0; margin-bottom: 20px; 
-      border-bottom: 1px solid var(--border-color); padding-bottom: 12px; font-weight: 600;
-      display: flex; align-items: center; gap: 8px;
-    }
+    .card h2 { font-size: 15px; color: var(--text-heading); margin-top: 0; margin-bottom: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 
+    /* FORMS & BUTTONS */
     input { 
       width: 100%; padding: 14px 16px; margin-bottom: 16px; 
       border: 1px solid var(--border-color); border-radius: 12px; font-size: 15px; 
       background: var(--input-bg); color: var(--text-main); outline: none; transition: all 0.2s ease;
     }
-    input:focus { border-color: #3b82f6; background: var(--input-focus-bg); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
+    input:focus { border-color: #3b82f6; background: var(--bg-card); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
     
     button { 
       width: 100%; padding: 15px; font-size: 15px; font-weight: 600; 
@@ -99,48 +91,54 @@
     #btnLogin { background: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
     #btnLogin:hover { background: #1d4ed8; }
 
-    /* TOMBOL ABSEN MODERN + FINGERPRINT */
-    .btn-absen { position: relative; padding: 18px 20px; font-size: 16px; font-weight: 700; border-radius: 16px; border: none; color: #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 12px; box-shadow: 0 8px 20px -6px rgba(0,0,0,0.25); transition: 0.3s; }
-    .btn-absen svg { width: 28px; height: 28px; }
-    .btn-absen:hover svg { transform: scale(1.15); }
+    /* TOMBOL ABSEN */
+    .btn-absen { position: relative; padding: 20px; font-size: 16px; font-weight: 700; border-radius: 16px; border: none; color: #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 12px; box-shadow: 0 8px 20px -6px rgba(0,0,0,0.2); transition: 0.3s; }
+    .btn-absen svg { width: 32px; height: 32px; }
+    .btn-absen:active { transform: scale(0.96); }
     .btn-in { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    .btn-in:hover { box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.5); }
     .btn-out { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
-    
-    .logout { background: #ef4444; color: #ffffff; width: auto; padding: 8px 12px; font-size: 13px; border-radius: 8px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
-    .btn-pass { background: #6366f1; color: #ffffff; width: auto; padding: 8px 12px; font-size: 13px; border-radius: 8px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
-    
-    .user-info { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; }
-    .user-info strong { font-size: 18px; color: var(--text-heading); display: block; margin-bottom: 2px; }
-    .user-info small { display: block; font-size: 13px; color: var(--text-muted); }
-    .user-info-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
-    
-    #locationStatus { margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: var(--text-heading); display: flex; align-items: center; gap: 6px; }
-    #coords, #distance { margin: 4px 0; font-size: 13px; color: var(--text-muted); font-family: monospace; }
-    .btn-refresh-loc { width: auto; padding: 8px 16px; font-size: 13px; background: #10b981; color: #ffffff; border-radius: 8px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+    .btn-out:hover { box-shadow: 0 10px 25px -5px rgba(239, 68, 68, 0.5); }
 
-    /* RIWAYAT SATU BARIS */
-    .history-item { padding: 10px 12px; margin-bottom: 6px; font-size: 13px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-card); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    /* USER INFO CARD */
+    .user-info-card { display: flex; flex-direction: column; gap: 16px; padding: 20px; }
+    .user-details { display: flex; justify-content: space-between; align-items: flex-start; }
+    .user-text strong { font-size: 20px; color: var(--text-heading); display: block; margin-bottom: 4px; font-weight: 700; }
+    .user-text small { font-size: 13px; color: var(--text-muted); display: block; margin-bottom: 8px; }
+    .shift-badge { font-size: 11px; color: #2563eb; background: rgba(37,99,235,0.1); padding: 4px 10px; border-radius: 20px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+    
+    .action-buttons { display: flex; gap: 8px; justify-content: flex-end; }
+    .btn-icon { padding: 8px 12px; font-size: 13px; border-radius: 8px; font-weight: 600; display: flex; align-items: center; gap: 6px; text-decoration: none; cursor: pointer; }
+    .btn-admin { background: #2563eb; color: white; }
+    .btn-pass { background: #8b5cf6; color: white; }
+    .btn-logout { background: #fee2e2; color: #dc2626; }
+
+    /* LOKASI */
+    .loc-status-box { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-heading); margin-bottom: 12px; }
+    .loc-data-box { display: flex; justify-content: space-between; align-items: center; background: var(--input-bg); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border-color); }
+    .loc-distance { font-size: 14px; font-weight: 700; color: #3b82f6; }
+    .btn-refresh { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; width: auto; }
+
+    /* RIWAYAT */
+    .history-item { padding: 12px 16px; margin-bottom: 8px; font-size: 13px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-card); display: flex; justify-content: space-between; align-items: center; }
     .history-item.in { border-left: 4px solid #10b981; }
     .history-item.out { border-left: 4px solid #f59e0b; }
-    .history-left { font-weight: 600; color: var(--text-heading); font-size: 13px; white-space: nowrap; }
-    .history-center { flex: 1; text-align: center; font-size: 10px; white-space: nowrap; }
-    .history-right { text-align: right; font-size: 11px; color: var(--text-muted); white-space: nowrap; }
-    .badge-warn { font-size: 10px; font-weight: 700; color: #ef4444; background: #fee2e2; padding: 1px 5px; border-radius: 4px; }
-    .badge-warn-out { font-size: 10px; font-weight: 700; color: #d97706; background: #fef3c7; padding: 1px 5px; border-radius: 4px; }
+    .history-left { font-weight: 700; color: var(--text-heading); display: flex; align-items: center; gap: 6px; }
+    .history-right { text-align: right; font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    
+    .badge-warn { font-size: 10px; font-weight: 700; color: #ef4444; background: #fee2e2; padding: 2px 6px; border-radius: 4px; }
+    .badge-warn-out { font-size: 10px; font-weight: 700; color: #d97706; background: #fef3c7; padding: 2px 6px; border-radius: 4px; }
 
     .error { color: #ef4444; font-size: 13px; margin-top: 12px; font-weight: 500; text-align: center; background: rgba(239, 68, 68, 0.1); padding: 10px; border-radius: 8px; display: none; }
     .error:not(:empty) { display: block; }
-    .panduan { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); padding: 16px; margin-bottom: 20px; border-radius: 12px; }
-    .panduan h4 { margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: #3b82f6; }
-    .panduan ul { font-size: 13px; margin: 0; padding-left: 20px; line-height: 1.6; }
-
+    
     .hidden { display: none !important; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
 
     /* MODAL PASSWORD */
-    .modal-password { position: fixed; z-index: 999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .modal-password-content { background: var(--bg-card); padding: 22px; border-radius: 16px; width: 100%; max-width: 380px; border: 1px solid var(--border-color); }
-    
-    @keyframes spin { 100% { transform: rotate(360deg); } }
+    .modal-password { position: fixed; z-index: 999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-password-content { background: var(--bg-card); padding: 24px; border-radius: 20px; width: 100%; max-width: 380px; border: 1px solid var(--border-color); }
   </style>
 </head>
 <body>
@@ -148,90 +146,96 @@
     <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
 
     <header class="header">
-      <h1 style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+      <h1>
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-        Absensi Online
+        Absensi Digital
       </h1>
       <p id="clock">--:--:--</p>
     </header>
 
-    <!-- LOGIN -->
+    <!-- LOGIN SECTION -->
     <section id="loginSection" class="card">
-      <h2>Login Karyawan</h2>
-      <div class="panduan">
-        <h4>📢 Panduan Singkat</h4>
-        <ul>
-          <li><b>Login:</b> Masukkan NIP dan password.</li>
-          <li><b>Lokasi:</b> Pastikan GPS aktif di area kantor.</li>
-          <li><b>Keamanan:</b> 1 Akun hanya untuk 1 HP.</li>
-        </ul>
-      </div>
+      <h2 style="justify-content: center; margin-bottom: 20px;">Login Karyawan</h2>
       <input type="text" id="nipInput" placeholder="Masukkan NIP" inputmode="numeric" />
       <input type="password" id="password" placeholder="Masukkan Password" />
       <button id="btnLogin" onclick="login()">Masuk Sistem</button>
       <p id="loginError" class="error"></p>
     </section>
 
-    <!-- UTAMA -->
+    <!-- MAIN SECTION -->
     <section id="mainSection" class="hidden">
-      <div class="card user-info">
-        <div>
-          <strong id="userName">-</strong>
-          <small id="userNip">-</small>
-          <div id="shiftInfo" style="font-size:12px; color:#3b82f6; margin-top:6px; font-weight:600; background: rgba(59, 130, 246, 0.1); display: inline-block; padding: 2px 8px; border-radius: 4px;">-</div>
+      
+      <!-- USER INFO CARD -->
+      <div class="card user-info-card">
+        <div class="user-details">
+          <div class="user-text">
+            <strong id="userName">-</strong>
+            <small id="userNip">-</small>
+            <div id="shiftInfo" class="shift-badge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              -
+            </div>
+          </div>
         </div>
-        <div class="user-info-actions">
-          <!-- TOMBOL SHORTCUT ADMIN (Akan dimunculkan otomatis oleh script di bawah) -->
-          <a href="admin.html" id="btnShortcutAdmin" style="display: none; background: #2563eb; color: white; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; align-items: center; gap: 6px;" title="Buka Dashboard Admin">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        <div class="action-buttons">
+          <a href="admin.html" id="btnShortcutAdmin" class="btn-icon btn-admin" style="display: none;" title="Dashboard Admin">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
             Admin
           </a>
-
-          <button class="btn-pass" onclick="bukaModalPassword()">🔑 Password</button>
-          <button class="logout" onclick="logout()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          <button class="btn-icon btn-pass" onclick="bukaModalPassword()" style="width:auto;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            Pass
+          </button>
+          <button class="btn-icon btn-logout" onclick="logout()" style="width:auto;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
             Keluar
           </button>
         </div>
       </div>
 
-      <div class="card" style="display: flex; flex-direction: column; gap: 14px;">
+      <!-- TOMBOL ABSEN -->
+      <div class="card" style="display: flex; flex-direction: column; gap: 12px; padding: 16px;">
         <button id="btnCheckIn" class="btn-absen btn-in" onclick="absen('in')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
           <span>CHECK-IN</span>
         </button>
         <button id="btnCheckOut" class="btn-absen btn-out" onclick="absen('out')" style="display: none;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
           <span>CHECK-OUT</span>
         </button>
-        <p id="statusAbsenHariIni" style="text-align: center; font-size: 13px; font-weight: 500; color: var(--text-muted); margin: 0;">Memeriksa status...</p>
+        <p id="statusAbsenHariIni" style="text-align: center; font-size: 13px; font-weight: 600; color: var(--text-muted); margin: 4px 0;">Memeriksa status...</p>
       </div>
 
+      <!-- STATUS LOKASI -->
       <div class="card">
-        <h2>Status Lokasi</h2>
-        <p id="locationStatus">Mengambil lokasi...</p>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; background: var(--input-bg); padding: 12px; border-radius: 12px; border: 1px solid var(--border-color);">
-          <div>
-            <p id="coords" style="display:none;">-</p>
-            <p id="distance">-</p>
-          </div>
-          <button onclick="startWatchLocation()" class="btn-refresh-loc">🔄 Refresh</button>
+        <div class="loc-status-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          <span id="locationStatus">Mengambil lokasi...</span>
+        </div>
+        <div class="loc-data-box">
+          <p id="distance" class="loc-distance">-</p>
+          <button onclick="startWatchLocation()" class="btn-refresh">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            Refresh
+          </button>
         </div>
       </div>
 
+      <!-- RIWAYAT -->
       <div class="card">
         <h2>Riwayat Absensi</h2>
-        <div id="history" style="max-height: 200px; overflow-y: auto; padding-right: 4px;">
-          <p style="color:var(--text-muted);font-size:13px">Memuat...</p>
+        <div id="history" style="max-height: 200px; overflow-y: auto;">
+          <p style="color:var(--text-muted);font-size:13px; text-align:center;">Memuat data...</p>
         </div>
       </div>
+
     </section>
   </div>
 
   <!-- MODAL GANTI PASSWORD -->
   <div id="modalPassword" class="modal-password" style="display:none;">
     <div class="modal-password-content">
-      <h2 style="margin-top:0; margin-bottom:16px; font-size:16px; border-bottom:none;">🔐 Ganti Password</h2>
+      <h2 style="margin-top:0; margin-bottom:20px; font-size:16px; text-align:center;">🔐 Ganti Password</h2>
       <input type="password" id="oldPass" placeholder="Password lama" />
       <input type="password" id="newPass" placeholder="Password baru (min 6 karakter)" />
       <input type="password" id="confirmPass" placeholder="Konfirmasi password baru" />
@@ -264,20 +268,16 @@
       if (!btnAdmin || !userNipEl) return;
 
       const cekTombolAdmin = () => {
-        // app.js mencetak text: "NIP: 1234 | ADMIN"
         const textNip = userNipEl.textContent.toUpperCase();
         if (textNip.includes("ADMIN") || textNip.includes("HR") || textNip.includes("MANAGER")) {
-          btnAdmin.style.display = "flex"; // Munculkan tombol
+          btnAdmin.style.display = "flex"; 
         } else {
-          btnAdmin.style.display = "none"; // Sembunyikan tombol
+          btnAdmin.style.display = "none"; 
         }
       };
 
-      // Awasi jika teks NIP berubah (saat user login/logout)
       const observer = new MutationObserver(cekTombolAdmin);
       observer.observe(userNipEl, { childList: true, characterData: true, subtree: true });
-
-      // Jalankan saat halaman pertama dimuat
       cekTombolAdmin();
     });
   </script>
