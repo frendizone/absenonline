@@ -3,86 +3,187 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Manajemen</title>
+  <title>Dashboard Manajemen - Sistem Absensi</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
   <style>
-    :root { --bg-body: #f4f7fb; --bg-card: #ffffff; --text-main: #334155; --text-heading: #0f172a; --text-muted: #64748b; --border-color: #e2e8f0; --input-bg: #f8fafc; --shadow-sm: 0 1px 3px rgba(0,0,0,0.05); --primary: #2563eb; }
-    body.dark-mode { --bg-body: #0f172a; --bg-card: #1e293b; --text-main: #cbd5e1; --text-heading: #f8fafc; --text-muted: #94a3b8; --border-color: #334155; --input-bg: #0f172a; }
+    :root {
+      --bg-body: #f4f7fb;
+      --bg-card: #ffffff;
+      --text-main: #334155;
+      --text-heading: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --input-bg: #f8fafc;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+    }
+
+    body.dark-mode {
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
+      --text-main: #cbd5e1;
+      --text-heading: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --input-bg: #0f172a;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.4);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.5);
+    }
+
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-    body { font-size: 13px; color: var(--text-main); background: var(--bg-body); padding: 20px 16px; display: flex; justify-content: center; }
-    .app { width: 100%; max-width: 1000px; }
-    
+    body { font-size: 13px; color: var(--text-main); background: var(--bg-body); padding: 20px 16px; display: flex; justify-content: center; transition: 0.3s; min-height: 100vh; }
+
+    .app { width: 100%; max-width: 1000px; position: relative; }
+
+    /* HEADER */
     .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
-    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .btn-header { text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main); cursor: pointer; }
-    .btn-logout { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
+    .header-left h1 { color: var(--text-heading); font-size: 22px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+    .header-left p { color: var(--text-muted); font-weight: 500; font-size: 13px; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    
+    .btn-header { text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; border: none; cursor: pointer; }
+    .btn-home { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); box-shadow: var(--shadow-sm); }
+    .btn-home:hover { background: var(--input-bg); }
+    .btn-shift { background: #3b82f6; color: white; box-shadow: 0 2px 4px rgba(59,130,246,0.3); }
+    .btn-shift:hover { background: #2563eb; }
+    .btn-logout { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+    .btn-logout:hover { background: #fecaca; }
 
-    .tabs { display: flex; gap: 6px; margin-bottom: 20px; background: var(--bg-card); padding: 6px; border-radius: 12px; border: 1px solid var(--border-color); overflow-x: auto; }
-    .tab-btn { padding: 10px 18px; border: none; border-radius: 8px; background: transparent; color: var(--text-muted); font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; }
-    .tab-btn.active { background: var(--primary); color: #ffffff; }
+    .theme-toggle { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: var(--shadow-sm); transition: 0.3s; }
+    .theme-toggle:hover { transform: rotate(15deg) scale(1.05); }
 
-    .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
-    .card h2 { font-size: 15px; color: var(--text-heading); margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; }
+    /* TABS */
+    .tabs { display: flex; gap: 6px; margin-bottom: 20px; background: var(--bg-card); padding: 6px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); overflow-x: auto; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { padding: 10px 18px; border: none; border-radius: 8px; background: transparent; color: var(--text-muted); font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+    .tab-btn:hover { background: var(--input-bg); color: var(--text-heading); }
+    .tab-btn.active { background: var(--primary); color: #ffffff; box-shadow: 0 2px 4px rgba(37,99,235,0.2); }
+
+    .tab-content { display: none; animation: fadeIn 0.3s ease-out; }
+    .tab-content.active { display: block; }
+
+    .sub-tabs { display: flex; gap: 10px; margin-bottom: 16px; border-bottom: 2px solid var(--border-color); }
+    .sub-tab-btn { background: none; border: none; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; padding: 8px 12px; transition: 0.2s; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+    .sub-tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .sub-tab-content { display: none; }
+    .sub-tab-content.active { display: block; }
+
+    /* CARDS & FORMS */
+    .card { background: var(--bg-card); border: 1px solid var(--border-color); box-shadow: var(--shadow-md); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+    .card h2 { font-size: 15px; color: var(--text-heading); margin-bottom: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; }
+    
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--text-heading); }
+    input, select { width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: var(--input-bg); color: var(--text-main); outline: none; transition: 0.2s; }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); background: var(--bg-card); }
+    
+    button { padding: 10px 16px; font-size: 13px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; transition: 0.2s; color: white; display: inline-flex; justify-content: center; align-items: center; gap: 6px; }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); width: 100%; }
+    .btn-primary:hover { background: var(--primary-hover); }
     
     .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; background: var(--input-bg); padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); }
-    input, select { padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: var(--bg-card); color: var(--text-main); outline: none; }
-    button { padding: 10px 16px; font-size: 13px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; color: white; display: inline-flex; justify-content: center; align-items: center; gap: 6px; }
-    .btn-primary { background: var(--primary); width: 100%; }
+    .toolbar input, .toolbar select { width: auto; flex: 1; min-width: 130px; background: var(--bg-card); }
+    
     .btn-action-sm { padding: 6px 12px; font-size: 12px; border-radius: 6px; width: auto; }
-    .btn-export { background: #10b981; } .btn-reset { background: #f59e0b; } .btn-edit { background: #3b82f6; } .btn-delete { background: #ef4444; }
+    .btn-export { background: #10b981; }
+    .btn-export:hover { background: #059669; }
+    .btn-reset { background: #f59e0b; }
+    .btn-edit { background: #3b82f6; }
+    .btn-delete { background: #ef4444; }
+    .btn-verify { background: #8b5cf6; }
+    .btn-approve { background: #10b981; }
 
+    /* TABLES */
     .table-responsive { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-card); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border-color); }
-    th { background: var(--input-bg); color: var(--text-heading); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 700px; }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+    th { background: var(--input-bg); color: var(--text-heading); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
     tbody tr:hover { background: var(--input-bg); }
 
-    .badge { padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; display: inline-block; }
-    .bg-in { background: #d1fae5; color: #065f46; } .bg-out { background: #fef3c7; color: #92400e; }
-    .bg-active { background: #dbeafe; color: #1e40af; } .bg-reset { background: #fee2e2; color: #991b1b; }
-    .bg-bagian { background: #e0e7ff; color: #3730a3; border-radius: 6px; padding: 2px 8px; font-size: 11px; }
-    
-    .tab-content { display: none; } .tab-content.active { display: block; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    /* BADGES */
+    .badge { padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; display: inline-block; white-space: nowrap; }
+    .bg-in { background: #d1fae5; color: #065f46; }
+    .bg-out { background: #fef3c7; color: #92400e; }
+    .bg-active { background: #dbeafe; color: #1e40af; }
+    .bg-reset { background: #fee2e2; color: #991b1b; }
+    .bg-pending { background: #fef08a; color: #854d0e; }
+    .bg-approved { background: #bbf7d0; color: #166534; }
+    .bg-rejected { background: #fecaca; color: #991b1b; }
+    .bg-bagian { background: #e0e7ff; color: #3730a3; border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
+
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .hidden { display: none !important; }
-    .modal { display: none; position: fixed; z-index: 999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.7); align-items: center; justify-content: center; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; gap: 0; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      th, td { padding: 10px 12px; }
+    }
   </style>
 </head>
 <body>
   <div class="app">
     <header class="header">
-      <div>
-        <h1 style="color:var(--text-heading); font-size:22px;">Dashboard Manajemen</h1>
-        <p id="infoRole" style="color:var(--text-muted); font-weight:500;">Memuat role...</p>
+      <div class="header-left">
+        <h1>Dashboard Manajemen</h1>
+        <p id="infoRole">Memuat role...</p>
       </div>
       <div class="header-actions">
-        <a href="index.html" class="btn-header">🏠 Utama</a>
-        <a href="kelola-shift.html" class="btn-header">📅 Shift</a>
-        <button class="btn-header" onclick="toggleTheme()" id="themeBtn">🌙</button>
+        <a href="index.html" class="btn-header btn-home">🏠 Utama</a>
+        <a href="kelola-shift.html" class="btn-header btn-shift">📅 Kelola Shift</a>
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
         <button class="btn-header btn-logout" onclick="logout()">Keluar</button>
       </div>
     </header>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('tabRekap', this)">📋 Rekap</button>
-      <button class="tab-btn" id="tabMenuKaryawan" onclick="switchTab('tabKaryawan', this)">👥 Karyawan</button>
-      <button class="tab-btn" onclick="switchTab('tabManual', this)">✍️ Koreksi</button>
+      <button class="tab-btn active" onclick="switchTab('tabRekap', this)">📋 Rekap Absensi</button>
+      <button class="tab-btn" id="tabMenuKaryawan" onclick="switchTab('tabKaryawan', this)">👥 Data Karyawan</button>
+      <button class="tab-btn" onclick="switchTab('tabManual', this)">✍️ Koreksi Manual</button>
+      <button class="tab-btn" onclick="switchTab('tabLembur', this)">⏱️ Lembur (SPL)</button>
     </div>
 
     <!-- TAB 1: REKAP -->
     <div id="tabRekap" class="tab-content active">
       <div class="card">
-        <h2>Rekap Absensi</h2>
+        <h2>Rekap Absensi Harian</h2>
         <div class="toolbar">
           <input type="date" id="rekapDari" />
           <input type="date" id="rekapSampai" />
+          <select id="filterStatusAbsen">
+            <option value="all">Semua Status</option>
+            <option value="terlambat">Terlambat Saja</option>
+            <option value="cepat">Pulang Cepat Saja</option>
+          </select>
           <button class="btn-action-sm" style="background:#0284c7;" onclick="loadRekapAbsensi()">🔍 Filter</button>
-          <button class="btn-action-sm btn-export" onclick="exportCSV()">📥 CSV</button>
+          <button class="btn-action-sm btn-export" onclick="exportCSV()">📥 Export CSV</button>
         </div>
         <div class="table-responsive">
           <table>
-            <thead><tr><th>Waktu</th><th>Nama / NIP</th><th>Bagian</th><th>Tipe & Status</th><th>Jarak</th></tr></thead>
-            <tbody id="listAbsensi"></tbody>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Nama / NIP</th>
+                <th>Bagian</th>
+                <th>Tipe & Status</th>
+                <th>Jarak</th>
+              </tr>
+            </thead>
+            <tbody id="listAbsensi">
+              <tr><td colspan="5" style="text-align:center;">Memuat data...</td></tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -91,99 +192,193 @@
     <!-- TAB 2: KARYAWAN -->
     <div id="tabKaryawan" class="tab-content">
       <div id="formTambahKaryawan" class="card">
-        <h2>Tambah Karyawan</h2>
+        <h2>Tambah Karyawan Baru</h2>
         <div class="grid-2">
-          <input type="text" id="newNip" placeholder="NIP" />
-          <input type="text" id="newNama" placeholder="Nama Lengkap" />
+          <div class="form-group"><label>NIP</label><input type="text" id="newNip" placeholder="Contoh: 1002" /></div>
+          <div class="form-group"><label>Nama Lengkap</label><input type="text" id="newNama" placeholder="Contoh: Budi" /></div>
         </div>
-        <div class="grid-2" style="margin-top:16px;">
-          <input type="text" id="newBagian" placeholder="Bagian (Cth: Produksi)" />
-          <select id="newRole">
-            <option value="staff">Staff</option>
-            <option value="hr">HRD</option>
-            <option value="manager">Manager</option>
-            <option value="admin">Admin IT</option>
-          </select>
+        <div class="grid-2">
+          <div class="form-group"><label>Bagian / Departemen</label><input type="text" id="newBagian" placeholder="Contoh: Produksi A" /></div>
+          <div class="form-group">
+            <label>Level / Jabatan</label>
+            <select id="newRole">
+              <option value="staff">Staff</option>
+              <option value="karyawan produksi">Karyawan Produksi</option>
+              <option value="kepala produksi">Kepala Produksi</option>
+              <option value="manager">Manager</option>
+              <option value="hr">HRD</option>
+              <option value="admin">Admin IT</option>
+            </select>
+          </div>
         </div>
-        <button onclick="tambahKaryawan()" id="btnSimpan" class="btn-primary" style="margin-top:16px; width:auto;">Simpan</button>
-        <p id="statusMsg" style="margin-top:10px; font-size:12px;"></p>
+        <button onclick="tambahKaryawan()" id="btnSimpan" class="btn-primary" style="width:auto; margin-top:8px;">Simpan Karyawan</button>
+        <p id="statusMsg" style="margin-top:10px; font-size:12px; font-weight:600;"></p>
       </div>
 
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
-          <h2 style="margin:0; border:none;">Daftar Karyawan</h2>
+        <div class="flex-between" style="margin-bottom:16px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
+          <h2 style="margin:0; border:none; padding:0;">Daftar Karyawan</h2>
           <div style="display:flex; gap:8px;">
-            <input type="text" id="searchKaryawan" onkeyup="renderTabelKaryawan(allKaryawan)" placeholder="🔍 Cari..." style="padding:8px; font-size:12px;" />
-            <button onclick="loadDaftarKaryawan(false)" class="btn-action-sm" style="background:#3b82f6;">🔄 Refresh</button>
+            <input type="text" id="searchKaryawan" onkeyup="renderTabelKaryawan(allKaryawan)" placeholder="🔍 Cari nama / NIP..." style="width:200px; padding:8px 12px; font-size:12px;" />
+            <select id="filterBagian" onchange="renderTabelKaryawan(allKaryawan)" style="width:auto; padding:8px 12px; font-size:12px;">
+              <option value="all">Semua Bagian</option>
+            </select>
           </div>
         </div>
         <div class="table-responsive">
           <table>
-            <thead><tr><th>NIP</th><th>Nama</th><th>Bagian</th><th>Status HP</th><th>Aksi</th></tr></thead>
+            <thead>
+              <tr>
+                <th>NIP</th>
+                <th>Nama</th>
+                <th>Bagian</th>
+                <th>Jabatan</th>
+                <th>Status HP</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
             <tbody id="listKaryawan"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- TAB 3: KOREKSI -->
+    <!-- TAB 3: KOREKSI MANUAL -->
     <div id="tabManual" class="tab-content">
       <div class="card" style="max-width: 600px; margin: 0 auto;">
         <h2>Input Absen Manual</h2>
-        <div style="margin-bottom: 16px;">
-          <label style="font-weight:600; display:block; margin-bottom:6px;">Pilih Karyawan</label>
-          <select id="manualUserId" style="width:100%;"><option value="">-- Pilih --</option></select>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Gunakan fitur ini jika karyawan lupa Check-In atau Check-Out.</p>
+        
+        <div class="form-group">
+          <label>Pilih Karyawan</label>
+          <select id="manualUserId"><option value="">-- Cari Karyawan --</option></select>
         </div>
         <div class="grid-2">
-          <div>
-            <label style="font-weight:600; display:block; margin-bottom:6px;">Tipe</label>
-            <select id="manualType" style="width:100%;"><option value="in">Check-In</option><option value="out">Check-Out</option></select>
+          <div class="form-group">
+            <label>Tipe Absen</label>
+            <select id="manualType">
+              <option value="in">Check-In (Masuk)</option>
+              <option value="out">Check-Out (Pulang)</option>
+            </select>
           </div>
-          <div>
-            <label style="font-weight:600; display:block; margin-bottom:6px;">Waktu</label>
-            <input type="datetime-local" id="manualTime" style="width:100%;" />
+          <div class="form-group">
+            <label>Waktu Absen</label>
+            <input type="datetime-local" id="manualTime" />
           </div>
         </div>
-        <button onclick="simpanAbsenManual()" id="btnManual" class="btn-primary" style="background:#8b5cf6; margin-top:16px;">Simpan Koreksi</button>
+        <button onclick="simpanAbsenManual()" id="btnManual" class="btn-primary" style="background:#8b5cf6;">Simpan Data Koreksi</button>
         <p id="msgManual" style="margin-top:10px; font-size:13px; font-weight:600; text-align:center;"></p>
+      </div>
+    </div>
+
+    <!-- TAB 4: LEMBUR -->
+    <div id="tabLembur" class="tab-content">
+      <div class="card">
+        <div class="sub-tabs">
+          <button class="sub-tab-btn active" onclick="switchSubTab('subPengajuan', this)">📝 Pengajuan SPL</button>
+          <button class="sub-tab-btn" onclick="switchSubTab('subApproval', this); loadApprovalLembur();">✅ Approval & Verifikasi</button>
+        </div>
+
+        <div id="subPengajuan" class="sub-tab-content active">
+          <h2 style="border:none; padding:0; margin-bottom:16px;">Form Pengajuan Lembur</h2>
+          <div class="toolbar" style="background:transparent; padding:0; border:none;">
+            <div class="form-group" style="flex:1;"><label>Tanggal Lembur</label><input type="date" id="lemburTanggal" onchange="loadKaryawanLembur()" /></div>
+            <div class="form-group" style="flex:1;"><label>Durasi (Jam)</label><input type="number" id="lemburDurasi" placeholder="Contoh: 2" min="1" max="12" /></div>
+          </div>
+          <div class="form-group">
+            <label>Pilih Karyawan (Bisa pilih lebih dari 1)</label>
+            <div id="listKaryawanLembur" style="border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; max-height: 200px; overflow-y: auto; background: var(--input-bg);">
+              <p style="font-size: 13px; color: var(--text-muted); text-align:center;">Pilih tanggal terlebih dahulu...</p>
+            </div>
+          </div>
+          <div class="form-group"><label>Keterangan Pekerjaan</label><input type="text" id="lemburKet" placeholder="Contoh: Kejar target order A" /></div>
+          <button onclick="ajukanLembur()" id="btnLembur" class="btn-primary" style="width:auto;">Ajukan SPL</button>
+          <p id="msgLembur" style="margin-top:10px; font-size:13px; font-weight:600;"></p>
+        </div>
+
+        <div id="subApproval" class="sub-tab-content">
+          <div class="flex-between" style="margin-bottom:16px;">
+            <h2 style="border:none; padding:0; margin:0;">Approval Manager & Verifikasi HRD</h2>
+            <div style="display:flex; gap:8px;">
+              <select id="filterStatusLembur" onchange="loadApprovalLembur()" style="width:auto; padding:8px 12px; font-size:12px;">
+                <option value="all">Semua Status</option>
+                <option value="pending_manager">Menunggu Manager</option>
+                <option value="pending_hr">Menunggu HRD</option>
+                <option value="approved">Disetujui</option>
+                <option value="rejected">Ditolak</option>
+              </select>
+              <button class="btn-action-sm btn-export" onclick="exportCSVLembur()">📥 CSV</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tgl & Durasi</th>
+                  <th>Nama Karyawan</th>
+                  <th>Data Kehadiran</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="listApprovalLembur"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- MODAL EDIT KARYAWAN -->
-  <div id="modalEditKaryawan" class="modal">
-    <div style="background:var(--bg-card); padding:24px; border-radius:16px; width:90%; max-width:420px;">
-      <h2 style="margin-top:0; margin-bottom:20px; border:none;">Edit Data</h2>
+  <div id="modalEditKaryawan" class="modal" style="display:none; position:fixed; z-index:999; left:0; top:0; width:100%; height:100%; background:rgba(15,23,42,0.7); align-items:center; justify-content:center; backdrop-filter:blur(2px);">
+    <div style="background:var(--bg-card); padding:24px; border-radius:16px; width:90%; max-width:420px; box-shadow:var(--shadow-lg);">
+      <h2 style="margin-top:0; margin-bottom:20px; border:none; padding:0;">Edit Data Karyawan</h2>
       <input type="hidden" id="editUserId" />
-      <input type="text" id="editNip" placeholder="NIP" style="width:100%; margin-bottom:12px;" />
-      <input type="text" id="editNama" placeholder="Nama" style="width:100%; margin-bottom:12px;" />
-      <input type="text" id="editBagian" placeholder="Bagian" style="width:100%; margin-bottom:12px;" />
-      <select id="editRole" style="width:100%; margin-bottom:20px;">
-        <option value="staff">Staff</option><option value="hr">HRD</option><option value="manager">Manager</option><option value="admin">Admin IT</option>
-      </select>
-      <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <div class="form-group"><label>NIP</label><input type="text" id="editNip" /></div>
+      <div class="form-group"><label>Nama Lengkap</label><input type="text" id="editNama" /></div>
+      <div class="form-group"><label>Bagian</label><input type="text" id="editBagian" /></div>
+      <div class="form-group">
+        <label>Jabatan</label>
+        <select id="editRole">
+          <option value="staff">Staff</option>
+          <option value="karyawan produksi">Karyawan Produksi</option>
+          <option value="kepala produksi">Kepala Produksi</option>
+          <option value="manager">Manager</option>
+          <option value="hr">HRD</option>
+          <option value="admin">Admin IT</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:24px;">
         <button onclick="tutupModalEdit()" style="background:var(--input-bg); color:var(--text-main);">Batal</button>
-        <button onclick="simpanEditKaryawan()" class="btn-primary" style="width:auto;" id="btnSimpanEdit">Simpan</button>
+        <button onclick="simpanEditKaryawan()" class="btn-primary" style="width:auto;" id="btnSimpanEdit">Simpan Perubahan</button>
       </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    // Logika Tema
     const themeBtn = document.getElementById('themeBtn');
     if (localStorage.getItem('theme') === 'dark') { document.body.classList.add('dark-mode'); themeBtn.textContent = '☀️'; }
-    function toggleTheme() { document.body.classList.toggle('dark-mode'); localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light'); themeBtn.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙'; }
+    function toggleTheme() {
+      document.body.classList.toggle('dark-mode');
+      if (document.body.classList.contains('dark-mode')) { localStorage.setItem('theme', 'dark'); themeBtn.textContent = '☀️'; }
+      else { localStorage.setItem('theme', 'light'); themeBtn.textContent = '🌙'; }
+    }
 
+    // Konfigurasi
     const SUPABASE_URL = "https://yujvcpdhntanncxzopds.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_rt-7MMR2Kk4CFaObF4BcGA_0lL_QBbB";
     const NIP_DOMAIN = "agungtex.com";
     const { createClient } = supabase;
-    const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+    
+    let dataAbsensi = [], dataLembur = [], allKaryawan = [], currentAdminRole = "", currentAdminId = "";
 
-    let dataAbsensi = [], allKaryawan = [], currentAdminRole = "";
-
+    // Set Tanggal Default
     (function initFilter() {
-      const today = new Date(), weekAgo = new Date(); weekAgo.setDate(today.getDate() - 7);
+      const today = new Date();
+      const weekAgo = new Date(); weekAgo.setDate(today.getDate() - 7);
       document.getElementById("rekapDari").value = weekAgo.toISOString().split("T")[0];
       document.getElementById("rekapSampai").value = today.toISOString().split("T")[0];
     })();
@@ -192,11 +387,15 @@
       if (!session) return (location.href = "index.html");
       const { data: profile } = await db.from("users").select("role, nama").eq("id", session.user.id).single();
       
-      const allowed = ["admin", "hr", "manager", "kepala produksi"];
-      if (!profile || !allowed.includes(profile.role)) { alert("Akses Ditolak!"); return (location.href = "index.html"); }
+      const allowedRoles = ["admin", "hr", "manager", "kepala produksi"];
+      if (!profile || !allowedRoles.includes(profile.role)) {
+        alert("Akses Ditolak! Anda bukan Atasan/Admin/HRD."); return (location.href = "index.html");
+      }
       
       currentAdminRole = profile.role;
+      currentAdminId = session.user.id;
       document.getElementById("infoRole").textContent = `Login: ${profile.nama} (${profile.role.toUpperCase()})`;
+
       if (currentAdminRole === 'kepala produksi') document.getElementById("tabMenuKaryawan").style.display = "none";
       
       loadRekapAbsensi();
@@ -204,101 +403,142 @@
       loadDropdownKaryawan();
     });
 
-    function switchTab(tabId, el) {
-      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active'); el.classList.add('active');
+    function switchTab(tabId, btnElement) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btnElement.classList.add('active');
     }
+
+    function switchSubTab(tabId, btnElement) {
+      document.querySelectorAll('.sub-tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.sub-tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btnElement.classList.add('active');
+    }
+
     async function logout() { await db.auth.signOut(); location.href = "index.html"; }
 
+    // --- REKAP ---
     async function loadRekapAbsensi() {
-      const dari = document.getElementById("rekapDari").value, sampai = document.getElementById("rekapSampai").value;
-      let query = db.from("absensi").select("*, users(nama, nip, bagian)").order("waktu", { ascending: false }).limit(1000);
+      const dari = document.getElementById("rekapDari").value;
+      const sampai = document.getElementById("rekapSampai").value;
+      const filterStatus = document.getElementById("filterStatusAbsen").value;
+
+      let query = db.from("absensi").select("*, users(nama, nip, role, bagian)").order("waktu", { ascending: false }).limit(1000);
       if (dari) query = query.gte("waktu", new Date(`${dari}T00:00:00+07:00`).toISOString());
       if (sampai) query = query.lte("waktu", new Date(`${sampai}T23:59:59.999+07:00`).toISOString());
 
       const { data, error } = await query;
+      if (error) { document.getElementById("listAbsensi").innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Error: ${error.message}</td></tr>`; return; }
+
+      let filteredData = data || [];
+      if (filterStatus === "terlambat") filteredData = filteredData.filter(h => h.status_masuk === 'Terlambat');
+      else if (filterStatus === "cepat") filteredData = filteredData.filter(h => h.status_pulang === 'Pulang Cepat');
+
+      dataAbsensi = filteredData; 
       const tbody = document.getElementById("listAbsensi");
-      if (error) return tbody.innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Error: ${error.message}</td></tr>`;
+      if (dataAbsensi.length === 0) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Tidak ada data.</td></tr>`; return; }
 
-      dataAbsensi = data || [];
-      if (dataAbsensi.length === 0) return tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Tidak ada data.</td></tr>`;
-
-      tbody.innerHTML = dataAbsensi.map(h => `
+      tbody.innerHTML = dataAbsensi.map(h => {
+        const tgl = new Date(h.waktu).toLocaleDateString("id-ID", { day: '2-digit', month: 'short', year:'numeric', timeZone: "Asia/Jakarta" });
+        const jam = new Date(h.waktu).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit', timeZone: "Asia/Jakarta" });
+        return `
         <tr>
-          <td>${new Date(h.waktu).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}</td>
-          <td><strong>${h.users?.nama}</strong><br><small>${h.users?.nip}</small></td>
+          <td><div style="font-weight:600; color:var(--text-heading);">${tgl}</div><div style="font-size:11px; color:var(--text-muted);">${jam}</div></td>
+          <td><div style="font-weight:600;">${h.users?.nama || '-'}</div><div style="font-size:11px; color:var(--text-muted);">${h.users?.nip || '-'}</div></td>
           <td><span class="bg-bagian">${h.users?.bagian || 'Umum'}</span></td>
-          <td><span class="badge ${h.type === 'in' ? 'bg-in' : 'bg-out'}">${h.type.toUpperCase()}</span></td>
+          <td>
+            <span class="badge ${h.type === 'in' ? 'bg-in' : 'bg-out'}">${h.type === 'in' ? 'IN' : 'OUT'}</span>
+            ${h.status_masuk === 'Terlambat' ? `<span class="badge bg-rejected" style="margin-left:4px;">Telat ${h.menit_terlambat}m</span>` : ''}
+            ${h.status_pulang === 'Pulang Cepat' ? `<span class="badge bg-pending" style="margin-left:4px;">Cepat ${h.menit_pulang_cepat}m</span>` : ''}
+            ${h.input_by === 'Admin' ? '<span class="badge bg-active" style="margin-left:4px;">Manual</span>' : ''}
+          </td>
           <td>${h.jarak} m</td>
-        </tr>
-      `).join("");
-    }
-
-    async function loadDaftarKaryawan(isReadOnly) {
-      const { data } = await db.from("users").select("*").order("nama");
-      if (isReadOnly) document.getElementById("formTambahKaryawan").style.display = "none";
-      if (!data) return;
-      allKaryawan = data;
-      renderTabelKaryawan(allKaryawan);
-    }
-
-    function renderTabelKaryawan(data) {
-      const keyword = document.getElementById("searchKaryawan").value.toLowerCase();
-      let filtered = data;
-      if (keyword) filtered = filtered.filter(u => u.nama.toLowerCase().includes(keyword) || u.nip.toLowerCase().includes(keyword));
-      
-      const tbody = document.getElementById("listKaryawan");
-      tbody.innerHTML = filtered.map(u => {
-        let btnReset = (currentAdminRole === 'admin' && u.device_id) ? `<button class="btn-action-sm btn-reset" onclick="resetDevice('${u.id}', '${u.nama}')">🔓 Reset</button>` : "";
-        let aksi = (currentAdminRole === 'admin' || currentAdminRole === 'hr') ? `
-          <div style="display:flex; gap:4px;">
-            <button class="btn-action-sm btn-edit" onclick="bukaModalEdit('${u.id}', '${u.nip}', '${u.nama}', '${u.role}', '${u.bagian}')">✏️</button>
-            ${btnReset}
-            <button class="btn-action-sm btn-delete" onclick="hapusKaryawan('${u.id}', '${u.nama}')">🗑️</button>
-          </div>` : "-";
-
-        return `<tr>
-          <td>${u.nip}</td><td>${u.nama}</td><td>${u.bagian || 'Umum'}</td>
-          <td>${u.device_id ? `<span class="badge bg-active">🔒 Terkunci</span>` : `<span class="badge bg-reset">🔓 Belum Login</span>`}</td>
-          <td>${aksi}</td>
         </tr>`;
       }).join("");
     }
 
+    // --- KARYAWAN ---
+    async function loadDaftarKaryawan(isReadOnly = false) {
+      const { data } = await db.from("users").select("*").order("nama");
+      if (isReadOnly) document.getElementById("formTambahKaryawan").style.display = "none";
+      if (!data) return;
+
+      allKaryawan = data; 
+      const uniqueBagian = [...new Set(data.map(u => u.bagian || 'Umum'))];
+      document.getElementById("filterBagian").innerHTML = `<option value="all">Semua Bagian</option>` + uniqueBagian.map(b => `<option value="${b}">${b}</option>`).join("");
+      renderTabelKaryawan(allKaryawan);
+    }
+
+    function renderTabelKaryawan(data) {
+      const filterBagian = document.getElementById("filterBagian").value;
+      const keyword = document.getElementById("searchKaryawan").value.toLowerCase();
+      
+      let filtered = data;
+      if (filterBagian !== "all") filtered = filtered.filter(u => (u.bagian || 'Umum') === filterBagian);
+      if (keyword) filtered = filtered.filter(u => u.nama.toLowerCase().includes(keyword) || u.nip.toLowerCase().includes(keyword));
+
+      const tbody = document.getElementById("listKaryawan");
+      if (filtered.length === 0) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Data tidak ditemukan.</td></tr>`; return; }
+
+      tbody.innerHTML = filtered.map(u => {
+        let aksi = "-";
+        if (currentAdminRole === 'admin' || currentAdminRole === 'hr') {
+          aksi = `
+            <div style="display:flex; gap:4px;">
+              <button class="btn-action-sm btn-edit" onclick="bukaModalEdit('${u.id}', '${u.nip}', '${u.nama}', '${u.role}', '${u.bagian || ''}')">Edit</button>
+              <button class="btn-action-sm btn-reset" onclick="resetDevice('${u.id}', '${u.nama}')">Reset</button>
+              <button class="btn-action-sm btn-delete" onclick="hapusKaryawan('${u.id}', '${u.nama}')">Hapus</button>
+            </div>
+          `;
+        }
+        return `
+          <tr>
+            <td><strong>${u.nip}</strong></td>
+            <td>${u.nama}</td>
+            <td><span class="bg-bagian">${u.bagian || 'Umum'}</span></td>
+            <td style="text-transform: capitalize;">${u.role}</td>
+            <td>${u.device_id ? `<span class="badge bg-active">🔒 Terkunci</span>` : `<span class="badge bg-reset">🔓 Belum Login</span>`}</td>
+            <td>${aksi}</td>
+          </tr>`;
+      }).join("");
+    }
+
     async function tambahKaryawan() {
+      if (currentAdminRole !== 'admin' && currentAdminRole !== 'hr') return alert("Hanya Admin/HRD yang bisa menambah.");
       const nip = document.getElementById("newNip").value.trim(), nama = document.getElementById("newNama").value.trim();
       const bagian = document.getElementById("newBagian").value.trim() || "Umum", role = document.getElementById("newRole").value;
       const btn = document.getElementById("btnSimpan"), msg = document.getElementById("statusMsg");
-      if (!nip || !nama) return alert("Isi NIP dan Nama!");
+      if (!nip || !nama) return alert("NIP dan Nama wajib diisi!");
       
-      btn.disabled = true; btn.textContent = "Memproses...";
+      btn.disabled = true; btn.textContent = "Memproses..."; msg.textContent = "";
+
       try {
         const { data: adminSession } = await db.auth.getSession();
-        const { data: authData, error: authErr } = await db.auth.signUp({ email: `${nip}@${NIP_DOMAIN}`, password: "123456" });
-        if (authErr) throw new Error(authErr.message);
-        await db.auth.setSession({ access_token: adminSession.session.access_token, refresh_token: adminSession.session.refresh_token });
+        const { data: authData, error: authError } = await db.auth.signUp({ email: `${nip}@${NIP_DOMAIN}`, password: "123456" });
+        if (authError) throw new Error(authError.message);
         
-        const { error: dbErr } = await db.from("users").insert({ id: authData.user.id, nip, nama, bagian, role, email: `${nip}@${NIP_DOMAIN}` });
-        if (dbErr) throw new Error(dbErr.message);
-        msg.style.color = "#10b981"; msg.innerHTML = `✅ Berhasil! Pass: <b>123456</b>`;
-        loadDaftarKaryawan(false); loadDropdownKaryawan();
-      } catch (e) { msg.style.color = "#ef4444"; msg.textContent = "❌ " + e.message; }
-      finally { btn.disabled = false; btn.textContent = "Simpan"; }
-    }
+        await db.auth.setSession({ access_token: adminSession.session.access_token, refresh_token: adminSession.session.refresh_token });
+        const { error: dbError } = await db.from("users").insert({ id: authData.user.id, nip, nama, bagian, role, email: `${nip}@${NIP_DOMAIN}` });
+        if (dbError) throw new Error(dbError.message);
 
-    async function resetDevice(id, nama) {
-      if (!confirm(`Buka kuncian HP ${nama}?`)) return;
-      const { error } = await db.rpc('reset_user_device', { target_user_id: id });
-      if (error) alert("Gagal: " + error.message);
-      else { alert("✅ Berhasil di-reset!"); loadDaftarKaryawan(false); }
+        msg.style.color = "#10b981"; msg.innerHTML = `✅ Berhasil! Password: <b>123456</b>`;
+        document.getElementById("newNip").value = ""; document.getElementById("newNama").value = ""; document.getElementById("newBagian").value = "";
+        loadDaftarKaryawan(false); loadDropdownKaryawan();
+      } catch (error) {
+        msg.style.color = "#ef4444"; msg.textContent = "❌ " + error.message;
+      } finally { btn.disabled = false; btn.textContent = "Simpan Karyawan"; }
     }
 
     function bukaModalEdit(id, nip, nama, role, bagian) {
+      if (currentAdminRole !== 'admin' && currentAdminRole !== 'hr') return;
       document.getElementById("editUserId").value = id; document.getElementById("editNip").value = nip;
       document.getElementById("editNama").value = nama; document.getElementById("editRole").value = role;
-      document.getElementById("editBagian").value = bagian; document.getElementById("modalEditKaryawan").style.display = "flex";
+      document.getElementById("editBagian").value = bagian;
+      document.getElementById("modalEditKaryawan").style.display = "flex";
     }
+
     function tutupModalEdit() { document.getElementById("modalEditKaryawan").style.display = "none"; }
 
     async function simpanEditKaryawan() {
@@ -306,30 +546,172 @@
       const nama = document.getElementById("editNama").value.trim(), role = document.getElementById("editRole").value;
       const bagian = document.getElementById("editBagian").value.trim() || "Umum";
       const btn = document.getElementById("btnSimpanEdit");
-      btn.disabled = true;
+      if (!nip || !nama) return alert("NIP dan Nama tidak boleh kosong!");
+      
+      btn.disabled = true; btn.textContent = "Menyimpan...";
       const { error } = await db.from("users").update({ nip, nama, role, bagian }).eq("id", id);
-      btn.disabled = false;
-      if (error) alert("Gagal: " + error.message);
-      else { tutupModalEdit(); loadDaftarKaryawan(false); }
+      btn.disabled = false; btn.textContent = "Simpan Perubahan";
+      
+      if (error) alert("Gagal menyimpan: " + error.message);
+      else { tutupModalEdit(); loadDaftarKaryawan(); loadDropdownKaryawan(); }
     }
 
-    async function hapusKaryawan(id, nama) {
-      if (!confirm(`Hapus permanen ${nama}?`)) return;
-      await db.from("users").delete().eq("id", id); loadDaftarKaryawan(false);
+    async function resetDevice(userId, nama) {
+      if (!confirm(`Reset kuncian HP untuk ${nama}?`)) return;
+      const { error } = await db.from("users").update({ device_id: null }).eq("id", userId);
+      if (error) return alert("Gagal: " + error.message);
+      alert("✅ Berhasil di-reset!"); loadDaftarKaryawan();
     }
 
+    async function hapusKaryawan(userId, nama) {
+      if (!confirm(`⚠️ Hapus permanen karyawan ${nama}?`)) return;
+      const { error } = await db.from("users").delete().eq("id", userId);
+      if (error) return alert("Gagal: " + error.message);
+      loadDaftarKaryawan(); loadDropdownKaryawan();
+    }
+
+    // --- KOREKSI MANUAL ---
     async function loadDropdownKaryawan() {
-      const { data } = await db.from("users").select("id, nama, nip").order("nama");
-      if (data) document.getElementById("manualUserId").innerHTML = `<option value="">-- Pilih --</option>` + data.map(u => `<option value="${u.id}">${u.nama} (${u.nip})</option>`).join("");
+      const { data } = await db.from("users").select("id, nama, nip, bagian").order("nama");
+      if (data) {
+        document.getElementById("manualUserId").innerHTML = `<option value="">-- Pilih Karyawan --</option>` + 
+          data.map(u => `<option value="${u.id}">${u.nama} - ${u.bagian || 'Umum'} (${u.nip})</option>`).join("");
+      }
     }
 
     async function simpanAbsenManual() {
-      const uid = document.getElementById("manualUserId").value, type = document.getElementById("manualType").value, waktu = document.getElementById("manualTime").value;
-      if (!uid || !waktu) return alert("Lengkapi data!");
+      const uid = document.getElementById("manualUserId").value, type = document.getElementById("manualType").value;
+      const waktu = document.getElementById("manualTime").value;
+      const btn = document.getElementById("btnManual"), msg = document.getElementById("msgManual");
+      if (!uid || !waktu) return alert("Pilih karyawan dan waktu!");
+      
+      btn.disabled = true; btn.textContent = "Menyimpan...";
       const { data: kantor } = await db.from("kantor").select("nama").eq("id", 1).single();
-      const { error } = await db.from("absensi").insert({ uid, type, waktu: new Date(waktu).toISOString(), lat: 0, lng: 0, jarak: 0, kantor: kantor?.nama || "Kantor", input_by: "Admin", status_masuk: type === "in" ? "Tepat Waktu" : null, menit_terlambat: 0 });
+      
+      const { error } = await db.from("absensi").insert({
+        uid, type, waktu: new Date(waktu).toISOString(), lat: 0, lng: 0, jarak: 0,
+        kantor: kantor?.nama || "Kantor", input_by: "Admin", 
+        status_masuk: type === "in" ? "Tepat Waktu" : null, menit_terlambat: 0,
+        status_pulang: type === "out" ? "Tepat Waktu" : null, menit_pulang_cepat: 0
+      });
+
+      btn.disabled = false; btn.textContent = "Simpan Data Koreksi";
+      if (error) { msg.style.color = "#ef4444"; msg.textContent = "❌ " + error.message; }
+      else { msg.style.color = "#10b981"; msg.textContent = "✅ Tersimpan!"; document.getElementById("manualTime").value = ""; loadRekapAbsensi(); }
+    }
+
+    // --- LEMBUR ---
+    async function loadKaryawanLembur() {
+      const tgl = document.getElementById("lemburTanggal").value;
+      const container = document.getElementById("listKaryawanLembur");
+      if (!tgl) return;
+      container.innerHTML = "<p style='font-size:13px;'>Mencari data absensi...</p>";
+
+      const { data: users } = await db.from("users").select("id, nama, nip, bagian").in("role", ["staff", "karyawan produksi", "kepala produksi"]);
+      const start = new Date(`${tgl}T00:00:00+07:00`).toISOString();
+      const end   = new Date(`${tgl}T23:59:59.999+07:00`).toISOString();
+      const { data: absensi } = await db.from("absensi").select("uid, waktu").eq("type", "out").gte("waktu", start).lte("waktu", end);
+
+      const map = {}; absensi?.forEach(a => { map[a.uid] = new Date(a.waktu).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit', timeZone: "Asia/Jakarta" }); });
+      users.sort((a, b) => (a.bagian || 'Umum').localeCompare(b.bagian || 'Umum'));
+
+      container.innerHTML = (users || []).map(u => `
+        <label style="display: flex; align-items: center; gap: 10px; padding: 8px; border-bottom: 1px solid var(--border-color); cursor: pointer;">
+          <input type="checkbox" value="${u.id}" class="cb-lembur" style="width: 16px; height: 16px; margin:0;">
+          <div style="flex: 1;">
+            <div style="font-weight:600;">${u.nama} <span class="bg-bagian" style="font-size:10px;">${u.bagian || 'Umum'}</span></div>
+            <small style="color: ${map[u.id] ? '#10b981' : '#ef4444'};">${map[u.id] ? `✅ Out: ${map[u.id]}` : '❌ Belum Check-Out'}</small>
+          </div>
+        </label>
+      `).join("");
+    }
+
+    async function ajukanLembur() {
+      if (currentAdminRole !== 'kepala produksi' && currentAdminRole !== 'admin') return alert("Akses ditolak.");
+      const tgl = document.getElementById("lemburTanggal").value, durasi = document.getElementById("lemburDurasi").value;
+      const ket = document.getElementById("lemburKet").value.trim(), checkboxes = document.querySelectorAll(".cb-lembur:checked");
+      if (!tgl || !durasi || checkboxes.length === 0) return alert("Lengkapi tanggal, durasi, dan karyawan!");
+      
+      const btn = document.getElementById("btnLembur"); btn.disabled = true; btn.textContent = "Memproses...";
+
+      const dataLemburInsert = Array.from(checkboxes).map(cb => ({
+        tanggal: tgl, uid: cb.value, durasi_jam: parseFloat(durasi), keterangan: ket, status: "pending_manager", requested_by: currentAdminId
+      }));
+
+      const { error } = await db.from("lembur").insert(dataLemburInsert);
+      btn.disabled = false; btn.textContent = "Ajukan SPL";
+      
       if (error) alert("Gagal: " + error.message);
-      else { alert("✅ Tersimpan!"); loadRekapAbsensi(); }
+      else { 
+        alert("✅ Pengajuan SPL terkirim!"); document.querySelectorAll(".cb-lembur:checked").forEach(cb => cb.checked = false);
+        document.getElementById("lemburKet").value = ""; document.getElementById("lemburDurasi").value = ""; loadKaryawanLembur(); 
+      }
+    }
+
+    async function loadApprovalLembur() {
+      const filter = document.getElementById("filterStatusLembur").value;
+      const tbody = document.getElementById("listApprovalLembur");
+      tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>Memuat...</td></tr>";
+
+      let query = db.from("lembur").select("*, users!uid(nama, nip, bagian)").order("tanggal", { ascending: false });
+      if (filter !== "all") query = query.eq("status", filter);
+
+      const { data, error } = await query;
+      if (error) { tbody.innerHTML = `<tr><td colspan='5' style='color:red; text-align:center;'>Error: ${error.message}</td></tr>`; return; }
+      
+      dataLembur = data || [];
+      if (dataLembur.length === 0) { tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>Tidak ada data lembur.</td></tr>"; return; }
+
+      for (let l of dataLembur) {
+        const { data: absenHariItu } = await db.from("absensi").select("type, waktu").eq("uid", l.uid)
+          .gte("waktu", new Date(`${l.tanggal}T00:00:00+07:00`).toISOString()).lte("waktu", new Date(`${l.tanggal}T23:59:59.999+07:00`).toISOString());
+        l.infoAbsen = {
+          jamMasuk: absenHariItu?.find(a => a.type === "in") ? new Date(absenHariItu.find(a => a.type === "in").waktu).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit', timeZone: "Asia/Jakarta" }) : "-",
+          jamPulang: absenHariItu?.find(a => a.type === "out") ? new Date(absenHariItu.find(a => a.type === "out").waktu).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit', timeZone: "Asia/Jakarta" }) : "-"
+        };
+      }
+
+      tbody.innerHTML = dataLembur.map(l => {
+        let badge = l.status === "pending_manager" ? `<span class="badge bg-pending">Menunggu Manager</span>` 
+                  : l.status === "pending_hr" ? `<span class="badge bg-pending" style="background:#fbcfe8; color:#831843;">Menunggu HRD</span>` 
+                  : l.status === "approved" ? `<span class="badge bg-approved">Disetujui</span>` : `<span class="badge bg-rejected">Ditolak</span>`;
+
+        let aksi = "-";
+        if (l.status === "pending_manager" && currentAdminRole === 'manager') {
+          aksi = `<button class="btn-action-sm btn-approve" onclick="updateStatusLembur('${l.id}', 'pending_hr', 'approved_by_manager')">Setujui</button>`;
+        } else if (l.status === "pending_hr" && currentAdminRole === 'hr') {
+          aksi = `<button class="btn-action-sm btn-verify" onclick="updateStatusLembur('${l.id}', 'approved', 'verified_by_hr')">Verifikasi</button>`;
+        }
+        if (l.status !== 'approved' && l.status !== 'rejected' && (currentAdminRole === 'hr' || currentAdminRole === 'manager')) {
+          aksi += ` <button class="btn-action-sm btn-delete" onclick="updateStatusLembur('${l.id}', 'rejected', 'rejected_by_system')">Tolak</button>`;
+        }
+
+        return `
+          <tr>
+            <td><strong>${new Date(l.tanggal).toLocaleDateString("id-ID")}</strong><div style="font-size:11px; color:#10b981; font-weight:bold;">${l.durasi_jam} Jam</div></td>
+            <td><strong>${l.users?.nama}</strong><div style="font-size:11px; color:var(--text-muted);">${l.users?.nip} • ${l.users?.bagian || 'Umum'}</div></td>
+            <td>
+              <div style="font-size:11px; color:var(--text-muted); line-height:1.5;">
+                <span>🟢 IN: <b>${l.infoAbsen.jamMasuk}</b></span><br>
+                <span>🔴 OUT: <b>${l.infoAbsen.jamPulang}</b></span>
+              </div>
+            </td>
+            <td>${badge}</td>
+            <td>${aksi}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function updateStatusLembur(id, status, kolomApprover) {
+      if (!confirm(`Yakin ingin mengubah status lembur ini?`)) return;
+      const { data: session } = await db.auth.getSession();
+      const updateData = { status: status };
+      if (kolomApprover === 'approved_by_manager') updateData.approved_by_manager = session.session.user.id;
+      else if (kolomApprover === 'verified_by_hr') updateData.verified_by_hr = session.session.user.id;
+      
+      await db.from("lembur").update(updateData).eq("id", id);
+      loadApprovalLembur();
     }
   </script>
 </body>
