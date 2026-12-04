@@ -479,17 +479,24 @@
     }
 
     // --- KARYAWAN ---
-    async function loadDaftarKaryawan(isReadOnly = false) {
-      const { data } = await db.from("users").select("*").order("nama");
+        async function loadDaftarKaryawan(isReadOnly = false) {
+      // Ambil data dari database
+      const { data, error } = await db.from("users").select("*").order("nama");
+      
+      if (error) {
+        console.error("Error load karyawan:", error);
+        return alert("Gagal memuat data: " + error.message);
+      }
+
       if (isReadOnly) document.getElementById("formTambahKaryawan").style.display = "none";
       if (!data) return;
 
       allKaryawan = data; 
-      const uniqueBagian = [...new Set(data.map(u => u.bagian || 'Umum'))];
-      document.getElementById("filterBagian").innerHTML = `<option value="all">Semua Bagian</option>` + uniqueBagian.map(b => `<option value="${b}">${b}</option>`).join("");
+      
+      // --- KITA HAPUS BAGIAN FILTER BAGIAN YANG BIKIN ERROR ---
+      // Langsung panggil render tabel
       renderTabelKaryawan(allKaryawan);
     }
-
     function renderTabelKaryawan(data) {
       const keyword = document.getElementById("searchKaryawan").value.toLowerCase();
       let filtered = data;
